@@ -15,3 +15,16 @@ Architecture validée le 2 décembre 2026. Sprint 0 (fondations) à venir.
 - [Architecture](docs/architecture.md) et [décisions (ADR)](docs/adr/README.md)
 - [Périmètre du MVP, modèle de données, rôles](docs/product/mvp.md)
 - [Kit de marque](docs/design/branding/README.md) et [maquettes v1](docs/design/maquettes/README.md)
+
+## Démarrer en local
+Prérequis : Docker Desktop, Node 22 + pnpm, Python 3.13 + uv (`python -m pip install uv`).
+
+```powershell
+pnpm install
+pnpm infra:up      # PostgreSQL (port 5433) + Mailpit (http://localhost:8025)
+pnpm migrate       # schéma de la base
+pnpm dev:api       # http://localhost:8000/api/v1/docs
+pnpm dev:web       # http://localhost:3000
+```
+
+Vérifications : `pnpm lint:api`, `pnpm test:api`, `pnpm lint:web`.

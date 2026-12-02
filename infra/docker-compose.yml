@@ -1,0 +1,29 @@
+# Services de développement local. Aucune valeur ici n'est utilisée en production.
+name: soon-ledger
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: soon_ledger
+    ports:
+      - "5433:5432"   # 5433 pour ne pas entrer en conflit avec un PostgreSQL déjà installé
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d soon_ledger"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  mail:
+    image: axllent/mailpit:latest
+    ports:
+      - "8025:8025"   # interface web : http://localhost:8025
+      - "1025:1025"   # SMTP
+
+volumes:
+  db-data:

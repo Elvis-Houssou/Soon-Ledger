@@ -1,0 +1,16 @@
+{
+  "name": "soon-ledger",
+  "private": true,
+  "packageManager": "pnpm@12.18.0",
+  "scripts": {
+    "infra:up": "docker compose -f infra/docker-compose.yml up -d",
+    "infra:down": "docker compose -f infra/docker-compose.yml down",
+    "dev:api": "python -m uv run --directory apps/api uvicorn soon_ledger.main:app --reload --port 8000",
+    "dev:web": "pnpm --filter @soon-ledger/web dev",
+    "migrate": "python -m uv run --directory apps/api alembic upgrade head",
+    "test:api": "python -m uv run --directory apps/api pytest",
+    "lint:api": "python -m uv run --directory apps/api ruff check . && python -m uv run --directory apps/api ruff format --check . && python -m uv run --directory apps/api mypy && python -m uv run --directory apps/api lint-imports",
+    "lint:web": "pnpm --filter @soon-ledger/web lint && pnpm --filter @soon-ledger/web typecheck",
+    "build:web": "pnpm --filter @soon-ledger/web build"
+  }
+}

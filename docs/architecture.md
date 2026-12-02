@@ -56,7 +56,7 @@ Soon-Ledger/
 ├── .github/
 │   ├── workflows/            # ci.yml (lint, types, tests, build), e2e.yml
 │   └── pull_request_template.md
-├── Makefile                  # make dev / test / lint / migrate / seed / types
+├── package.json              # scripts pnpm : infra:up, dev:api, dev:web, migrate, test:api, lint:api, lint:web (pas de make sous Windows)
 ├── pnpm-workspace.yaml
 ├── .editorconfig  .gitignore  .env.example (aucun secret)
 └── README.md
@@ -230,7 +230,7 @@ apps/web/
 - Erreurs au format **RFC 9457** (`application/problem+json`) avec un `code` métier stable (ex. `BREACH_SELF_DECISION_FORBIDDEN`), traduit côté front.
 - Pagination par curseur ; filtres explicites.
 - `Idempotency-Key` obligatoire sur les écritures financières.
-- Le contrat OpenAPI est la source de vérité : `make types` régénère `packages/api-types`. La CI échoue si les types commités ne correspondent pas à l'API.
+- Le contrat OpenAPI est la source de vérité : `pnpm types` régénère `packages/api-types`. La CI échoue si les types commités ne correspondent pas à l'API.
 
 ## 10. Front : design, interactions, motion
 

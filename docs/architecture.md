@@ -188,7 +188,7 @@ apps/web/
 - **JWT d'accès** signé, valable **10 min**, dans un cookie `HttpOnly; Secure; SameSite=Lax`. Contenu : utilisateur, organisation active, rôle, `authz_version`.
 - **Refresh token** opaque, stocké **haché en base**, **rotatif** (remplacé à chaque usage ; la réutilisation d'un ancien jeton révoque toute la famille → protection contre le vol).
 - **« Rester connecté »** : refresh token de **30 jours** ; sinon **12 h**, et cookie de session du navigateur.
-- **Changement de rôle, retrait d'une organisation, désactivation** : l'API incrémente `authz_version` du membre. Le prochain renouvellement émet un JWT avec les nouveaux droits ; dans l'intervalle, un JWT dont la version est dépassée est refusé, car l'API compare la version à une valeur en cache mémoire (rafraîchie à chaque modification). Effet : **immédiat**.
+- **Changement de rôle, retrait d'une organisation, désactivation** : l'API incrémente `authz_version` du membre. Le prochain renouvellement émet un JWT avec les nouveaux droits ; dans l'intervalle, un JWT dont la version est dépassée est refusé, car l'API compare la version à celle du membre en base (une lecture par clé primaire, dans la transaction déjà ouverte pour le RLS ; un cache mémoire serait faux avec plusieurs instances). Effet : **immédiat**.
 - **Actions sensibles** (décider, enregistrer un paiement, changer les rôles, activer la finance) : le rôle est en plus revérifié en base.
 - **Déconnexion** : le refresh token est révoqué en base et les cookies sont effacés ; « se déconnecter de tous les appareils » révoque tous les refresh tokens de l'utilisateur.
 - Changement d'organisation active : nouveau JWT émis pour cette organisation.

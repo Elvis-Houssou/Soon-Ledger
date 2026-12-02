@@ -15,7 +15,19 @@ class Settings(BaseSettings):
         "postgresql+psycopg://postgres:postgres@localhost:5433/soon_ledger"
     )
     jwt_signing_key: SecretStr = SecretStr("dev-only-change-me-dev-only-change-me")
+    # Origine publique du front : liens dans les e-mails, CSRF, retour de Google.
     web_origin: str = "http://localhost:3000"
+
+    smtp_host: str = "localhost"
+    smtp_port: int = 1025
+    mail_from: str = "SOON LEDGER <no-reply@soonledger.local>"
+
+    google_client_id: str | None = None
+    google_client_secret: SecretStr | None = None
+
+    @property
+    def secure_cookies(self) -> bool:
+        return self.environment == "production"
 
 
 @lru_cache

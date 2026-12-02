@@ -13,7 +13,8 @@ dependencies = [
     "psycopg[binary]>=3.2",   # migrations Alembic (sync)
     "alembic>=1.14",
     "pwdlib[argon2]>=0.2",
-    "pyjwt>=2.10",
+    "pyjwt[crypto]>=2.10",
+    "httpx>=0.28",
     "uuid-utils>=0.9",
 ]
 

@@ -15,16 +15,24 @@ class DomainError(Exception):
             self.status = status
 
 
-class NotFound(DomainError):
-    status = 404
+class Unauthorized(DomainError):
+    status = 401
 
 
 class Forbidden(DomainError):
     status = 403
 
 
+class NotFound(DomainError):
+    status = 404
+
+
 class Conflict(DomainError):
     status = 409
+
+
+class TooManyRequests(DomainError):
+    status = 429
 
 
 def install_error_handlers(app: FastAPI) -> None:

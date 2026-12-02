@@ -1,6 +1,14 @@
-from fastapi import FastAPI
+from collections.abc import Awaitable, Callable
 
+from fastapi import FastAPI, Request, Response
+from fastapi.responses import JSONResponse
+
+from soon_ledger.core.config import get_settings
 from soon_ledger.core.errors import install_error_handlers
+from soon_ledger.modules.identity.router import router as auth_router
+from soon_ledger.modules.organizations.router import router as organizations_router
+
+SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
 
 
 def create_app() -> FastAPI:
@@ -13,10 +21,33 @@ def create_app() -> FastAPI:
     )
     install_error_handlers(app)
 
+    @app.middleware("http")
+    async def csrf_origin_check(
+        request: Request, call_next: Callable[[Request], Awaitable[Response]]
+    ) -> Response:
+        """Cookies SameSite=Lax + contrôle de l'en-tête Origin sur toute requête qui modifie."""
+        origin = request.headers.get("origin")
+        if request.method not in SAFE_METHODS and origin is not None:
+            own = f"{request.url.scheme}://{request.url.netloc}"
+            if origin not in (get_settings().web_origin, own):
+                return JSONResponse(
+                    status_code=403,
+                    media_type="application/problem+json",
+                    content={
+                        "title": "CSRF_ORIGIN",
+                        "status": 403,
+                        "code": "CSRF_ORIGIN",
+                        "detail": "Origine de la requête non autorisée.",
+                    },
+                )
+        return await call_next(request)
+
     @app.get("/api/v1/health", tags=["system"])
     async def health() -> dict[str, str]:
         return {"status": "ok"}
 
+    app.include_router(auth_router)
+    app.include_router(organizations_router)
     return app
 
 

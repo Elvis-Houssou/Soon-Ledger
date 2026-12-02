@@ -1,8 +1,10 @@
 from collections.abc import AsyncIterator
 from datetime import datetime
+from typing import Annotated
 from uuid import UUID
 
 import uuid_utils
+from fastapi import Depends
 from sqlalchemy import DateTime, MetaData, func, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
@@ -47,8 +49,16 @@ async def get_session() -> AsyncIterator[AsyncSession]:
         yield session
 
 
-async def set_tenant(session: AsyncSession, organization_id: UUID) -> None:
-    """Active le filtrage RLS pour la transaction courante (portée locale à la transaction)."""
+# scope="function" : la transaction est validée AVANT l'envoi de la réponse,
+# donc un 200 ne peut jamais masquer un échec d'écriture.
+DbSession = Annotated[AsyncSession, Depends(get_session, scope="function")]
+
+
+async def set_request_context(
+    session: AsyncSession, organization_id: UUID | None, user_id: UUID | None
+) -> None:
+    """Pose le contexte RLS pour la transaction courante (portée locale à la transaction)."""
     await session.execute(
-        text("SELECT set_config('app.org_id', :org, true)"), {"org": str(organization_id)}
+        text("SELECT set_config('app.org_id', :org, true), set_config('app.user_id', :usr, true)"),
+        {"org": str(organization_id or ""), "usr": str(user_id or "")},
     )

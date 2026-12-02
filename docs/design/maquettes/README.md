@@ -1,0 +1,65 @@
+# Maquettes SOON LEDGER (v1, générées avec ChatGPT le 2 décembre 2026)
+
+Les prompts envoyés sont dans [../branding/prompts_maquettes.md](../branding/prompts_maquettes.md).
+Ce sont des **images** (pas des fichiers Figma) : elles servent à valider la direction et les parcours avec les utilisateurs, pas à être découpées par un développeur.
+
+| # | Fichier | Écran |
+|---|---|---|
+| 1 | [01_dashboard_collaborateur.png](01_dashboard_collaborateur.png) | Tableau de bord collaborateur |
+| 2 | [02_dashboard_manager.png](02_dashboard_manager.png) | Tableau de bord manager / décideur |
+| 3 | [03_kanban_taches.png](03_kanban_taches.png) | Kanban des tâches |
+| 4 | [04_creation_tache.png](04_creation_tache.png) | Création rapide de tâche (preuves ET/OU) |
+| 5 | [05_revue_tache.png](05_revue_tache.png) | Revue d'une tâche (preuves attendues vs soumises) |
+| 6 | [06_dossier_manquement.png](06_dossier_manquement.png) | Dossier de manquement et décision |
+| 7 | [07_synthese_financiere.png](07_synthese_financiere.png) | Synthèse financière mensuelle (module activé) |
+
+## Ce qui est réussi
+- Identité respectée partout : sidebar navy, symbole S, Inter, Lucide, bleu #2563EB, ton neutre.
+- Les parcours clés du MVP sont lisibles : preuves ET/OU, revue côte à côte, chronologie du dossier, mention « Vous ne pouvez pas décider d'un dossier qui vous concerne », journal financier non modifiable.
+- Synthèse financière **cohérente** : totaux des cartes = somme du tableau (25 000 / 10 000 / 15 000 / 20 000 FCFA) et chaque ligne respecte *nouvelles + report − récupéré = dette*.
+
+## Écarts à corriger (à la prochaine itération ou directement en développement)
+| Écran | Écart | Correction |
+|---|---|---|
+| 2, 6, 7 | Icônes **marteau** (Manquements, Décision) et **balance** (Règle applicable, Dette restante) : contraires à la charte | `clipboard-check`, `file-search`, `shield-check`, `wallet` |
+| 2, 5, 6, 7 | L'utilisateur connecté est « Marc Koffi — **Manager** » alors que seul un **Décideur/Admin** peut décider et clôturer le mois | Afficher « Décideur » sur les écrans 6 et 7 |
+| 6 | Délai de justification « 48 h » | « 24 h » (décision du 2 déc. 2026) |
+| 6 | Constat daté du 28 nov. alors que la tâche est soumise le 2 déc. | Le constat se fait après l'échéance ; dates à rendre cohérentes |
+| 3 | Le badge discret « En retard » demandé n'apparaît pas | Ajouter un badge ambre sur les cartes dont l'échéance est dépassée |
+| 4 | Les critères de réussite et les preuves ont des **cases cochées** à la création, ce qui laisse croire qu'ils sont déjà validés | À la création : simples lignes éditables ; les cases n'apparaissent qu'à la revue (écran 5) |
+| 2 | Carte KPI « En retard » en rouge | Ambre (#F59E0B) : le rouge est réservé aux vrais incidents |
+
+---
+
+# Guide de test utilisateurs (à mener par vous)
+
+**Objectif** : vérifier, **avant de coder**, que les utilisateurs comprennent les écrans et que le produit résout leur problème.
+
+**Qui** : 2 cofondateurs d'Émetis + 3 à 5 personnes d'autres organisations (un dirigeant, un manager, un collaborateur).
+**Format** : 30 min par personne, en tête-à-tête ou en visio, maquettes affichées une par une. Prenez des notes, ne défendez pas le design.
+
+## Déroulé
+1. **Contexte (3 min)** : « Comment suivez-vous aujourd'hui les tâches et les engagements ? Qu'est-ce qui coince ? »
+2. **Test des écrans (20 min)** : pour chaque maquette, demandez d'abord « Que voyez-vous ? Que feriez-vous ici ? », puis la tâche ci-dessous.
+
+| Maquette | Tâche à demander | Ce qu'on vérifie |
+|---|---|---|
+| 1 | « Quelle est votre priorité aujourd'hui ? » | La personne trouve ses tâches et ses preuves à soumettre en moins de 10 s |
+| 2 | « Qu'est-ce qui demande votre attention ? » | Validations et blocages sont compris |
+| 3 | « Quelle tâche est bloquée, et pourquoi ? » | Les colonnes de statut sont claires |
+| 4 | « Créez une tâche qui exige un PDF et, au choix, un lien ou une capture » | La logique « Toutes requises / Au moins une » est comprise **sans explication** |
+| 5 | « Ce travail est-il conforme ? Que faites-vous ? » | La comparaison preuves attendues/soumises est claire |
+| 6 | « Que s'est-il passé, et quelle décision prendriez-vous ? » | Le dossier paraît **juste** et non punitif |
+| 7 | « Combien doit Charles, et pourquoi ? » | Le calcul plafond / report / dette est compris |
+
+3. **Questions de fin (7 min)** :
+   - « Sur 10, à quel point cet outil vous serait utile ? Pourquoi pas 10 ? »
+   - « Qu'est-ce qui vous ferait refuser de l'utiliser ? »
+   - « Qu'est-ce qui manque absolument ? »
+   - Pour les collaborateurs : « Vous sentiriez-vous surveillé ou protégé ? »
+   - « Combien paieriez-vous par mois pour votre équipe ? »
+
+## Ce qu'on en tire
+- Un problème vu par **3 personnes ou plus** est à corriger avant de coder.
+- Notez les mots que les gens utilisent : ils doivent devenir les libellés de l'interface.
+- Décision finale : on garde le périmètre MVP, on l'ajuste, ou on retire quelque chose.

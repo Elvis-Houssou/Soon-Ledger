@@ -283,3 +283,17 @@ async def accept_invitation(
         tuple(r.value for r in membership.roles),
         membership.authz_version,
     )
+
+
+# --- Pour les autres modules (via public.py) ----------------------------------------
+
+
+async def inactive_among(session: AsyncSession, org_id: UUID, user_ids: set[UUID]) -> set[UUID]:
+    """Parmi ces personnes, celles qui ne sont pas membres actifs de l'organisation."""
+    active = await repo.active_user_ids(session, org_id, user_ids)
+    return user_ids - active
+
+
+async def organization_timezone(session: AsyncSession, org_id: UUID) -> str:
+    org = await repo.get_organization(session, org_id)
+    return org.timezone if org else "UTC"

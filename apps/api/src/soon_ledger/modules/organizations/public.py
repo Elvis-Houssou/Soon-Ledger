@@ -1,4 +1,4 @@
-"""Interface publique du module organizations (utilisée par identity)."""
+"""Interface publique du module organizations (utilisée par identity et work)."""
 
 from soon_ledger.modules.organizations.service import (
     InvitationPreview,
@@ -6,6 +6,8 @@ from soon_ledger.modules.organizations.service import (
     accept_invitation,
     active_memberships,
     create_organization,
+    inactive_among,
+    organization_timezone,
     preview_invitation,
 )
 
@@ -15,5 +17,7 @@ __all__ = [
     "accept_invitation",
     "active_memberships",
     "create_organization",
+    "inactive_among",
+    "organization_timezone",
     "preview_invitation",
 ]

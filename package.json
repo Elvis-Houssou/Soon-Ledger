@@ -11,6 +11,7 @@
     "test:api": "python -m uv run --directory apps/api pytest",
     "lint:api": "python -m uv run --directory apps/api ruff check . && python -m uv run --directory apps/api ruff format --check . && python -m uv run --directory apps/api mypy && python -m uv run --directory apps/api lint-imports",
     "lint:web": "pnpm --filter @soon-ledger/web lint && pnpm --filter @soon-ledger/web typecheck",
-    "build:web": "pnpm --filter @soon-ledger/web build"
+    "build:web": "pnpm --filter @soon-ledger/web build",
+    "types": "pnpm --filter @soon-ledger/api-types generate"
   }
 }

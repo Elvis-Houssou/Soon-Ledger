@@ -243,7 +243,8 @@ apps/web/
 **Ce qui rend l'application vivante, pas statique** :
 - 4 états pour chaque vue : chargement (squelettes), vide (message utile + action), erreur (cause + réessayer), contenu.
 - Mises à jour **optimistes** (déplacer une carte du kanban, cocher un critère) avec retour arrière si l'API refuse.
-- Motion avec **Motion** : transitions 180–320 ms, entrée des panneaux, réordonnancement du kanban, compteurs des KPI ; tout respecte `prefers-reduced-motion`.
+- Motion avec **GSAP** (`gsap` + `@gsap/react`, hook `useGSAP` avec nettoyage automatique) : transitions 180–320 ms, entrée des panneaux, réordonnancement du kanban, compteurs des KPI ; tout respecte `prefers-reduced-motion`. Primitives communes dans `components/motion/` (registre animé des écrans d'accès, `Reveal`, `CountUp`).
+- L'espace connecté (`/[org]/…`) se rend **dans le navigateur** : les cookies de session ne partent que vers `/api`, le serveur Next ne connaît pas l'utilisateur (`export const instant = false` sur ces routes). Les écrans d'accès, eux, sont pré-rendus.
 - Raccourcis clavier (`C` créer une tâche, `/` rechercher), palette de commandes.
 - Notifications in-app en temps quasi réel (polling léger au MVP ; SSE plus tard si besoin).
 - Formulaires : validation immédiate (Zod), messages clairs, brouillon conservé.

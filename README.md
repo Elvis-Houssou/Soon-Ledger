@@ -28,3 +28,5 @@ pnpm dev:web       # http://localhost:3000
 ```
 
 Vérifications : `pnpm lint:api`, `pnpm test:api`, `pnpm lint:web`.
+
+Après un changement de l'API : `pnpm types` régénère `packages/api-types` (types TypeScript du front, à commiter).

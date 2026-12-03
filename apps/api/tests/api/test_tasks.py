@@ -138,8 +138,11 @@ async def test_reassignation_et_echeance_tracees(
         assert r.status_code == 403  # Awa n'est pas l'assignatrice
         r = await manager.post(f"{url}/status", json={"status": "cancelled"})
         assert code(r) == "REASON_REQUIRED"
+        await manager.patch(url, json={"assignee_id": t["ids"]["awa"]})
+        await awa.post(f"{url}/blocker", json={"reason": "Attente client"})
         r = await manager.post(f"{url}/status", json={"status": "cancelled", "reason": "Doublon"})
         assert r.json()["cancel_reason"] == "Doublon"
+        assert r.json()["open_blocker"] is None  # le blocage est levé avec l'annulation
     finally:
         await awa.aclose()
         await manager.aclose()

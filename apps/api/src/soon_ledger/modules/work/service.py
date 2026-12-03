@@ -387,7 +387,8 @@ async def change_status(
     reason: str | None,
 ) -> TaskOut:
     task = await _task(session, task_id, lock=True)
-    if target is TaskStatus.BLOCKED or task.status is TaskStatus.BLOCKED:
+    blocked_cancel = task.status is TaskStatus.BLOCKED and target is TaskStatus.CANCELLED
+    if target is TaskStatus.BLOCKED or (task.status is TaskStatus.BLOCKED and not blocked_cancel):
         raise Conflict("USE_BLOCKER", "Un blocage se signale et se lève avec son motif.")
     problem = transition_problem(
         task.status, target, user_id=ctx.user_id, roles=ctx.roles, people=_people(task)
@@ -406,6 +407,9 @@ async def change_status(
         task.validated_at, task.validated_by = now, ctx.user_id
     if target is TaskStatus.CANCELLED:
         task.cancel_reason = reason
+        # Une tâche annulée ne garde pas de blocage ouvert.
+        for blocker in (await repo.open_blockers(session, [task.id])).values():
+            blocker.lifted_at, blocker.lifted_by = now, ctx.user_id
     await session.flush()
     await _event(
         session, ctx, task, "status_changed", **{"from": previous}, to=target, reason=reason

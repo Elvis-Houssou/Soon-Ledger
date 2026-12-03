@@ -466,7 +466,7 @@ function PrioritySegment({ value, onChange }: { value: Priority; onChange: (p: P
   );
 }
 
-function DiscardDialog({ onKeep, onDiscard }: { onKeep: () => void; onDiscard: () => void }) {
+export function DiscardDialog({ onKeep, onDiscard, title = "Abandonner cette tâche ?" }: { onKeep: () => void; onDiscard: () => void; title?: string }) {
   const root = useRef<HTMLDivElement>(null);
   useGSAP(
     () => {
@@ -482,7 +482,7 @@ function DiscardDialog({ onKeep, onDiscard }: { onKeep: () => void; onDiscard: (
       <div className="d-scrim absolute inset-0 bg-[rgb(11_18_32/0.3)]" onClick={onKeep} aria-hidden />
       <div role="alertdialog" aria-modal="true" aria-labelledby="discard-title" className="d-box relative w-full max-w-[420px] rounded-card border border-line bg-surface p-5 shadow-xl">
         <h2 id="discard-title" className="text-[17px] font-semibold text-ink">
-          Abandonner cette tâche ?
+          {title}
         </h2>
         <p className="mt-1.5 text-[14px] text-ink-2">Ce que vous avez saisi sera perdu.</p>
         <div className="mt-5 flex justify-end gap-2">
@@ -498,7 +498,7 @@ function DiscardDialog({ onKeep, onDiscard }: { onKeep: () => void; onDiscard: (
   );
 }
 
-function Label({ children, htmlFor, required }: { children: React.ReactNode; htmlFor?: string; required?: boolean }) {
+export function Label({ children, htmlFor, required }: { children: React.ReactNode; htmlFor?: string; required?: boolean }) {
   return (
     <label htmlFor={htmlFor} className="mb-1.5 block text-[13.5px] font-semibold text-ink">
       {children}
@@ -507,7 +507,7 @@ function Label({ children, htmlFor, required }: { children: React.ReactNode; htm
   );
 }
 
-function FieldError({ message }: { message?: string }) {
+export function FieldError({ message }: { message?: string }) {
   const el = useRef<HTMLParagraphElement>(null);
   useGSAP(() => {
     if (message && !prefersReducedMotion()) gsap.from(el.current, { autoAlpha: 0, y: -4, height: 0, duration: 0.22 });
@@ -520,7 +520,7 @@ function FieldError({ message }: { message?: string }) {
   );
 }
 
-function inputClass(invalid: boolean) {
+export function inputClass(invalid: boolean) {
   return `h-10 w-full rounded-input border bg-surface px-3 text-[14.5px] text-ink outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-ink-3 focus:border-brand focus:shadow-[0_0_0_3px_rgb(37_99_235/0.12)] ${
     invalid ? "border-danger shadow-[0_0_0_3px_rgb(239_68_68/0.1)]" : "border-line"
   }`;

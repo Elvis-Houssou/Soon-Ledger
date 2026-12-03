@@ -35,7 +35,8 @@ export function TasksPage() {
 
   const view: View = params.get("vue") === "kanban" ? "kanban" : "list";
   const [tab, setTab] = useState<Tab>("all");
-  const [filters, setFilters] = useState<Filters>(NO_FILTERS);
+  // Arrivée depuis une carte projet (?projet=…) : la liste s'ouvre filtrée sur ce projet.
+  const [filters, setFilters] = useState<Filters>(() => ({ ...NO_FILTERS, project: params.get("projet") ?? "all" }));
   const [creating, setCreating] = useState<{ status?: TaskStatus } | null>(null);
   const setFilter = (key: keyof Filters, value: string) => setFilters((f) => ({ ...f, [key]: value }));
 

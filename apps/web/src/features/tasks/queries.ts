@@ -9,6 +9,9 @@ export type TaskPatch = Schemas["TaskUpdate"];
 export type TaskStatus = Task["status"];
 export type Priority = Task["priority"];
 export type Project = Schemas["ProjectOut"];
+export type ProjectIn = Schemas["ProjectIn"];
+export type ProjectPatch = Schemas["ProjectUpdate"];
+export type ProjectStatus = Project["status"];
 export type WorkArea = Schemas["WorkAreaOut"];
 export type Comment = Schemas["CommentOut"];
 export type TaskEvent = Schemas["TaskEventOut"];
@@ -53,6 +56,35 @@ export function useTask(org: string, id: string) {
 
 export function useProjects(org: string) {
   return useQuery({ queryKey: keys.projects(org), queryFn: () => unwrap(api.GET("/api/v1/orgs/{org_id}/projects", orgPath(org))) });
+}
+
+export const PROJECT_STATUS_LABELS: Record<ProjectStatus, string> = { active: "Actif", on_hold: "En pause", done: "Terminé" };
+
+/** Un projet créé ou modifié remplace l'ancien dans la liste en cache. */
+function useStoreProject(org: string) {
+  const queryClient = useQueryClient();
+  return (project: Project) =>
+    queryClient.setQueryData<Project[]>(keys.projects(org), (list) => {
+      if (!list) return [project];
+      return list.some((p) => p.id === project.id) ? list.map((p) => (p.id === project.id ? project : p)) : [...list, project];
+    });
+}
+
+export function useCreateProject(org: string) {
+  const store = useStoreProject(org);
+  return useMutation({
+    mutationFn: (body: ProjectIn) => unwrap(api.POST("/api/v1/orgs/{org_id}/projects", { ...orgPath(org), body })),
+    onSuccess: store,
+  });
+}
+
+export function useUpdateProject(org: string) {
+  const store = useStoreProject(org);
+  return useMutation({
+    mutationFn: ({ id, patch }: { id: string; patch: ProjectPatch }) =>
+      unwrap(api.PATCH("/api/v1/orgs/{org_id}/projects/{project_id}", { params: { path: { org_id: org, project_id: id } }, body: patch })),
+    onSuccess: store,
+  });
 }
 
 export function useWorkAreas(org: string) {

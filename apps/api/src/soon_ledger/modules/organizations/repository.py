@@ -6,7 +6,12 @@ from uuid import UUID
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from soon_ledger.modules.organizations.models import Invitation, Membership, Organization
+from soon_ledger.modules.organizations.models import (
+    Invitation,
+    Membership,
+    MembershipStatus,
+    Organization,
+)
 
 # user_account appartient au module identity : on n'en lit que le nom et l'e-mail,
 # en SQL, sans importer ses modèles (frontière de module, ADR 001).
@@ -104,3 +109,14 @@ async def invitation_by_token_hash(session: AsyncSession, token_hash: str) -> di
         await session.execute(text("SELECT * FROM invitation_by_token(:h)"), {"h": token_hash})
     ).one_or_none()
     return dict(row._mapping) if row else None
+
+
+async def active_user_ids(session: AsyncSession, org_id: UUID, user_ids: set[UUID]) -> set[UUID]:
+    result = await session.scalars(
+        select(Membership.user_id).where(
+            Membership.organization_id == org_id,
+            Membership.user_id.in_(user_ids),
+            Membership.status == MembershipStatus.ACTIVE,
+        )
+    )
+    return set(result)

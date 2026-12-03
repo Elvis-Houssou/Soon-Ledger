@@ -53,3 +53,19 @@ body {
     visibility: visible;
   }
 }
+
+/* Squelette de chargement : reflet très discret (#F1F5F9 → #E2E8F0), 1,2 s en boucle. */
+.sl-shimmer {
+  background: linear-gradient(90deg, #f1f5f9 0%, #e2e8f0 50%, #f1f5f9 100%);
+  background-size: 200% 100%;
+  animation: sl-shimmer 1.2s linear infinite;
+}
+
+@keyframes sl-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sl-shimmer { animation: none; }
+}

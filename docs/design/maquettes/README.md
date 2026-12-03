@@ -23,15 +23,20 @@ Règle depuis le 3 déc. 2026 : **aucun écran n'est codé sans maquette ChatGPT
 | 9 | [09_kanban_taches.png](09_kanban_taches.png) | [motion/09_kanban_taches_motion.md](motion/09_kanban_taches_motion.md) | Kanban corrigé (remplace la 3) : retards ambre, blocages, glisser-déposer |
 | 10 | [10_creation_tache.png](10_creation_tache.png) | [motion/10_creation_tache_motion.md](motion/10_creation_tache_motion.md) | Création rapide corrigée (remplace la 4) : sans cases cochées, assignation tracée |
 | 11 | [11_detail_tache.png](11_detail_tache.png) | [motion/11_detail_tache_motion.md](motion/11_detail_tache_motion.md) | Détail d'une tâche : critères, preuves, commentaires, historique |
-| 12 | à générer | à générer | Projets (l'outil d'images de ChatGPT a échoué 3 fois le 3 déc.) |
+| 12 | [12_projets.png](12_projets.png) | [motion/12_projets_motion.md](motion/12_projets_motion.md) | Projets : grille de cartes (progression, retards, blocages) et panneau « Nouveau projet » |
 
-### Écarts relevés sur 8 à 11 (corrigés au développement)
+### Écarts relevés sur 8 à 12 (corrigés au développement)
 | Écran | Écart | Correction |
 |---|---|---|
 | 8, 9, 11 | Badge de priorité « Haute » en rouge | Rouge réservé aux vrais incidents : « Haute » en ambre foncé, texte #B45309 |
 | 11 | Titre « Préparer de démo client » | « Préparer la démo client SOON TRADE » |
 | 11 | Les preuves (dépôt, groupes satisfaits) relèvent du Sprint 2 | Au Sprint 1, la section affiche les preuves attendues en lecture ; le dépôt arrive au Sprint 2 |
 | 10 | Une carte en cours de glisser-déposer reste visible derrière le panneau | Artefact de la maquette, sans effet |
+| 12 | Onglet « Actifs (3) » sélectionné mais les 5 projets affichés (en pause et terminé compris) | L'onglet filtre réellement : « Actifs » n'affiche que les projets actifs |
+| 12 | Description et membres marqués obligatoires | Optionnels (l'API les accepte vides) ; seuls le nom et le responsable sont requis |
+| 12 | Champ « Statut » à la création (Terminé possible) | Un projet naît Actif ; le statut se change ensuite depuis le menu ⋮ de la carte |
+| 12 | Mêmes chiffres sur toutes les cartes (69 %, 18/26, 3 en retard) | Valeurs réelles calculées à partir des tâches de chaque projet |
+| 12 | Lien « Ouvrir le projet » | Ouvre la liste des tâches filtrée sur ce projet (pas de page projet dédiée au Sprint 1) |
 
 ## Ce qui est réussi
 - Identité respectée partout : sidebar navy, symbole S, Inter, Lucide, bleu #2563EB, ton neutre.

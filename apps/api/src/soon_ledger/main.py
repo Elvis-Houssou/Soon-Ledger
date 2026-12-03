@@ -7,6 +7,7 @@ from soon_ledger.core.config import get_settings
 from soon_ledger.core.errors import install_error_handlers
 from soon_ledger.modules.identity.router import router as auth_router
 from soon_ledger.modules.organizations.router import router as organizations_router
+from soon_ledger.modules.work.router import router as work_router
 
 SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
 
@@ -48,6 +49,7 @@ def create_app() -> FastAPI:
 
     app.include_router(auth_router)
     app.include_router(organizations_router)
+    app.include_router(work_router)
     return app
 
 

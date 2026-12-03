@@ -1,0 +1,110 @@
+"use client";
+
+import { Menu } from "lucide-react";
+import { useParams, useRouter } from "next/navigation";
+import { useEffect, useState, type ReactNode } from "react";
+import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
+import { useMe, useSwitchOrganization } from "@/features/auth/queries";
+import { errorMessage } from "@/lib/api";
+import { Sidebar } from "./sidebar";
+import { UserMenu } from "./user-menu";
+import { WorkspaceContext, type Workspace } from "./workspace";
+
+/**
+ * Enveloppe de l'espace d'une organisation (/[org]/…).
+ * Vérifie la session, aligne l'organisation active du JWT sur celle de l'URL, puis affiche la navigation.
+ */
+export function AppShell({ children }: { children: ReactNode }) {
+  const { org: slug } = useParams<{ org: string }>();
+  const router = useRouter();
+  const me = useMe();
+  const switchOrg = useSwitchOrganization();
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
+  const membership = me.data?.memberships.find((m) => m.organization_slug === slug) ?? null;
+  const needsSwitch = !!me.data && !!membership && me.data.active_organization_id !== membership.organization_id;
+
+  useEffect(() => {
+    if (me.data === null) router.replace("/login");
+  }, [me.data, router]);
+
+  // La mutation reste « en cours » jusqu'au rechargement de /me (onSuccess attend l'invalidation) : pas de double appel.
+  const { mutate, isPending, isError } = switchOrg;
+  useEffect(() => {
+    if (needsSwitch && !isPending && !isError) mutate(membership.organization_id);
+  }, [needsSwitch, isPending, isError, mutate, membership]);
+
+  if (me.isError) return <FullPageMessage title="Serveur injoignable" detail={errorMessage(me.error)} retry={() => me.refetch()} />;
+  if (switchOrg.isError) return <FullPageMessage title="Changement d'organisation impossible" detail={errorMessage(switchOrg.error)} retry={() => switchOrg.reset()} />;
+  if (!me.data || needsSwitch) return <FullPageLoader />;
+  if (!membership) {
+    return (
+      <FullPageMessage
+        title="Organisation introuvable"
+        detail="Vous n'êtes pas membre de cette organisation, ou son adresse a changé."
+        action={{ label: "Revenir à mon espace", onClick: () => router.replace("/") }}
+      />
+    );
+  }
+
+  const workspace: Workspace = {
+    me: me.data,
+    membership,
+    orgId: membership.organization_id,
+    slug,
+    isAdmin: membership.roles.includes("admin"),
+  };
+
+  return (
+    <WorkspaceContext value={workspace}>
+      <div className="min-h-dvh lg:pl-[260px]">
+        <Sidebar open={drawerOpen} onClose={() => setDrawerOpen(false)} />
+        <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-line bg-[rgb(248_250_252/0.85)] px-4 backdrop-blur sm:px-8">
+          <button
+            type="button"
+            onClick={() => setDrawerOpen(true)}
+            className="-ml-2 rounded-button p-2 text-ink-2 hover:bg-surface-2 hover:text-ink lg:hidden"
+            aria-label="Ouvrir la navigation"
+          >
+            <Menu className="size-5" aria-hidden />
+          </button>
+          <div className="flex-1" />
+          <UserMenu />
+        </header>
+        <main className="mx-auto w-full max-w-[1320px] px-4 py-8 sm:px-8">{children}</main>
+      </div>
+    </WorkspaceContext>
+  );
+}
+
+function FullPageLoader() {
+  return (
+    <div className="flex min-h-dvh items-center justify-center text-brand" aria-busy="true" aria-label="Chargement">
+      <Spinner className="size-6" />
+    </div>
+  );
+}
+
+function FullPageMessage({
+  title,
+  detail,
+  retry,
+  action,
+}: {
+  title: string;
+  detail: string;
+  retry?: () => void;
+  action?: { label: string; onClick: () => void };
+}) {
+  return (
+    <div className="flex min-h-dvh flex-col items-center justify-center px-6 text-center">
+      <h1 className="text-[22px] font-semibold text-ink">{title}</h1>
+      <p className="mt-2 max-w-[48ch] text-ink-2">{detail}</p>
+      <div className="mt-6">
+        {retry && <Button onClick={retry}>Réessayer</Button>}
+        {action && <Button onClick={action.onClick}>{action.label}</Button>}
+      </div>
+    </div>
+  );
+}

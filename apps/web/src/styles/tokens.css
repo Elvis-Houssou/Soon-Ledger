@@ -1,0 +1,67 @@
+/* SOON LEDGER — design tokens (source : conversation ChatGPT « Améliorer le cahier de sanctions » + briefing v2).
+   Les valeurs reprennent la charte. Les variantes "-text" sont ajoutées pour l'accessibilité (contraste ≥ 4,5:1 sur blanc). */
+
+:root {
+  /* Marque */
+  --sl-navy-core: #0B1220;
+  --sl-brand-blue: #2563EB;
+  --sl-blue-light: #60A5FA;
+  --sl-accent-cyan: #22D3EE;
+
+  /* Fonctionnelles (fonds, badges, icônes) */
+  --sl-success: #10B981;
+  --sl-warning: #F59E0B;
+  --sl-danger: #EF4444;
+  /* Fonctionnelles pour du TEXTE sur fond clair (ajout accessibilité) */
+  --sl-success-text: #047857;
+  --sl-warning-text: #B45309;
+  --sl-danger-text: #DC2626;
+
+  /* Neutres — mode clair */
+  --sl-bg: #F8FAFC;
+  --sl-surface: #FFFFFF;
+  --sl-surface-2: #F1F5F9;
+  --sl-border: #E2E8F0;
+  --sl-text: #0F172A;
+  --sl-text-secondary: #64748B;
+  --sl-text-muted: #94A3B8; /* décoratif uniquement : contraste insuffisant pour du texte courant */
+
+  /* Typographie */
+  --sl-font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --sl-h1: 36px;  /* 32–40 */
+  --sl-h2: 26px;  /* 24–28 */
+  --sl-h3: 20px;  /* 18–22 */
+  --sl-body: 15px; /* 14–16 */
+  --sl-caption: 12.5px; /* 12–13 */
+
+  /* Formes */
+  --sl-radius-input: 8px;
+  --sl-radius-button: 10px;
+  --sl-radius-card: 14px;
+  --sl-shadow: 0 1px 2px rgb(15 23 42 / 0.06), 0 1px 3px rgb(15 23 42 / 0.08);
+
+  /* Espacements : 4 / 8 / 12 / 16 / 24 / 32 */
+  --sl-space-1: 4px;  --sl-space-2: 8px;  --sl-space-3: 12px;
+  --sl-space-4: 16px; --sl-space-5: 24px; --sl-space-6: 32px;
+
+  /* Motion : 180–320 ms, courbe douce */
+  --sl-duration-fast: 180ms;
+  --sl-duration: 240ms;
+  --sl-duration-slow: 320ms;
+  --sl-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Mode sombre « Control Room » */
+[data-theme="dark"] {
+  --sl-bg: #0B1220;
+  --sl-surface: #111827;
+  --sl-surface-2: #1A2333;
+  --sl-border: #273449;
+  --sl-text: #F8FAFC;
+  --sl-text-secondary: #94A3B8;
+  --sl-link: #60A5FA; /* Brand Blue sur navy = 3,6:1, insuffisant pour du texte */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --sl-duration-fast: 0ms; --sl-duration: 0ms; --sl-duration-slow: 0ms; }
+}

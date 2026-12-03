@@ -1,0 +1,17 @@
+{
+  "name": "@soon-ledger/api-types",
+  "version": "0.0.0",
+  "private": true,
+  "types": "./schema.d.ts",
+  "exports": {
+    ".": {
+      "types": "./schema.d.ts"
+    }
+  },
+  "scripts": {
+    "generate": "python -m uv run --directory ../../apps/api python scripts/export_openapi.py ../../packages/api-types/openapi.json && openapi-typescript openapi.json -o schema.d.ts"
+  },
+  "devDependencies": {
+    "openapi-typescript": "^7.13.0"
+  }
+}

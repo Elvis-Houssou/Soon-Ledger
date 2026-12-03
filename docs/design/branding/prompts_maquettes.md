@@ -13,3 +13,18 @@ Préambule commun (ajouté à chaque prompt) :
 | 5 | Revue d'une tâche | Critères à cocher, preuves attendues vs soumises côte à côte (lien PR, PDF, checklist), historique, boutons Valider / À corriger / Poser une question |
 | 6 | Dossier de manquement | Faits constatés, règle et version du règlement, chronologie, justification de la personne, délai, zone de décision motivée (Aucune suite / Avertissement / Sanction) |
 | 7 | Synthèse financière mensuelle | Module activé ; tableau par cofondateur : nouvelles sanctions, plafond 50 000 FCFA, report, récupéré, dette restante ; journal des événements |
+
+
+## Sprint 1 (3 décembre 2026)
+
+Même préambule, complété : « jamais de marteau ni de balance », « les retards sont en ambre #F59E0B, jamais en rouge », utilisateur affiché en haut à droite selon l'écran.
+
+| # | Écran | Contenu demandé |
+|---|---|---|
+| 8 | Liste des tâches | Onglets Mes tâches / Mon équipe / En retard / Toutes, filtres, recherche, « Nouvelle tâche » (C) ; tableau groupé par échéance (En retard, Aujourd'hui, Cette semaine, Plus tard) ; colonnes assigné, assignée par, échéance, priorité, statut, preuves, commentaires ; ligne survolée ; barre d'actions flottante sur sélection multiple |
+| 9 | Kanban corrigé | 5 colonnes avec compteur et « + » ; badges ambre « En retard » ; ligne de blocage avec qui l'a signalé ; « Validée par » ; carte en glisser-déposer avec emplacement en pointillés |
+| 10 | Création rapide corrigée | Panneau droit sur le Kanban ; « Assignée par vous » ; critères éditables sans case ; groupes de preuves Toutes requises / Au moins une ; options avancées repliées ; « Créer la tâche » (Ctrl + Entrée) |
+| 11 | Détail d'une tâche | En-tête (statut, priorité, échéance, Signaler un blocage, Soumettre pour validation) ; description, critères, preuves attendues vs soumises ; Commentaires / Historique ; carte Détails (assignée par + date, reviewer) ; historique récent |
+| 12 | Projets | Grille de cartes (statut, responsable, membres, progression, retards, blocages, prochaine échéance) + panneau « Nouveau projet » — générée le 3 déc. 2026 (nouvelle conversation, 1536 × 1024) |
+
+Après chaque image, demande de **spécification motion** (texte) : un tableau par zone, colonnes Élément | Déclencheur | Animation (départ → arrivée) | Durée et easing | Délai / enchaînement ; séquence d'entrée orchestrée, chaque composant, squelettes, état vide, apparition / disparition / réordonnancement, retours d'action, transitions entre vues, micro-interactions ; 150–600 ms, easing doux, rien ne retarde une action, alternative `prefers-reduced-motion` pour chaque ligne.

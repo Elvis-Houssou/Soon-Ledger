@@ -1,0 +1,71 @@
+@import "tailwindcss";
+@import "../styles/tokens.css";
+
+/* Les tokens de la charte deviennent des utilitaires Tailwind (bg-navy, text-secondary…). */
+@theme inline {
+  --color-navy: var(--sl-navy-core);
+  --color-brand: var(--sl-brand-blue);
+  --color-brand-light: var(--sl-blue-light);
+  --color-cyan: var(--sl-accent-cyan);
+  --color-success: var(--sl-success);
+  --color-success-text: var(--sl-success-text);
+  --color-warning: var(--sl-warning);
+  --color-warning-text: var(--sl-warning-text);
+  --color-danger: var(--sl-danger);
+  --color-danger-text: var(--sl-danger-text);
+  --color-bg: var(--sl-bg);
+  --color-surface: var(--sl-surface);
+  --color-surface-2: var(--sl-surface-2);
+  --color-line: var(--sl-border);
+  --color-ink: var(--sl-text);
+  --color-ink-2: var(--sl-text-secondary);
+  --color-ink-3: var(--sl-text-muted);
+  --font-sans: var(--font-inter), var(--sl-font);
+  --radius-input: var(--sl-radius-input);
+  --radius-button: var(--sl-radius-button);
+  --radius-card: var(--sl-radius-card);
+  --shadow-card: var(--sl-shadow);
+  --ease-sl: var(--sl-ease);
+}
+
+html {
+  font-size: var(--sl-body);
+}
+
+body {
+  background: var(--sl-bg);
+  color: var(--sl-text);
+  font-feature-settings: "cv11", "ss01";
+}
+
+:focus-visible {
+  outline: 2px solid var(--sl-brand-blue);
+  outline-offset: 2px;
+}
+
+/* Les éléments animés par GSAP partent invisibles, sans flash avant l'hydratation. */
+.gsap-hidden {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gsap-hidden {
+    visibility: visible;
+  }
+}
+
+/* Squelette de chargement : reflet très discret (#F1F5F9 → #E2E8F0), 1,2 s en boucle. */
+.sl-shimmer {
+  background: linear-gradient(90deg, #f1f5f9 0%, #e2e8f0 50%, #f1f5f9 100%);
+  background-size: 200% 100%;
+  animation: sl-shimmer 1.2s linear infinite;
+}
+
+@keyframes sl-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sl-shimmer { animation: none; }
+}

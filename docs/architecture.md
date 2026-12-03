@@ -56,7 +56,7 @@ Soon-Ledger/
 ├── .github/
 │   ├── workflows/            # ci.yml (lint, types, tests, build), e2e.yml
 │   └── pull_request_template.md
-├── Makefile                  # make dev / test / lint / migrate / seed / types
+├── package.json              # scripts pnpm : infra:up, dev:api, dev:web, migrate, test:api, lint:api, lint:web (pas de make sous Windows)
 ├── pnpm-workspace.yaml
 ├── .editorconfig  .gitignore  .env.example (aucun secret)
 └── README.md
@@ -188,7 +188,7 @@ apps/web/
 - **JWT d'accès** signé, valable **10 min**, dans un cookie `HttpOnly; Secure; SameSite=Lax`. Contenu : utilisateur, organisation active, rôle, `authz_version`.
 - **Refresh token** opaque, stocké **haché en base**, **rotatif** (remplacé à chaque usage ; la réutilisation d'un ancien jeton révoque toute la famille → protection contre le vol).
 - **« Rester connecté »** : refresh token de **30 jours** ; sinon **12 h**, et cookie de session du navigateur.
-- **Changement de rôle, retrait d'une organisation, désactivation** : l'API incrémente `authz_version` du membre. Le prochain renouvellement émet un JWT avec les nouveaux droits ; dans l'intervalle, un JWT dont la version est dépassée est refusé, car l'API compare la version à une valeur en cache mémoire (rafraîchie à chaque modification). Effet : **immédiat**.
+- **Changement de rôle, retrait d'une organisation, désactivation** : l'API incrémente `authz_version` du membre. Le prochain renouvellement émet un JWT avec les nouveaux droits ; dans l'intervalle, un JWT dont la version est dépassée est refusé, car l'API compare la version à celle du membre en base (une lecture par clé primaire, dans la transaction déjà ouverte pour le RLS ; un cache mémoire serait faux avec plusieurs instances). Effet : **immédiat**.
 - **Actions sensibles** (décider, enregistrer un paiement, changer les rôles, activer la finance) : le rôle est en plus revérifié en base.
 - **Déconnexion** : le refresh token est révoqué en base et les cookies sont effacés ; « se déconnecter de tous les appareils » révoque tous les refresh tokens de l'utilisateur.
 - Changement d'organisation active : nouveau JWT émis pour cette organisation.
@@ -230,7 +230,7 @@ apps/web/
 - Erreurs au format **RFC 9457** (`application/problem+json`) avec un `code` métier stable (ex. `BREACH_SELF_DECISION_FORBIDDEN`), traduit côté front.
 - Pagination par curseur ; filtres explicites.
 - `Idempotency-Key` obligatoire sur les écritures financières.
-- Le contrat OpenAPI est la source de vérité : `make types` régénère `packages/api-types`. La CI échoue si les types commités ne correspondent pas à l'API.
+- Le contrat OpenAPI est la source de vérité : `pnpm types` régénère `packages/api-types`. La CI échoue si les types commités ne correspondent pas à l'API.
 
 ## 10. Front : design, interactions, motion
 
@@ -243,7 +243,8 @@ apps/web/
 **Ce qui rend l'application vivante, pas statique** :
 - 4 états pour chaque vue : chargement (squelettes), vide (message utile + action), erreur (cause + réessayer), contenu.
 - Mises à jour **optimistes** (déplacer une carte du kanban, cocher un critère) avec retour arrière si l'API refuse.
-- Motion avec **Motion** : transitions 180–320 ms, entrée des panneaux, réordonnancement du kanban, compteurs des KPI ; tout respecte `prefers-reduced-motion`.
+- Motion avec **GSAP** (`gsap` + `@gsap/react`, hook `useGSAP` avec nettoyage automatique) : transitions 180–320 ms, entrée des panneaux, réordonnancement du kanban, compteurs des KPI ; tout respecte `prefers-reduced-motion`. Primitives communes dans `components/motion/` (registre animé des écrans d'accès, `Reveal`, `CountUp`).
+- L'espace connecté (`/[org]/…`) se rend **dans le navigateur** : les cookies de session ne partent que vers `/api`, le serveur Next ne connaît pas l'utilisateur (`export const instant = false` sur ces routes). Les écrans d'accès, eux, sont pré-rendus.
 - Raccourcis clavier (`C` créer une tâche, `/` rechercher), palette de commandes.
 - Notifications in-app en temps quasi réel (polling léger au MVP ; SSE plus tard si besoin).
 - Formulaires : validation immédiate (Zod), messages clairs, brouillon conservé.

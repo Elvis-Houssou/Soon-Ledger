@@ -509,6 +509,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/proofs/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Proof Summaries */
+        get: operations["proof_summaries_api_v1_orgs__org_id__proofs_summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Review Board */
+        get: operations["review_board_api_v1_orgs__org_id__reviews_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/tasks/{task_id}/proofs": {
         parameters: {
             query?: never;
@@ -994,6 +1028,36 @@ export interface components {
             /** Finance Enabled */
             finance_enabled: boolean;
         };
+        /** PendingAlternative */
+        PendingAlternative: {
+            /**
+             * Task Id
+             * Format: uuid
+             */
+            task_id: string;
+            /**
+             * Requirement Id
+             * Format: uuid
+             */
+            requirement_id: string;
+            /** Original Label */
+            original_label: string;
+            /** Label */
+            label: string;
+            kind: components["schemas"]["ProofKind"];
+            /** Justification */
+            justification: string;
+            /**
+             * Proposed By
+             * Format: uuid
+             */
+            proposed_by: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
         /**
          * Priority
          * @enum {string}
@@ -1108,6 +1172,18 @@ export interface components {
              */
             created_at: string;
         };
+        /** ProofSummary */
+        ProofSummary: {
+            /**
+             * Task Id
+             * Format: uuid
+             */
+            task_id: string;
+            /** Done */
+            done: number;
+            /** Total */
+            total: number;
+        };
         /** ProofsIn */
         ProofsIn: {
             /** Groups */
@@ -1123,6 +1199,27 @@ export interface components {
             submissions: components["schemas"]["TaskSubmissionOut"][];
             /** Reviews */
             reviews: components["schemas"]["ReviewOut"][];
+        };
+        /** QueueItem */
+        QueueItem: {
+            /**
+             * Task Id
+             * Format: uuid
+             */
+            task_id: string;
+            /** Version */
+            version: number;
+            /** Message */
+            message: string;
+            /**
+             * Submitted At
+             * Format: date-time
+             */
+            submitted_at: string;
+            /** Done */
+            done: number;
+            /** Total */
+            total: number;
         };
         /** RequirementIn */
         RequirementIn: {
@@ -1186,6 +1283,16 @@ export interface components {
             /** Password */
             password: string;
         };
+        /** ReviewBoard */
+        ReviewBoard: {
+            /** To Review */
+            to_review: components["schemas"]["QueueItem"][];
+            /** Alternatives */
+            alternatives: components["schemas"]["PendingAlternative"][];
+            /** Reviewed */
+            reviewed: components["schemas"]["ReviewedItem"][];
+            week: components["schemas"]["WeekStats"];
+        };
         /** ReviewIn */
         ReviewIn: {
             outcome: components["schemas"]["ReviewOutcome"];
@@ -1220,6 +1327,34 @@ export interface components {
          * @enum {string}
          */
         ReviewOutcome: "validated" | "changes_requested" | "question";
+        /** ReviewedItem */
+        ReviewedItem: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Version */
+            version: number;
+            /**
+             * Reviewer Id
+             * Format: uuid
+             */
+            reviewer_id: string;
+            outcome: components["schemas"]["ReviewOutcome"];
+            /** Reason */
+            reason: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Task Id
+             * Format: uuid
+             */
+            task_id: string;
+        };
         /** SignupIn */
         SignupIn: {
             /** Organization Name */
@@ -1479,6 +1614,15 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /** WeekStats */
+        WeekStats: {
+            /** Validated */
+            validated: number;
+            /** Changes Requested */
+            changes_requested: number;
+            /** Average Hours */
+            average_hours: number | null;
         };
         /** WorkAreaIn */
         WorkAreaIn: {
@@ -2583,6 +2727,68 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TaskEventOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    proof_summaries_api_v1_orgs__org_id__proofs_summary_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProofSummary"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    review_board_api_v1_orgs__org_id__reviews_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewBoard"];
                 };
             };
             /** @description Validation Error */

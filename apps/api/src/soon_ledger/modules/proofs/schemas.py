@@ -118,3 +118,46 @@ class ProofsOut(BaseModel):
     complete: bool
     submissions: list[TaskSubmissionOut]  # la plus récente d'abord
     reviews: list[ReviewOut]  # la plus récente d'abord
+
+
+class ProofSummary(BaseModel):
+    task_id: UUID
+    done: int
+    total: int
+
+
+class QueueItem(BaseModel):
+    task_id: UUID
+    version: int
+    message: str
+    submitted_at: datetime
+    done: int
+    total: int
+
+
+class PendingAlternative(BaseModel):
+    task_id: UUID
+    requirement_id: UUID
+    original_label: str
+    label: str
+    kind: ProofKind
+    justification: str
+    proposed_by: UUID
+    created_at: datetime
+
+
+class ReviewedItem(ReviewOut):
+    task_id: UUID
+
+
+class WeekStats(BaseModel):
+    validated: int
+    changes_requested: int
+    average_hours: float | None
+
+
+class ReviewBoard(BaseModel):
+    to_review: list[QueueItem]
+    alternatives: list[PendingAlternative]
+    reviewed: list[ReviewedItem]  # mes revues récentes, la plus récente d'abord
+    week: WeekStats

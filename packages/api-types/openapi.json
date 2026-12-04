@@ -1647,6 +1647,96 @@
         }
       }
     },
+    "/api/v1/orgs/{org_id}/proofs/summary": {
+      "get": {
+        "tags": [
+          "proofs"
+        ],
+        "summary": "Proof Summaries",
+        "operationId": "proof_summaries_api_v1_orgs__org_id__proofs_summary_get",
+        "parameters": [
+          {
+            "name": "org_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Org Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProofSummary"
+                  },
+                  "title": "Response Proof Summaries Api V1 Orgs  Org Id  Proofs Summary Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{org_id}/reviews": {
+      "get": {
+        "tags": [
+          "proofs"
+        ],
+        "summary": "Review Board",
+        "operationId": "review_board_api_v1_orgs__org_id__reviews_get",
+        "parameters": [
+          {
+            "name": "org_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Org Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewBoard"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/orgs/{org_id}/tasks/{task_id}/proofs": {
       "get": {
         "tags": [
@@ -3056,6 +3146,57 @@
         ],
         "title": "OrganizationOut"
       },
+      "PendingAlternative": {
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Task Id"
+          },
+          "requirement_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Requirement Id"
+          },
+          "original_label": {
+            "type": "string",
+            "title": "Original Label"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ProofKind"
+          },
+          "justification": {
+            "type": "string",
+            "title": "Justification"
+          },
+          "proposed_by": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Proposed By"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "task_id",
+          "requirement_id",
+          "original_label",
+          "label",
+          "kind",
+          "justification",
+          "proposed_by",
+          "created_at"
+        ],
+        "title": "PendingAlternative"
+      },
       "Priority": {
         "type": "string",
         "enum": [
@@ -3435,6 +3576,30 @@
         ],
         "title": "ProofSubmissionOut"
       },
+      "ProofSummary": {
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Task Id"
+          },
+          "done": {
+            "type": "integer",
+            "title": "Done"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "task_id",
+          "done",
+          "total"
+        ],
+        "title": "ProofSummary"
+      },
       "ProofsIn": {
         "properties": {
           "groups": {
@@ -3488,6 +3653,46 @@
           "reviews"
         ],
         "title": "ProofsOut"
+      },
+      "QueueItem": {
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Task Id"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "submitted_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Submitted At"
+          },
+          "done": {
+            "type": "integer",
+            "title": "Done"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "task_id",
+          "version",
+          "message",
+          "submitted_at",
+          "done",
+          "total"
+        ],
+        "title": "QueueItem"
       },
       "RequirementIn": {
         "properties": {
@@ -3687,6 +3892,42 @@
         ],
         "title": "ResetPasswordIn"
       },
+      "ReviewBoard": {
+        "properties": {
+          "to_review": {
+            "items": {
+              "$ref": "#/components/schemas/QueueItem"
+            },
+            "type": "array",
+            "title": "To Review"
+          },
+          "alternatives": {
+            "items": {
+              "$ref": "#/components/schemas/PendingAlternative"
+            },
+            "type": "array",
+            "title": "Alternatives"
+          },
+          "reviewed": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewedItem"
+            },
+            "type": "array",
+            "title": "Reviewed"
+          },
+          "week": {
+            "$ref": "#/components/schemas/WeekStats"
+          }
+        },
+        "type": "object",
+        "required": [
+          "to_review",
+          "alternatives",
+          "reviewed",
+          "week"
+        ],
+        "title": "ReviewBoard"
+      },
       "ReviewIn": {
         "properties": {
           "outcome": {
@@ -3766,6 +4007,59 @@
           "question"
         ],
         "title": "ReviewOutcome"
+      },
+      "ReviewedItem": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "reviewer_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Reviewer Id"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/ReviewOutcome"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "task_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Task Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "version",
+          "reviewer_id",
+          "outcome",
+          "reason",
+          "created_at",
+          "task_id"
+        ],
+        "title": "ReviewedItem"
       },
       "SignupIn": {
         "properties": {
@@ -4444,6 +4738,36 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "WeekStats": {
+        "properties": {
+          "validated": {
+            "type": "integer",
+            "title": "Validated"
+          },
+          "changes_requested": {
+            "type": "integer",
+            "title": "Changes Requested"
+          },
+          "average_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average Hours"
+          }
+        },
+        "type": "object",
+        "required": [
+          "validated",
+          "changes_requested",
+          "average_hours"
+        ],
+        "title": "WeekStats"
       },
       "WorkAreaIn": {
         "properties": {

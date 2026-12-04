@@ -1,5 +1,6 @@
 """Cas d'usage des preuves : définition, dépôt, alternatives, soumission et revue."""
 
+from datetime import timedelta
 from typing import Any
 from uuid import UUID
 
@@ -29,15 +30,21 @@ from soon_ledger.modules.proofs.schemas import (
     DecisionIn,
     FileRef,
     GroupOut,
+    PendingAlternative,
     ProofContentIn,
     ProofsIn,
     ProofsOut,
     ProofSubmissionOut,
+    ProofSummary,
+    QueueItem,
     RequirementIn,
     RequirementOut,
+    ReviewBoard,
+    ReviewedItem,
     ReviewIn,
     ReviewOut,
     TaskSubmissionOut,
+    WeekStats,
 )
 from soon_ledger.modules.work import public as work
 from soon_ledger.modules.work.public import TaskStatus
@@ -379,3 +386,123 @@ async def review(
     )
     await session.flush()
     return out
+
+
+# --- Vues d'ensemble : résumé par tâche, file des revues ------------------------------
+
+
+async def _org_rows[T](session: AsyncSession, model: type[T], task_ids: list[UUID]) -> list[T]:
+    if not task_ids:
+        return []
+    result = await session.scalars(select(model).where(model.task_id.in_(task_ids)))  # type: ignore[attr-defined]
+    return list(result)
+
+
+async def _progress(session: AsyncSession, task_ids: list[UUID]) -> dict[UUID, tuple[int, int]]:
+    groups = await _org_rows(session, ProofGroup, task_ids)
+    reqs = await _org_rows(session, ProofRequirement, task_ids)
+    subs = await _org_rows(session, ProofSubmission, task_ids)
+    out = {}
+    for tid in task_ids:
+        g = [x for x in groups if x.task_id == tid]
+        r = [x for x in reqs if x.task_id == tid]
+        submitted = {s.requirement_id for s in subs if s.task_id == tid}
+        out[tid] = domain.progress(*_pure(g, r), submitted)
+    return out
+
+
+async def summaries(session: AsyncSession, ctx: RequestContext) -> list[ProofSummary]:
+    tasks = await work.list_tasks(session, ctx)
+    progress = await _progress(session, [t.id for t in tasks])
+    return [ProofSummary(task_id=tid, done=d, total=n) for tid, (d, n) in progress.items() if n]
+
+
+async def board(session: AsyncSession, ctx: RequestContext) -> ReviewBoard:
+    tasks = await work.list_tasks(session, ctx)
+
+    def people(t: work.TaskOut) -> work.TaskPeople:
+        return work.TaskPeople(t.assignee_id, t.assigned_by, t.created_by, t.reviewer_id)
+
+    reviewable = [
+        t
+        for t in tasks
+        if t.status is TaskStatus.SUBMITTED and work.can_review(ctx.user_id, ctx.roles, people(t))
+    ]
+    ids = [t.id for t in reviewable]
+    progress = await _progress(session, ids)
+    latest: dict[UUID, TaskSubmission] = {}
+    for s in sorted(await _org_rows(session, TaskSubmission, ids), key=lambda s: s.version):
+        latest[s.task_id] = s
+    to_review = [
+        QueueItem(
+            task_id=t.id,
+            version=latest[t.id].version if t.id in latest else 1,
+            message=latest[t.id].message if t.id in latest else "",
+            submitted_at=latest[t.id].created_at if t.id in latest else t.updated_at,
+            done=progress[t.id][0],
+            total=progress[t.id][1],
+        )
+        for t in reviewable
+    ]
+    to_review.sort(key=lambda q: q.submitted_at)
+
+    deciders = {
+        t.id
+        for t in tasks
+        if ctx.user_id != t.assignee_id and work.can_edit(ctx.user_id, ctx.roles, people(t))
+    }
+    reqs = await _org_rows(session, ProofRequirement, list(deciders))
+    labels = {r.id: r.label for r in reqs}
+    alternatives = [
+        PendingAlternative(
+            task_id=r.task_id,
+            requirement_id=r.id,
+            original_label=labels.get(r.replaces_id, "") if r.replaces_id else "",
+            label=r.label,
+            kind=r.kind,
+            justification=r.justification or "",
+            proposed_by=r.proposed_by,
+            created_at=r.created_at,
+        )
+        for r in sorted(reqs, key=lambda r: r.created_at)
+        if r.status is RequirementStatus.PROPOSED and r.proposed_by is not None
+    ]
+
+    since = clock.now() - timedelta(days=30)
+    mine = list(
+        await session.scalars(
+            select(Review)
+            .where(Review.reviewer_id == ctx.user_id, Review.created_at >= since)
+            .order_by(Review.created_at.desc())
+        )
+    )
+    week_start = clock.now() - timedelta(days=7)
+    week = [r for r in mine if r.created_at >= week_start]
+    rounds = {
+        (s.task_id, s.version): s.created_at
+        for s in await _org_rows(session, TaskSubmission, list({r.task_id for r in week}))
+    }
+    delays = [
+        (r.created_at - rounds[(r.task_id, r.version)]).total_seconds() / 3600
+        for r in week
+        if r.outcome is not ReviewOutcome.QUESTION and (r.task_id, r.version) in rounds
+    ]
+    return ReviewBoard(
+        to_review=to_review,
+        alternatives=alternatives,
+        reviewed=[
+            ReviewedItem.model_validate(
+                {
+                    **ReviewOut.model_validate(r, from_attributes=True).model_dump(),
+                    "task_id": r.task_id,
+                }
+            )
+            for r in mine
+            if r.outcome is not ReviewOutcome.QUESTION
+        ],
+        week=WeekStats(
+            validated=sum(r.outcome is ReviewOutcome.VALIDATED for r in week),
+            changes_requested=sum(r.outcome is ReviewOutcome.CHANGES_REQUESTED for r in week),
+            average_hours=round(sum(delays) / len(delays), 1) if delays else None,
+        ),
+    )

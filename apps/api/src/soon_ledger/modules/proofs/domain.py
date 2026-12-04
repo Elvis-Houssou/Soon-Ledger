@@ -79,6 +79,27 @@ def missing_groups(
     return [g.id for g in groups if not g.optional and not group_done(g, requirements, done)]
 
 
+def progress(
+    groups: list[Group], requirements: list[Requirement], submitted: set[UUID]
+) -> tuple[int, int]:
+    """« 2 sur 3 exigences remplies » : un groupe « Au moins une » compte pour une exigence."""
+    done_ids = satisfied(requirements, submitted)
+    done = total = 0
+    for g in groups:
+        base = [
+            r for r in requirements if r.group_id == g.id and r.status is RequirementStatus.REQUIRED
+        ]
+        if g.optional or not base:
+            continue
+        if g.logic is GroupLogic.ANY:
+            total += 1
+            done += group_done(g, requirements, done_ids)
+        else:
+            total += len(base)
+            done += sum(r.id in done_ids for r in base)
+    return done, total
+
+
 def content_problem(
     kind: ProofKind,
     items: list[str],

@@ -71,6 +71,9 @@ async def test_preuves_alternative_et_revue(
         assert code(r) == "REQUIREMENT_NOT_OPEN"
         r = await awa.post(f"{url}/proofs/{alt_id}/decision", json={"accept": True})
         assert code(r) == "CANNOT_DECIDE"
+        board = (await manager.get(f"{base}/reviews")).json()
+        assert [a["label"] for a in board["alternatives"]] == ["Google Slides"]
+        assert board["alternatives"][0]["original_label"] == "Support PDF"
         r = await manager.post(f"{url}/proofs/{alt_id}/decision", json={"accept": False})
         assert code(r) == "REASON_REQUIRED"
         await manager.post(f"{url}/proofs/{alt_id}/decision", json={"accept": True})
@@ -82,6 +85,18 @@ async def test_preuves_alternative_et_revue(
 
         r = await awa.post(f"{url}/submit", json={"message": "Tout est prêt"})
         assert r.json()["status"] == "submitted", r.text
+        board = (await manager.get(f"{base}/reviews")).json()
+        assert board["alternatives"] == []
+        [item] = board["to_review"]
+        assert (item["version"], item["message"], item["done"], item["total"]) == (
+            1,
+            "Tout est prêt",
+            3,
+            3,
+        )
+        assert (await awa.get(f"{base}/reviews")).json()["to_review"] == []  # pas sa propre revue
+        summary = (await client.get(f"{base}/proofs/summary")).json()
+        assert summary == [{"task_id": item["task_id"], "done": 3, "total": 3}]
         r = await manager.post(f"{url}/reviews", json={"outcome": "question"})
         assert code(r) == "REASON_REQUIRED"
         r = await manager.post(
@@ -90,6 +105,11 @@ async def test_preuves_alternative_et_revue(
         assert r.json()["status"] == "submitted"
         r = await manager.post(f"{url}/reviews", json={"outcome": "validated"})
         assert r.json()["status"] == "validated"
+        board = (await manager.get(f"{base}/reviews")).json()
+        assert board["to_review"] == []
+        assert [v["outcome"] for v in board["reviewed"]] == ["validated"]
+        assert board["week"]["validated"] == 1
+        assert board["week"]["average_hours"] is not None
 
         proofs = (await client.get(f"{url}/proofs")).json()
         assert [s["version"] for s in proofs["submissions"]] == [1]

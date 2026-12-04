@@ -162,7 +162,9 @@ async def test_toute_table_d_organisation_est_sous_rls_force(owner_engine: Async
                 )
             )
         ).all()
-    assert {"breach", "rule", "policy_version", "breach_decision"} <= {r.relname for r in rows}
+    assert {"breach", "rule", "policy_version", "financial_event", "finance_month_close"} <= {
+        r.relname for r in rows
+    }
     # refresh_token appartient à l'identité (lu avant toute organisation) : organisation active.
     unprotected = [r.relname for r in rows if not (r.relrowsecurity and r.relforcerowsecurity)]
     assert unprotected == ["refresh_token"]
@@ -189,3 +191,26 @@ async def test_une_version_publiee_du_reglement_est_figee(
         with pytest.raises(DBAPIError, match="publiée"):
             async with owner_engine.begin() as conn:
                 await conn.execute(text(sql), {"id": version_id, "rid": uuid7(), "o": org_a})
+
+
+async def test_le_journal_financier_est_en_ajout_seul_meme_pour_le_proprietaire(
+    owner_engine: AsyncEngine, two_orgs: dict[str, tuple[UUID, UUID]]
+) -> None:
+    """ADR 006 : une écriture financière ne se modifie ni ne se supprime, même par erreur."""
+    org_a, user_a = two_orgs["a"]
+    event_id = uuid7()
+    async with owner_engine.begin() as conn:
+        await conn.execute(
+            text(
+                "INSERT INTO financial_event (id, organization_id, person_id, kind, amount, month, "
+                "idempotency_key) VALUES (:id, :o, :u, 'fine_due', 5000, '2026-12-01', :k)"
+            ),
+            {"id": event_id, "o": org_a, "u": user_a, "k": f"test:{event_id}"},
+        )
+    for sql in (
+        "UPDATE financial_event SET amount = 0 WHERE id = :id",
+        "DELETE FROM financial_event WHERE id = :id",
+    ):
+        with pytest.raises(DBAPIError, match="ajout seul"):
+            async with owner_engine.begin() as conn:
+                await conn.execute(text(sql), {"id": event_id})

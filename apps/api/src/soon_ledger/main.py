@@ -7,6 +7,7 @@ from soon_ledger.core.config import get_settings
 from soon_ledger.core.errors import install_error_handlers
 from soon_ledger.modules.accountability.router import router as accountability_router
 from soon_ledger.modules.files.router import router as files_router
+from soon_ledger.modules.finance.router import router as finance_router
 from soon_ledger.modules.identity.router import router as auth_router
 from soon_ledger.modules.organizations.router import router as organizations_router
 from soon_ledger.modules.policy.router import router as policy_router
@@ -60,6 +61,7 @@ def create_app() -> FastAPI:
     app.include_router(policy_router)
     app.include_router(rulebook_router)
     app.include_router(accountability_router)
+    app.include_router(finance_router)
     return app
 
 

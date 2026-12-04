@@ -4,6 +4,7 @@ from soon_ledger.core.db import Base
 from soon_ledger.modules.accountability import models as _accountability
 from soon_ledger.modules.audit import models as _audit
 from soon_ledger.modules.files import models as _files
+from soon_ledger.modules.finance import models as _finance
 from soon_ledger.modules.identity import models as _identity
 from soon_ledger.modules.organizations import models as _organizations
 from soon_ledger.modules.policy import models as _policy
@@ -16,6 +17,7 @@ __all__ = [
     "_accountability",
     "_audit",
     "_files",
+    "_finance",
     "_identity",
     "_organizations",
     "_policy",

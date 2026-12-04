@@ -887,6 +887,127 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/finance/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Settings */
+        get: operations["get_settings_api_v1_orgs__org_id__finance_settings_get"];
+        /** Change Settings */
+        put: operations["change_settings_api_v1_orgs__org_id__finance_settings_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/finance/enable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Enable */
+        post: operations["enable_api_v1_orgs__org_id__finance_enable_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/finance/disable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Disable */
+        post: operations["disable_api_v1_orgs__org_id__finance_disable_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/finance/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Events */
+        get: operations["list_events_api_v1_orgs__org_id__finance_events_get"];
+        put?: never;
+        /** Record Event */
+        post: operations["record_event_api_v1_orgs__org_id__finance_events_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/finance/opening-balances": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Opening Balances */
+        post: operations["opening_balances_api_v1_orgs__org_id__finance_opening_balances_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/finance/months/{month}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Month Summary */
+        get: operations["month_summary_api_v1_orgs__org_id__finance_months__month__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/finance/months/{month}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Close Month */
+        post: operations["close_month_api_v1_orgs__org_id__finance_months__month__close_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1143,6 +1264,23 @@ export interface components {
              */
             created_at: string;
         };
+        /** DistributionOut */
+        DistributionOut: {
+            /** Recovered */
+            recovered: number;
+            /** Fund */
+            fund: number;
+            /** People Share */
+            people_share: number;
+            /** Pending In */
+            pending_in: number;
+            /** Eligible */
+            eligible: string[];
+            /** Per Person */
+            per_person: number;
+            /** Pending Out */
+            pending_out: number;
+        };
         /** DownloadOut */
         DownloadOut: {
             /** Url */
@@ -1171,6 +1309,85 @@ export interface components {
             notes: string;
             /** Rules */
             rules: components["schemas"]["RuleIn"][];
+        };
+        /** EnableIn */
+        EnableIn: {
+            /** Accept Terms */
+            accept_terms: boolean;
+        };
+        /** EventIn */
+        EventIn: {
+            /**
+             * Person Id
+             * Format: uuid
+             */
+            person_id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "recovery" | "correction" | "cancellation";
+            /**
+             * Amount
+             * @default 0
+             */
+            amount: number;
+            /** Cancels Id */
+            cancels_id?: string | null;
+            /** Reference */
+            reference?: string | null;
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+            /** File Id */
+            file_id?: string | null;
+        };
+        /**
+         * EventKind
+         * @enum {string}
+         */
+        EventKind: "fine_due" | "recovery" | "correction" | "cancellation";
+        /** EventOut */
+        EventOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Person Id
+             * Format: uuid
+             */
+            person_id: string;
+            kind: components["schemas"]["EventKind"];
+            /** Amount */
+            amount: number;
+            /**
+             * Month
+             * Format: date
+             */
+            month: string;
+            /** Breach Id */
+            breach_id: string | null;
+            /** Cancels Id */
+            cancels_id: string | null;
+            /** Cancelled */
+            cancelled: boolean;
+            /** Reference */
+            reference: string | null;
+            /** Note */
+            note: string;
+            /** File Id */
+            file_id: string | null;
+            /** Created By */
+            created_by: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
         };
         /** FileBrief */
         FileBrief: {
@@ -1213,6 +1430,26 @@ export interface components {
             content_type: string;
             /** Size */
             size: number;
+        };
+        /** FinanceSettingsIn */
+        FinanceSettingsIn: {
+            /** Monthly Cap */
+            monthly_cap?: number | null;
+            overflow: components["schemas"]["Overflow"];
+            /** Fund Share Pct */
+            fund_share_pct: number;
+        };
+        /** FinanceSettingsOut */
+        FinanceSettingsOut: {
+            /** Monthly Cap */
+            monthly_cap?: number | null;
+            overflow: components["schemas"]["Overflow"];
+            /** Fund Share Pct */
+            fund_share_pct: number;
+            /** Enabled */
+            enabled: boolean;
+            /** Terms Accepted At */
+            terms_accepted_at: string | null;
         };
         /** ForgotPasswordIn */
         ForgotPasswordIn: {
@@ -1339,6 +1576,34 @@ export interface components {
              */
             created_at: string;
         };
+        /** LineOut */
+        LineOut: {
+            /**
+             * Person Id
+             * Format: uuid
+             */
+            person_id: string;
+            /** Carry In */
+            carry_in: number;
+            /** New Fines */
+            new_fines: number;
+            /** Cancelled */
+            cancelled: number;
+            /** Booked */
+            booked: number;
+            /** Carry Out */
+            carry_out: number;
+            /** Dropped */
+            dropped: number;
+            /** Debt Start */
+            debt_start: number;
+            /** Recovered */
+            recovered: number;
+            /** Corrections */
+            corrections: number;
+            /** Debt End */
+            debt_end: number;
+        };
         /** LoginIn */
         LoginIn: {
             /**
@@ -1426,6 +1691,56 @@ export interface components {
             /** Roles */
             roles: string[];
         };
+        /** MonthOut */
+        MonthOut: {
+            /**
+             * Month
+             * Format: date
+             */
+            month: string;
+            /**
+             * Current Month
+             * Format: date
+             */
+            current_month: string;
+            /** Closed */
+            closed: boolean;
+            /** Closed At */
+            closed_at: string | null;
+            /** Closed By */
+            closed_by: string | null;
+            /** Can Close */
+            can_close: boolean;
+            /** Lines */
+            lines: components["schemas"]["LineOut"][];
+            distribution: components["schemas"]["DistributionOut"] | null;
+            settings: components["schemas"]["FinanceSettingsIn"];
+        };
+        /** OpeningBalance */
+        OpeningBalance: {
+            /**
+             * Person Id
+             * Format: uuid
+             */
+            person_id: string;
+            /** Debt */
+            debt: number;
+            /**
+             * Pending
+             * @default 0
+             */
+            pending: number;
+        };
+        /** OpeningIn */
+        OpeningIn: {
+            /** Balances */
+            balances: components["schemas"]["OpeningBalance"][];
+            /**
+             * Reference
+             * @default Solde d'ouverture (Notion)
+             */
+            reference: string;
+        };
         /** OrganizationOut */
         OrganizationOut: {
             /**
@@ -1451,6 +1766,11 @@ export interface components {
          * @enum {string}
          */
         Outcome: "none" | "warning" | "interview" | "improvement_plan" | "fine";
+        /**
+         * Overflow
+         * @enum {string}
+         */
+        Overflow: "next_month" | "debt" | "dropped";
         /** PendingAlternative */
         PendingAlternative: {
             /**
@@ -4271,6 +4591,308 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BreachDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_settings_api_v1_orgs__org_id__finance_settings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinanceSettingsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_settings_api_v1_orgs__org_id__finance_settings_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinanceSettingsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinanceSettingsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    enable_api_v1_orgs__org_id__finance_enable_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EnableIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinanceSettingsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    disable_api_v1_orgs__org_id__finance_disable_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinanceSettingsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_events_api_v1_orgs__org_id__finance_events_get: {
+        parameters: {
+            query?: {
+                month?: string | null;
+                person_id?: string | null;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    record_event_api_v1_orgs__org_id__finance_events_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "idempotency-key"?: string | null;
+            };
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    opening_balances_api_v1_orgs__org_id__finance_opening_balances_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OpeningIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    month_summary_api_v1_orgs__org_id__finance_months__month__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                month: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MonthOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    close_month_api_v1_orgs__org_id__finance_months__month__close_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                month: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MonthOut"];
                 };
             };
             /** @description Validation Error */

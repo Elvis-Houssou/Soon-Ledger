@@ -155,7 +155,7 @@
       "INVITATION_NOT_PENDING": "Cette invitation n'est plus valable.",
       "INVITATION_REQUIRED": "Invitation manquante.",
       "LAST_ADMIN": "L'organisation doit garder au moins un Admin actif.",
-      "MEMBER_NOT_FOUND": "Membre introuvable.",
+      "MEMBER_NOT_FOUND": "Personne introuvable dans l'organisation.",
       "NOT_ASSIGNEE": "Seule la personne assignée peut faire cette action.",
       "NOT_A_MEMBER": "Vous n'êtes pas membre de cette organisation.",
       "NOT_BLOCKED": "Cette tâche n'est pas bloquée.",
@@ -206,7 +206,18 @@
       "DECISION_ALREADY_CAST": "Vous avez déjà rendu votre décision.",
       "JUSTIFICATION_PENDING": "Le délai de justification n'est pas écoulé.",
       "OUTCOME_NOT_ALLOWED": "Cette issue n'est pas possible pour ce dossier.",
-      "CANNOT_WITHDRAW": "Ce dossier ne peut plus être retiré."
+      "CANNOT_WITHDRAW": "Ce dossier ne peut plus être retiré.",
+      "FINANCE_DISABLED": "Le module financier n'est pas activé.",
+      "FINANCE_TERMS_REQUIRED": "Acceptez la mention d'usage pour activer le module.",
+      "IDEMPOTENCY_KEY_REQUIRED": "Requête incomplète : réessayez.",
+      "AMOUNT_INVALID": "Le montant n'est pas valable.",
+      "RECOVERY_EXCEEDS_DEBT": "Le montant dépasse la dette restante de la personne.",
+      "FINE_NOT_FOUND": "Sanction à annuler introuvable.",
+      "FINE_ALREADY_CANCELLED": "Cette sanction est déjà annulée.",
+      "OPENING_ALREADY_SET": "Cette personne a déjà des écritures : utilisez une correction.",
+      "MONTH_ALREADY_CLOSED": "Ce mois est déjà clôturé.",
+      "MONTH_NOT_OVER": "On ne clôture qu'un mois terminé.",
+      "MONTH_ORDER": "Clôturez d'abord les mois précédents."
     }
   },
   "nav": {

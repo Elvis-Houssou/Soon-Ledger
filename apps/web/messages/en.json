@@ -155,7 +155,7 @@
       "INVITATION_NOT_PENDING": "This invitation is no longer valid.",
       "INVITATION_REQUIRED": "Invitation missing.",
       "LAST_ADMIN": "The organization must keep at least one active Admin.",
-      "MEMBER_NOT_FOUND": "Member not found.",
+      "MEMBER_NOT_FOUND": "Person not found in the organisation.",
       "NOT_ASSIGNEE": "Only the assignee can do this.",
       "NOT_A_MEMBER": "You're not a member of this organization.",
       "NOT_BLOCKED": "This task isn't blocked.",
@@ -206,7 +206,18 @@
       "DECISION_ALREADY_CAST": "You've already given your decision.",
       "JUSTIFICATION_PENDING": "The response period isn't over yet.",
       "OUTCOME_NOT_ALLOWED": "This outcome isn't possible for this case.",
-      "CANNOT_WITHDRAW": "This case can no longer be withdrawn."
+      "CANNOT_WITHDRAW": "This case can no longer be withdrawn.",
+      "FINANCE_DISABLED": "The finance module isn't enabled.",
+      "FINANCE_TERMS_REQUIRED": "Accept the terms of use to enable the module.",
+      "IDEMPOTENCY_KEY_REQUIRED": "Incomplete request: please try again.",
+      "AMOUNT_INVALID": "The amount isn't valid.",
+      "RECOVERY_EXCEEDS_DEBT": "The amount is more than the person's remaining debt.",
+      "FINE_NOT_FOUND": "Fine to cancel not found.",
+      "FINE_ALREADY_CANCELLED": "This fine has already been cancelled.",
+      "OPENING_ALREADY_SET": "This person already has entries: use a correction.",
+      "MONTH_ALREADY_CLOSED": "This month is already closed.",
+      "MONTH_NOT_OVER": "Only a finished month can be closed.",
+      "MONTH_ORDER": "Close the previous months first."
     }
   },
   "nav": {

@@ -2,7 +2,7 @@
 
 from collections.abc import Sequence
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime
 from uuid import UUID
 
 from sqlalchemy.exc import IntegrityError
@@ -310,13 +310,16 @@ class OrganizationRules:
     timezone: str
     working_days: tuple[int, ...]
     finance_enabled: bool
+    finance_terms_accepted_at: datetime | None = None
 
 
 async def organization_rules(session: AsyncSession, org_id: UUID) -> OrganizationRules:
     org = await repo.get_organization(session, org_id)
     if org is None:
         raise NotFound("ORGANIZATION_NOT_FOUND", "Organisation introuvable.")
-    return OrganizationRules(org.timezone, tuple(org.working_days), org.finance_enabled)
+    return OrganizationRules(
+        org.timezone, tuple(org.working_days), org.finance_enabled, org.finance_terms_accepted_at
+    )
 
 
 @dataclass(frozen=True)
@@ -338,4 +341,44 @@ async def member_profile(
         m.status == MembershipStatus.ACTIVE,
         m.absent_from,
         m.absent_to,
+    )
+
+
+@dataclass(frozen=True)
+class ActiveMember:
+    user_id: UUID
+    roles: frozenset[str]
+
+
+async def active_members(session: AsyncSession, org_id: UUID) -> list[ActiveMember]:
+    return [
+        ActiveMember(m.user_id, frozenset(r.value for r in m.roles))
+        for m in await repo.memberships_of_org(session, org_id)
+        if m.status == MembershipStatus.ACTIVE
+    ]
+
+
+async def set_finance_enabled(session: AsyncSession, ctx: RequestContext, enabled: bool) -> None:
+    """Action sensible (rôle Admin relu en base) ; l'activation horodate l'acceptation des CGU."""
+    me = await repo.membership_of_user_in_org(session, ctx.user_id, ctx.organization_id)
+    if me is None or Role.ADMIN not in me.roles:
+        raise Forbidden("ROLE_REQUIRED", "Seul un Admin peut activer le module financier.")
+    org = await repo.get_organization(session, ctx.organization_id)
+    if org is None:
+        raise NotFound("ORGANIZATION_NOT_FOUND", "Organisation introuvable.")
+    before = org.finance_enabled
+    org.finance_enabled = enabled
+    if enabled:
+        org.finance_terms_accepted_at = clock.now()
+        org.finance_terms_accepted_by = ctx.user_id
+    await session.flush()
+    await audit.record(
+        session,
+        organization_id=org.id,
+        actor_user_id=ctx.user_id,
+        action="finance.enabled" if enabled else "finance.disabled",
+        object_type="organization",
+        object_id=org.id,
+        before={"finance_enabled": before},
+        after={"finance_enabled": enabled},
     )

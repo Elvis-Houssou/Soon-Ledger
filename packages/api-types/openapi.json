@@ -3091,6 +3091,513 @@
           }
         }
       }
+    },
+    "/api/v1/orgs/{org_id}/finance/settings": {
+      "get": {
+        "tags": [
+          "finance"
+        ],
+        "summary": "Get Settings",
+        "operationId": "get_settings_api_v1_orgs__org_id__finance_settings_get",
+        "parameters": [
+          {
+            "name": "org_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Org Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinanceSettingsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "finance"
+        ],
+        "summary": "Change Settings",
+        "operationId": "change_settings_api_v1_orgs__org_id__finance_settings_put",
+        "parameters": [
+          {
+            "name": "org_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Org Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FinanceSettingsIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinanceSettingsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{org_id}/finance/enable": {
+      "post": {
+        "tags": [
+          "finance"
+        ],
+        "summary": "Enable",
+        "operationId": "enable_api_v1_orgs__org_id__finance_enable_post",
+        "parameters": [
+          {
+            "name": "org_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Org Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnableIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinanceSettingsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{org_id}/finance/disable": {
+      "post": {
+        "tags": [
+          "finance"
+        ],
+        "summary": "Disable",
+        "operationId": "disable_api_v1_orgs__org_id__finance_disable_post",
+        "parameters": [
+          {
+            "name": "org_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Org Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinanceSettingsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{org_id}/finance/events": {
+      "get": {
+        "tags": [
+          "finance"
+        ],
+        "summary": "List Events",
+        "operationId": "list_events_api_v1_orgs__org_id__finance_events_get",
+        "parameters": [
+          {
+            "name": "org_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Org Id"
+            }
+          },
+          {
+            "name": "month",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Month"
+            }
+          },
+          {
+            "name": "person_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Person Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EventOut"
+                  },
+                  "title": "Response List Events Api V1 Orgs  Org Id  Finance Events Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "finance"
+        ],
+        "summary": "Record Event",
+        "operationId": "record_event_api_v1_orgs__org_id__finance_events_post",
+        "parameters": [
+          {
+            "name": "org_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Org Id"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EventIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{org_id}/finance/opening-balances": {
+      "post": {
+        "tags": [
+          "finance"
+        ],
+        "summary": "Opening Balances",
+        "operationId": "opening_balances_api_v1_orgs__org_id__finance_opening_balances_post",
+        "parameters": [
+          {
+            "name": "org_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Org Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OpeningIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EventOut"
+                  },
+                  "title": "Response Opening Balances Api V1 Orgs  Org Id  Finance Opening Balances Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{org_id}/finance/months/{month}": {
+      "get": {
+        "tags": [
+          "finance"
+        ],
+        "summary": "Month Summary",
+        "operationId": "month_summary_api_v1_orgs__org_id__finance_months__month__get",
+        "parameters": [
+          {
+            "name": "month",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+              "examples": [
+                "2026-12"
+              ],
+              "title": "Month"
+            }
+          },
+          {
+            "name": "org_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Org Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonthOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{org_id}/finance/months/{month}/close": {
+      "post": {
+        "tags": [
+          "finance"
+        ],
+        "summary": "Close Month",
+        "operationId": "close_month_api_v1_orgs__org_id__finance_months__month__close_post",
+        "parameters": [
+          {
+            "name": "month",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+              "examples": [
+                "2026-12"
+              ],
+              "title": "Month"
+            }
+          },
+          {
+            "name": "org_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Org Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonthOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -3712,6 +4219,53 @@
         ],
         "title": "DecisionOut"
       },
+      "DistributionOut": {
+        "properties": {
+          "recovered": {
+            "type": "integer",
+            "title": "Recovered"
+          },
+          "fund": {
+            "type": "integer",
+            "title": "Fund"
+          },
+          "people_share": {
+            "type": "integer",
+            "title": "People Share"
+          },
+          "pending_in": {
+            "type": "integer",
+            "title": "Pending In"
+          },
+          "eligible": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Eligible"
+          },
+          "per_person": {
+            "type": "integer",
+            "title": "Per Person"
+          },
+          "pending_out": {
+            "type": "integer",
+            "title": "Pending Out"
+          }
+        },
+        "type": "object",
+        "required": [
+          "recovered",
+          "fund",
+          "people_share",
+          "pending_in",
+          "eligible",
+          "per_person",
+          "pending_out"
+        ],
+        "title": "DistributionOut"
+      },
       "DownloadOut": {
         "properties": {
           "url": {
@@ -3776,6 +4330,217 @@
           "rules"
         ],
         "title": "DraftUpdate"
+      },
+      "EnableIn": {
+        "properties": {
+          "accept_terms": {
+            "type": "boolean",
+            "title": "Accept Terms"
+          }
+        },
+        "type": "object",
+        "required": [
+          "accept_terms"
+        ],
+        "title": "EnableIn"
+      },
+      "EventIn": {
+        "properties": {
+          "person_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Person Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "recovery",
+              "correction",
+              "cancellation"
+            ],
+            "title": "Kind"
+          },
+          "amount": {
+            "type": "integer",
+            "maximum": 1000000000.0,
+            "minimum": -1000000000.0,
+            "title": "Amount",
+            "default": 0
+          },
+          "cancels_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancels Id"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 2000,
+            "title": "Note",
+            "default": ""
+          },
+          "file_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "person_id",
+          "kind"
+        ],
+        "title": "EventIn"
+      },
+      "EventKind": {
+        "type": "string",
+        "enum": [
+          "fine_due",
+          "recovery",
+          "correction",
+          "cancellation"
+        ],
+        "title": "EventKind"
+      },
+      "EventOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "person_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Person Id"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/EventKind"
+          },
+          "amount": {
+            "type": "integer",
+            "title": "Amount"
+          },
+          "month": {
+            "type": "string",
+            "format": "date",
+            "title": "Month"
+          },
+          "breach_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Breach Id"
+          },
+          "cancels_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancels Id"
+          },
+          "cancelled": {
+            "type": "boolean",
+            "title": "Cancelled"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          },
+          "file_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Id"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "person_id",
+          "kind",
+          "amount",
+          "month",
+          "breach_id",
+          "cancels_id",
+          "cancelled",
+          "reference",
+          "note",
+          "file_id",
+          "created_by",
+          "created_at"
+        ],
+        "title": "EventOut"
       },
       "FileBrief": {
         "properties": {
@@ -3863,6 +4628,88 @@
           "size"
         ],
         "title": "FileRef"
+      },
+      "FinanceSettingsIn": {
+        "properties": {
+          "monthly_cap": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 1000000000.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monthly Cap"
+          },
+          "overflow": {
+            "$ref": "#/components/schemas/Overflow"
+          },
+          "fund_share_pct": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Fund Share Pct"
+          }
+        },
+        "type": "object",
+        "required": [
+          "overflow",
+          "fund_share_pct"
+        ],
+        "title": "FinanceSettingsIn"
+      },
+      "FinanceSettingsOut": {
+        "properties": {
+          "monthly_cap": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 1000000000.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monthly Cap"
+          },
+          "overflow": {
+            "$ref": "#/components/schemas/Overflow"
+          },
+          "fund_share_pct": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Fund Share Pct"
+          },
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          },
+          "terms_accepted_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Terms Accepted At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "overflow",
+          "fund_share_pct",
+          "enabled",
+          "terms_accepted_at"
+        ],
+        "title": "FinanceSettingsOut"
       },
       "ForgotPasswordIn": {
         "properties": {
@@ -4146,6 +4993,70 @@
         ],
         "title": "JustificationOut"
       },
+      "LineOut": {
+        "properties": {
+          "person_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Person Id"
+          },
+          "carry_in": {
+            "type": "integer",
+            "title": "Carry In"
+          },
+          "new_fines": {
+            "type": "integer",
+            "title": "New Fines"
+          },
+          "cancelled": {
+            "type": "integer",
+            "title": "Cancelled"
+          },
+          "booked": {
+            "type": "integer",
+            "title": "Booked"
+          },
+          "carry_out": {
+            "type": "integer",
+            "title": "Carry Out"
+          },
+          "dropped": {
+            "type": "integer",
+            "title": "Dropped"
+          },
+          "debt_start": {
+            "type": "integer",
+            "title": "Debt Start"
+          },
+          "recovered": {
+            "type": "integer",
+            "title": "Recovered"
+          },
+          "corrections": {
+            "type": "integer",
+            "title": "Corrections"
+          },
+          "debt_end": {
+            "type": "integer",
+            "title": "Debt End"
+          }
+        },
+        "type": "object",
+        "required": [
+          "person_id",
+          "carry_in",
+          "new_fines",
+          "cancelled",
+          "booked",
+          "carry_out",
+          "dropped",
+          "debt_start",
+          "recovered",
+          "corrections",
+          "debt_end"
+        ],
+        "title": "LineOut"
+      },
       "LoginIn": {
         "properties": {
           "email": {
@@ -4378,6 +5289,138 @@
         ],
         "title": "MembershipOut"
       },
+      "MonthOut": {
+        "properties": {
+          "month": {
+            "type": "string",
+            "format": "date",
+            "title": "Month"
+          },
+          "current_month": {
+            "type": "string",
+            "format": "date",
+            "title": "Current Month"
+          },
+          "closed": {
+            "type": "boolean",
+            "title": "Closed"
+          },
+          "closed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "closed_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed By"
+          },
+          "can_close": {
+            "type": "boolean",
+            "title": "Can Close"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/LineOut"
+            },
+            "type": "array",
+            "title": "Lines"
+          },
+          "distribution": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DistributionOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "settings": {
+            "$ref": "#/components/schemas/FinanceSettingsIn"
+          }
+        },
+        "type": "object",
+        "required": [
+          "month",
+          "current_month",
+          "closed",
+          "closed_at",
+          "closed_by",
+          "can_close",
+          "lines",
+          "distribution",
+          "settings"
+        ],
+        "title": "MonthOut"
+      },
+      "OpeningBalance": {
+        "properties": {
+          "person_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Person Id"
+          },
+          "debt": {
+            "type": "integer",
+            "maximum": 1000000000.0,
+            "minimum": 0.0,
+            "title": "Debt"
+          },
+          "pending": {
+            "type": "integer",
+            "maximum": 1000000000.0,
+            "minimum": 0.0,
+            "title": "Pending",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "person_id",
+          "debt"
+        ],
+        "title": "OpeningBalance"
+      },
+      "OpeningIn": {
+        "properties": {
+          "balances": {
+            "items": {
+              "$ref": "#/components/schemas/OpeningBalance"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "minItems": 1,
+            "title": "Balances"
+          },
+          "reference": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Reference",
+            "default": "Solde d'ouverture (Notion)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "balances"
+        ],
+        "title": "OpeningIn"
+      },
       "OrganizationOut": {
         "properties": {
           "id": {
@@ -4435,6 +5478,15 @@
           "fine"
         ],
         "title": "Outcome"
+      },
+      "Overflow": {
+        "type": "string",
+        "enum": [
+          "next_month",
+          "debt",
+          "dropped"
+        ],
+        "title": "Overflow"
       },
       "PendingAlternative": {
         "properties": {

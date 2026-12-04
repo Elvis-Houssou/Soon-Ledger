@@ -28,6 +28,7 @@ from soon_ledger.modules.accountability.schemas import (
 )
 from soon_ledger.modules.audit import public as audit
 from soon_ledger.modules.files import public as files
+from soon_ledger.modules.finance import public as finance
 from soon_ledger.modules.organizations import public as organizations
 from soon_ledger.modules.policy import public as policy
 from soon_ledger.modules.rulebook import public as rulebook
@@ -385,6 +386,16 @@ async def decide(
     if status in FINAL:
         b.status, b.outcome, b.closed_at = status, outcome, clock.now()
         b.amount = amount if outcome is Outcome.FINE else None
+        if outcome is Outcome.FINE and b.amount:
+            await finance.record_fine(
+                session,
+                org_id=ctx.organization_id,
+                person_id=b.person_id,
+                amount=b.amount,
+                breach_id=b.id,
+                by=ctx.user_id,
+                reference=detail.rule.name,
+            )
     else:
         b.status = BreachStatus.UNDER_REVIEW
     await session.flush()

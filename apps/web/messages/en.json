@@ -23,7 +23,8 @@
     "back": "Back",
     "select": "Select…",
     "prefixed": "{prefix}: ",
-    "pct": "%"
+    "pct": "%",
+    "money": "{amount} FCFA"
   },
   "labels": {
     "status": {
@@ -98,6 +99,24 @@
       "validated": "Approved",
       "changes_requested": "Changes requested",
       "question": "Question asked"
+    },
+    "breachStatus": {
+      "awaiting_justification": "Awaiting justification",
+      "under_review": "To review",
+      "decided": "Decided",
+      "dismissed": "Closed"
+    },
+    "severity": {
+      "minor": "Minor",
+      "moderate": "Moderate",
+      "major": "Major"
+    },
+    "breachOutcome": {
+      "none": "No further action",
+      "warning": "Warning",
+      "interview": "Interview",
+      "improvement_plan": "Improvement plan",
+      "fine": "Fine"
     }
   },
   "errors": {
@@ -200,7 +219,10 @@
     "homeLabel": "SOON LEDGER, overview",
     "open": "Open navigation",
     "close": "Close navigation",
-    "activeOrg": "Active organization"
+    "activeOrg": "Active organization",
+    "accountability": "Accountability",
+    "rulebook": "Rulebook",
+    "settings": "Settings"
   },
   "user": {
     "logout": "Sign out",
@@ -895,6 +917,355 @@
     "invitation": "Invitation",
     "login": "Sign in",
     "reset": "New password",
-    "signup": "Register your organization"
+    "signup": "Register your organization",
+    "accountability": "Accountability",
+    "breach": "Breach case",
+    "rulebook": "Rulebook",
+    "accountabilitySettings": "Accountability settings"
+  },
+  "settings": {
+    "label": "Settings",
+    "members": "Members",
+    "accountability": "Accountability"
+  },
+  "accountability": {
+    "title": "Accountability",
+    "subtitle": "Your team's findings, justifications and decisions",
+    "report": "Record a breach",
+    "tabs": {
+      "review": "To review",
+      "awaiting": "Awaiting justification",
+      "closed": "Closed",
+      "all": "All"
+    },
+    "searchLabel": "Search cases",
+    "searchPlaceholder": "Search for a person or a rule",
+    "category": "Category",
+    "cols": {
+      "person": "Person",
+      "rule": "Rule and category",
+      "task": "Linked task",
+      "occurred": "Date of facts",
+      "due": "Justification due",
+      "status": "Status",
+      "decisions": "Decisions"
+    },
+    "decisions": "{count, plural, =0 {None} one {# decision} other {# decisions}}",
+    "open": "Open {name}'s case",
+    "hoursLeft": "{n} h left",
+    "daysLeft": "{n} d left",
+    "duePassed": "Deadline passed",
+    "loading": "Loading cases",
+    "suggestions": {
+      "title": "Delays to review",
+      "subtitle": "Automatic suggestions based on tasks.",
+      "late": "{count, plural, one {# working day late} other {# working days late}}",
+      "rule": "Suggested rule: {rule}",
+      "noRule": "No lateness rule matches.",
+      "open": "Open a case",
+      "note": "Suggestions only: no case is opened without your finding.",
+      "empty": "No delays to review.",
+      "facts": "The task “{task}”, due on {due}, is not approved: {days, plural, one {# working day} other {# working days}} late."
+    },
+    "month": {
+      "title": "This month",
+      "opened": "Cases opened",
+      "warnings": "Warnings",
+      "noAction": "No further action"
+    },
+    "empty": {
+      "title": "No cases here",
+      "detail": "Cases opened from a finding will appear here.",
+      "filteredTitle": "No matching case",
+      "filteredDetail": "Change the search or the category."
+    }
+  },
+  "report": {
+    "title": "Record a breach",
+    "subtitle": "Record a finding and open a case under the rulebook.",
+    "person": "Person concerned",
+    "personPlaceholder": "Choose a person",
+    "thePerson": "The person concerned",
+    "task": "Linked task",
+    "optional": "(optional)",
+    "noTask": "No task",
+    "rule": "Rule",
+    "ruleCount": "{count, plural, one {(# rule)} other {(# rules)}}",
+    "noRulebook": "No rulebook is in force. <link>Publish a rulebook</link> before opening a case.",
+    "date": "Date of facts",
+    "facts": "Facts observed",
+    "factsPlaceholder": "Describe the observed facts objectively (context, dates, useful details).",
+    "deadline": "<b>{name}</b> can respond within <b>{hours} h</b>.",
+    "deadlineUntil": "<b>{name}</b> can respond within <b>{hours} h</b> (until {until}).",
+    "deadlineWorking": "<b>{name}</b> can respond within <b>{hours} working hours</b>.",
+    "noDecision": "No decision is made at this stage.",
+    "errPerson": "Choose the person concerned.",
+    "errRule": "Choose the applicable rule.",
+    "errFacts": "Describe the facts observed.",
+    "errDate": "The date of facts cannot be in the future.",
+    "submit": "Open the case",
+    "done": "Case opened",
+    "created": "Case opened. The person can now respond.",
+    "discard": "Discard this finding?"
+  },
+  "breach": {
+    "breadcrumb": "Breadcrumb",
+    "crumb": "Accountability",
+    "case": "Case",
+    "backToList": "Back to cases",
+    "loading": "Loading the case",
+    "person": "Person concerned: <b>{name}</b>",
+    "reportedBy": "Recorded by: <b>{name}</b>",
+    "occurred": "Facts of {date}",
+    "facts": "Facts observed",
+    "linkedTask": "Linked task",
+    "due": "Due date",
+    "rule": "Applied rule",
+    "category": "Category",
+    "severity": "Severity",
+    "description": "Description",
+    "plannedConsequence": "Planned consequence",
+    "rulebookVersion": "Rulebook v{n}",
+    "noRetroactivity": "The rule and policy in force on the day of the facts apply, with no retroactive effect.",
+    "justification": "Justification",
+    "justificationOf": "{name}'s justification",
+    "receivedAt": "Received on {date}",
+    "awaitingJustification": "The person concerned can still respond.",
+    "noJustification": "No justification received.",
+    "justifyIntro": "You can explain what happened before any decision.",
+    "justifyLabel": "Your justification",
+    "justifyPlaceholder": "Explain the context, the difficulties you met and, if needed, what you are putting in place.",
+    "attach": "Attach a file",
+    "removeFile": "Remove {name}",
+    "sendJustification": "Send my justification",
+    "justified": "Justification sent.",
+    "timeline": "Timeline",
+    "waiting": "Pending",
+    "steps": {
+      "report": "Finding",
+      "reportText": "Case opened by {name}.",
+      "justification": "Justification received",
+      "justificationText": "Sent by {name}{count, plural, =0 {} one { (# attachment)} other { (# attachments)}}.",
+      "decision": "{n, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} decision",
+      "decisionText": "{name} — reason: {reason}",
+      "closed": "Closure",
+      "decided": "The decisions agree: the case is decided.",
+      "dismissed": "The case is closed with no further action.",
+      "withdrawn": "Finding withdrawn: {reason}",
+      "pending": "Next",
+      "pendingJustification": "Justification expected before review.",
+      "pendingDecision": "Decision expected to finalise the case."
+    },
+    "yourDecision": "Your decision",
+    "decision": "Decision",
+    "deciders": "{done} / {total} deciders",
+    "activeWarning": "A warning is already active: other actions are possible.",
+    "noActiveWarning": "No active warning: warning first.",
+    "decisionToTake": "Decision to take",
+    "outcomeHint": {
+      "none": "The case is closed with no further action.",
+      "warning": "First level of decision (reminder and heads-up).",
+      "interview": "A conversation to understand and agree on next steps.",
+      "improvement_plan": "Goals and follow-up over a set period.",
+      "fine": "Amount set by the rule."
+    },
+    "warningFirstHint": "Other actions are only possible after an active warning.",
+    "reason": "Reason for the decision",
+    "reasonPlaceholder": "State the reason for your decision (rule reminder, elements considered, recommendations).",
+    "errOutcome": "Choose a decision.",
+    "errReason": "Give the reason for your decision.",
+    "submitDecision": "Submit my decision",
+    "decidedToast": "Decision recorded: the case is decided.",
+    "dismissedToast": "Decision recorded: the case is closed.",
+    "voteToast": "Decision recorded. A second decider must respond.",
+    "disagreement": "With two deciders, differing decisions close the case with no further action.",
+    "closedAt": "Closed on {date}",
+    "withdraw": "Withdraw the finding",
+    "withdrawReason": "Reason for withdrawal",
+    "withdrawHint": "The case will be closed; the withdrawal stays visible in the timeline.",
+    "confirmWithdraw": "Withdraw",
+    "withdrawn": "Finding withdrawn, case closed."
+  },
+  "rulebook": {
+    "title": "Rulebook",
+    "titleVersion": "Rulebook v{n}",
+    "inForceSince": "In force since {date}",
+    "history": "Version history",
+    "prepare": "Prepare a new version",
+    "frozen": "A published version is frozen; each case keeps the version in force on the day of the facts.",
+    "upcoming": "Version {n} comes into force on {date}.",
+    "ruleCount": "{count, plural, =0 {no rules} one {# rule} other {# rules}}",
+    "cols": {
+      "rule": "Rule",
+      "severity": "Severity",
+      "description": "Description",
+      "range": "Lateness range",
+      "consequence": "Consequence"
+    },
+    "range": "{from} to {to} working days",
+    "rangeFrom": "{from} working days or more",
+    "noAmount": "No amount",
+    "emptyTitle": "No published version",
+    "emptyDetail": "The organisation's rulebook has not been published yet.",
+    "emptyEditor": "Start from the Émetis scale (to be validated) or from a blank page.",
+    "emptyDraft": "A draft is being prepared.",
+    "fromEmetis": "Start from the Émetis scale",
+    "fromEmpty": "Start from a blank page",
+    "draftTitle": "Draft v{n}",
+    "draft": "Draft",
+    "createdBy": "Created by",
+    "rules": "Rules",
+    "effectiveFrom": "Planned effective date",
+    "edit": "Edit",
+    "publish": "Publish",
+    "adminPublishes": "Only the Admin can publish.",
+    "deleteDraft": "Delete the draft",
+    "delete": "Delete",
+    "confirmPublish": "Publish version {n}? It will be frozen and apply to facts from its effective date.",
+    "confirmDelete": "Delete draft v{n}? Its changes will be lost.",
+    "published": "Version {n} published.",
+    "deleted": "Draft deleted.",
+    "versions": "Versions",
+    "publishedOn": "Published on {date}",
+    "by": "by {name}",
+    "state": {
+      "current": "In force",
+      "upcoming": "Upcoming",
+      "archived": "Archived"
+    },
+    "editTitle": "Draft v{n}",
+    "editSubtitle": "Edit the rules, then save; publishing freezes the version.",
+    "saveDraft": "Save the draft",
+    "saved": "Draft saved.",
+    "effectiveHint": "Required to publish, never in the past.",
+    "notes": "Release notes",
+    "notesPlaceholder": "What changes in this version.",
+    "noCategory": "No category",
+    "namePlaceholder": "Rule name",
+    "amount": "Amount (FCFA)",
+    "removeRule": "Remove rule {name}",
+    "descriptionPlaceholder": "Short, factual description.",
+    "lateRange": "Late by",
+    "lateFrom": "Minimum delay in days",
+    "lateTo": "Maximum delay in days",
+    "to": "to",
+    "workingDays": "working days (optional)",
+    "addRule": "Add a rule",
+    "newCategory": "New category",
+    "addCategory": "Add the category",
+    "errIncomplete": "Each rule needs a name and a category.",
+    "loading": "Loading the rulebook",
+    "notSet": "Not set",
+    "needsDate": "Set an effective date in the draft to publish it."
+  },
+  "policy": {
+    "title": "Accountability settings",
+    "subtitle": "Set the organisation's model and its rules for follow-up, findings and decisions.",
+    "subtitleReadOnly": "The policy in force in the organisation; only the Admin can change it.",
+    "loading": "Loading settings",
+    "template": "Policy model",
+    "default": "Default",
+    "templates": {
+      "strict": {
+        "name": "Strict — Partners",
+        "points": {
+          "0": "Clear rules, applied consistently",
+          "1": "24 h to respond, two deciders",
+          "2": "Suited to partners and strong commitments"
+        }
+      },
+      "balanced": {
+        "name": "Balanced",
+        "points": {
+          "0": "Firm, proportionate framework",
+          "1": "Context taken into account",
+          "2": "Recommended for most teams"
+        }
+      },
+      "flexible": {
+        "name": "Flexible — Support",
+        "points": {
+          "0": "Focus on listening and support",
+          "1": "Longer time to respond",
+          "2": "Encourages progress over time"
+        }
+      },
+      "custom": {
+        "name": "Custom",
+        "points": {
+          "0": "Tailored settings",
+          "1": "Every setting adjustable",
+          "2": "Suited to specific needs"
+        }
+      }
+    },
+    "warning": {
+      "title": "Warning",
+      "first": "Warning before fine",
+      "firstHint": "Without an active warning, only a warning can be decided.",
+      "scope": "Scope",
+      "scopes": {
+        "all": "All categories",
+        "category": "Per category"
+      },
+      "window": "Warning validity",
+      "windows": {
+        "calendar_month": "Calendar month",
+        "days": "N days",
+        "months": "N months"
+      }
+    },
+    "units": {
+      "days": "days",
+      "months": "months",
+      "hours": "hours",
+      "workingDays": "{count, plural, one {working day} other {working days}}"
+    },
+    "justification": {
+      "title": "Justification",
+      "delay": "Time to send a justification",
+      "kind": "Kind of time",
+      "kinds": {
+        "calendar": "Calendar hours",
+        "working": "Working hours"
+      },
+      "suspend": "Paused during a declared absence",
+      "suspendHint": "The time is paused during an absence (leave, assignment, sick leave)."
+    },
+    "late": {
+      "title": "Delays",
+      "grace": "Grace period",
+      "graceHint": "A delay is suggested only beyond {count, plural, one {# working day} other {# working days}}.",
+      "noGraceHint": "No grace period: any delay is suggested from the first working day.",
+      "nonCumulative": "No double counting",
+      "nonCumulativeHint": "A single fact (one task) grounds only one case."
+    },
+    "decision": {
+      "title": "Decision",
+      "deciders_warning": "Deciders for a warning",
+      "deciders_fine": "Deciders for a fine",
+      "excluded": "The person concerned is always excluded from the decision."
+    },
+    "consequences": {
+      "title": "Available consequences",
+      "hint": "Possible actions after a finding.",
+      "finance": "Requires the finance module"
+    },
+    "visibility": {
+      "title": "Case visibility",
+      "hint": "Who can view cases (findings and decisions).",
+      "involved": "Person concerned and deciders",
+      "involvedHint": "As well as the author of the finding.",
+      "team": "The whole team",
+      "teamHint": "All members of the organisation can view cases."
+    },
+    "version": "<b>Version {n}</b> · in force since {date}",
+    "defaultVersion": "Default settings (no version saved)",
+    "versionNote": "A change creates a new version, with no effect on cases already opened.",
+    "unsaved": "Unsaved changes.",
+    "save": "Save a new version",
+    "saved": "Version {n} saved.",
+    "errConsequences": "Choose at least one consequence.",
+    "errWarningFirst": "“Warning before fine” requires the Warning consequence."
   }
 }

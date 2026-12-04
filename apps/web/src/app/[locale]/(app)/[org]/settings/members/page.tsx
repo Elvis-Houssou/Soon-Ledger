@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { SettingsTabs } from "@/components/layout/settings-tabs";
 import { MembersPage } from "@/features/organizations/components/members-page";
 
 // L'espace connecté se rend dans le navigateur : les cookies de session ne partent que vers /api
@@ -12,5 +13,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function Members() {
-  return <MembersPage />;
+  return (
+    <>
+      <SettingsTabs />
+      <MembersPage />
+    </>
+  );
 }

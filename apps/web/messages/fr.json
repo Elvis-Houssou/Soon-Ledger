@@ -23,7 +23,8 @@
     "back": "Retour",
     "select": "Sélectionner…",
     "prefixed": "{prefix} : ",
-    "pct": " %"
+    "pct": " %",
+    "money": "{amount} FCFA"
   },
   "labels": {
     "status": {
@@ -98,6 +99,24 @@
       "validated": "Validée",
       "changes_requested": "Correction demandée",
       "question": "Question posée"
+    },
+    "breachStatus": {
+      "awaiting_justification": "En attente de justification",
+      "under_review": "À examiner",
+      "decided": "Décidé",
+      "dismissed": "Classé"
+    },
+    "severity": {
+      "minor": "Mineure",
+      "moderate": "Modérée",
+      "major": "Majeure"
+    },
+    "breachOutcome": {
+      "none": "Aucune suite",
+      "warning": "Avertissement",
+      "interview": "Entretien",
+      "improvement_plan": "Plan d'amélioration",
+      "fine": "Amende"
     }
   },
   "errors": {
@@ -200,7 +219,10 @@
     "homeLabel": "SOON LEDGER, vue d'ensemble",
     "open": "Ouvrir la navigation",
     "close": "Fermer la navigation",
-    "activeOrg": "Organisation active"
+    "activeOrg": "Organisation active",
+    "accountability": "Responsabilisation",
+    "rulebook": "Règlement",
+    "settings": "Paramètres"
   },
   "user": {
     "logout": "Se déconnecter",
@@ -895,6 +917,355 @@
     "invitation": "Invitation",
     "login": "Connexion",
     "reset": "Nouveau mot de passe",
-    "signup": "Inscrire votre organisation"
+    "signup": "Inscrire votre organisation",
+    "accountability": "Responsabilisation",
+    "breach": "Dossier de manquement",
+    "rulebook": "Règlement",
+    "accountabilitySettings": "Paramètres de responsabilisation"
+  },
+  "settings": {
+    "label": "Paramètres",
+    "members": "Membres",
+    "accountability": "Responsabilisation"
+  },
+  "accountability": {
+    "title": "Responsabilisation",
+    "subtitle": "Constats, justifications et décisions de l'équipe",
+    "report": "Constater un manquement",
+    "tabs": {
+      "review": "À examiner",
+      "awaiting": "En attente de justification",
+      "closed": "Clos",
+      "all": "Tous"
+    },
+    "searchLabel": "Rechercher un dossier",
+    "searchPlaceholder": "Rechercher une personne ou une règle",
+    "category": "Catégorie",
+    "cols": {
+      "person": "Personne",
+      "rule": "Règle et catégorie",
+      "task": "Tâche liée",
+      "occurred": "Date des faits",
+      "due": "Échéance de justification",
+      "status": "Statut",
+      "decisions": "Décisions"
+    },
+    "decisions": "{count, plural, =0 {Aucune} one {# décision} other {# décisions}}",
+    "open": "Ouvrir le dossier de {name}",
+    "hoursLeft": "reste {n} h",
+    "daysLeft": "reste {n} j",
+    "duePassed": "Délai passé",
+    "loading": "Chargement des dossiers",
+    "suggestions": {
+      "title": "Retards à examiner",
+      "subtitle": "Suggestions automatiques basées sur les tâches.",
+      "late": "{count, plural, one {# jour ouvré de retard} other {# jours ouvrés de retard}}",
+      "rule": "Règle proposée : {rule}",
+      "noRule": "Aucune règle de retard ne correspond.",
+      "open": "Ouvrir un dossier",
+      "note": "Suggestion : aucun dossier n'est ouvert sans votre constat.",
+      "empty": "Aucun retard à examiner.",
+      "facts": "La tâche « {task} », attendue le {due}, n'est pas validée : {days, plural, one {# jour ouvré} other {# jours ouvrés}} de retard."
+    },
+    "month": {
+      "title": "Ce mois-ci",
+      "opened": "Dossiers ouverts",
+      "warnings": "Avertissements",
+      "noAction": "Aucune suite"
+    },
+    "empty": {
+      "title": "Aucun dossier ici",
+      "detail": "Les dossiers ouverts par un constat apparaîtront ici.",
+      "filteredTitle": "Aucun dossier ne correspond",
+      "filteredDetail": "Modifiez la recherche ou la catégorie."
+    }
+  },
+  "report": {
+    "title": "Constater un manquement",
+    "subtitle": "Enregistrer un constat et ouvrir un dossier selon le règlement.",
+    "person": "Personne concernée",
+    "personPlaceholder": "Choisir une personne",
+    "thePerson": "La personne concernée",
+    "task": "Tâche liée",
+    "optional": "(facultatif)",
+    "noTask": "Aucune tâche",
+    "rule": "Règle",
+    "ruleCount": "{count, plural, one {(# règle)} other {(# règles)}}",
+    "noRulebook": "Aucun règlement n'est en vigueur. <link>Publier un règlement</link> avant d'ouvrir un dossier.",
+    "date": "Date des faits",
+    "facts": "Faits constatés",
+    "factsPlaceholder": "Décrivez de manière factuelle les faits observés (contexte, dates, éléments utiles).",
+    "deadline": "<b>{name}</b> pourra se justifier pendant <b>{hours} h</b>.",
+    "deadlineUntil": "<b>{name}</b> pourra se justifier pendant <b>{hours} h</b> (jusqu'au {until}).",
+    "deadlineWorking": "<b>{name}</b> pourra se justifier pendant <b>{hours} heures ouvrées</b>.",
+    "noDecision": "Aucune décision n'est prise à ce stade.",
+    "errPerson": "Choisissez la personne concernée.",
+    "errRule": "Choisissez la règle qui s'applique.",
+    "errFacts": "Décrivez les faits constatés.",
+    "errDate": "La date des faits ne peut pas être dans le futur.",
+    "submit": "Ouvrir le dossier",
+    "done": "Dossier ouvert",
+    "created": "Dossier ouvert. La personne peut maintenant se justifier.",
+    "discard": "Abandonner ce constat ?"
+  },
+  "breach": {
+    "breadcrumb": "Fil d'Ariane",
+    "crumb": "Responsabilisation",
+    "case": "Dossier",
+    "backToList": "Retour aux dossiers",
+    "loading": "Chargement du dossier",
+    "person": "Personne concernée : <b>{name}</b>",
+    "reportedBy": "Constaté par : <b>{name}</b>",
+    "occurred": "Faits du {date}",
+    "facts": "Faits constatés",
+    "linkedTask": "Tâche liée",
+    "due": "Échéance",
+    "rule": "Règle appliquée",
+    "category": "Catégorie",
+    "severity": "Gravité",
+    "description": "Description",
+    "plannedConsequence": "Conséquence prévue",
+    "rulebookVersion": "Règlement v{n}",
+    "noRetroactivity": "La règle et la politique du jour des faits s'appliquent, sans effet rétroactif.",
+    "justification": "Justification",
+    "justificationOf": "Justification de {name}",
+    "receivedAt": "Reçue le {date}",
+    "awaitingJustification": "La personne concernée peut encore se justifier.",
+    "noJustification": "Aucune justification reçue.",
+    "justifyIntro": "Vous pouvez expliquer ce qui s'est passé avant toute décision.",
+    "justifyLabel": "Votre justification",
+    "justifyPlaceholder": "Expliquez le contexte, les difficultés rencontrées et, si besoin, ce que vous mettez en place.",
+    "attach": "Joindre une pièce",
+    "removeFile": "Retirer {name}",
+    "sendJustification": "Envoyer ma justification",
+    "justified": "Justification envoyée.",
+    "timeline": "Chronologie",
+    "waiting": "En attente",
+    "steps": {
+      "report": "Constat",
+      "reportText": "Dossier ouvert par {name}.",
+      "justification": "Justification reçue",
+      "justificationText": "Transmise par {name}{count, plural, =0 {} one { (# pièce jointe)} other { (# pièces jointes)}}.",
+      "decision": "{n, selectordinal, one {#re} other {#e}} décision",
+      "decisionText": "{name} — motif : {reason}",
+      "closed": "Clôture",
+      "decided": "Les décisions concordent : le dossier est décidé.",
+      "dismissed": "Le dossier est classé sans suite.",
+      "withdrawn": "Constat retiré : {reason}",
+      "pending": "Suite",
+      "pendingJustification": "Justification attendue avant l'examen.",
+      "pendingDecision": "Décision attendue pour finaliser le dossier."
+    },
+    "yourDecision": "Votre décision",
+    "decision": "Décision",
+    "deciders": "{done} / {total} décideurs",
+    "activeWarning": "Un avertissement est déjà actif : les autres suites sont possibles.",
+    "noActiveWarning": "Aucun avertissement actif : avertissement d'abord.",
+    "decisionToTake": "Décision à prendre",
+    "outcomeHint": {
+      "none": "Le dossier est classé sans suite.",
+      "warning": "Premier niveau de décision (rappel et mise en vigilance).",
+      "interview": "Un échange pour comprendre et convenir de la suite.",
+      "improvement_plan": "Des objectifs et un suivi sur une période définie.",
+      "fine": "Montant prévu par la règle."
+    },
+    "warningFirstHint": "Les autres suites ne sont possibles qu'après un avertissement actif.",
+    "reason": "Motif de la décision",
+    "reasonPlaceholder": "Précisez le motif de votre décision (rappel de la règle, éléments pris en compte, recommandations).",
+    "errOutcome": "Choisissez une décision.",
+    "errReason": "Indiquez le motif de votre décision.",
+    "submitDecision": "Rendre ma décision",
+    "decidedToast": "Décision enregistrée : le dossier est décidé.",
+    "dismissedToast": "Décision enregistrée : le dossier est classé.",
+    "voteToast": "Décision enregistrée. Un second décideur doit se prononcer.",
+    "disagreement": "Avec deux décideurs, des décisions différentes classent le dossier sans suite.",
+    "closedAt": "Clos le {date}",
+    "withdraw": "Retirer le constat",
+    "withdrawReason": "Motif du retrait",
+    "withdrawHint": "Le dossier sera classé ; le retrait reste visible dans la chronologie.",
+    "confirmWithdraw": "Retirer",
+    "withdrawn": "Constat retiré, dossier classé."
+  },
+  "rulebook": {
+    "title": "Règlement",
+    "titleVersion": "Règlement v{n}",
+    "inForceSince": "En vigueur depuis le {date}",
+    "history": "Historique des versions",
+    "prepare": "Préparer une nouvelle version",
+    "frozen": "Une version publiée est figée ; chaque dossier garde la version en vigueur le jour des faits.",
+    "upcoming": "La version {n} entrera en vigueur le {date}.",
+    "ruleCount": "{count, plural, =0 {aucune règle} one {# règle} other {# règles}}",
+    "cols": {
+      "rule": "Règle",
+      "severity": "Gravité",
+      "description": "Description",
+      "range": "Tranche de retard",
+      "consequence": "Conséquence"
+    },
+    "range": "{from} à {to} jours ouvrés",
+    "rangeFrom": "{from} jours ouvrés et plus",
+    "noAmount": "Sans montant",
+    "emptyTitle": "Aucune version publiée",
+    "emptyDetail": "Le règlement de l'organisation n'a pas encore été publié.",
+    "emptyEditor": "Partez du barème Émetis (à valider) ou d'une page vide.",
+    "emptyDraft": "Un brouillon est en préparation.",
+    "fromEmetis": "Partir du barème Émetis",
+    "fromEmpty": "Partir d'une page vide",
+    "draftTitle": "Brouillon v{n}",
+    "draft": "Brouillon",
+    "createdBy": "Créé par",
+    "rules": "Règles",
+    "effectiveFrom": "Date d'effet prévue",
+    "edit": "Modifier",
+    "publish": "Publier",
+    "adminPublishes": "La publication est réservée à l'Admin.",
+    "deleteDraft": "Supprimer le brouillon",
+    "delete": "Supprimer",
+    "confirmPublish": "Publier la version {n} ? Elle sera figée et s'appliquera aux faits à partir de sa date d'effet.",
+    "confirmDelete": "Supprimer le brouillon v{n} ? Ses modifications seront perdues.",
+    "published": "Version {n} publiée.",
+    "deleted": "Brouillon supprimé.",
+    "versions": "Versions",
+    "publishedOn": "Publiée le {date}",
+    "by": "par {name}",
+    "state": {
+      "current": "En vigueur",
+      "upcoming": "À venir",
+      "archived": "Archivée"
+    },
+    "editTitle": "Brouillon v{n}",
+    "editSubtitle": "Modifiez les règles, puis enregistrez ; la publication fige la version.",
+    "saveDraft": "Enregistrer le brouillon",
+    "saved": "Brouillon enregistré.",
+    "effectiveHint": "Obligatoire pour publier, jamais dans le passé.",
+    "notes": "Notes de version",
+    "notesPlaceholder": "Ce qui change dans cette version.",
+    "noCategory": "Sans catégorie",
+    "namePlaceholder": "Nom de la règle",
+    "amount": "Montant (FCFA)",
+    "removeRule": "Retirer la règle {name}",
+    "descriptionPlaceholder": "Description courte et factuelle.",
+    "lateRange": "Retard de",
+    "lateFrom": "Retard minimal en jours",
+    "lateTo": "Retard maximal en jours",
+    "to": "à",
+    "workingDays": "jours ouvrés (facultatif)",
+    "addRule": "Ajouter une règle",
+    "newCategory": "Nouvelle catégorie",
+    "addCategory": "Ajouter la catégorie",
+    "errIncomplete": "Chaque règle doit avoir un nom et une catégorie.",
+    "loading": "Chargement du règlement",
+    "notSet": "Non définie",
+    "needsDate": "Indiquez une date d'effet dans le brouillon pour le publier."
+  },
+  "policy": {
+    "title": "Paramètres de responsabilisation",
+    "subtitle": "Définissez le modèle et les règles de suivi, de constat et de décision de l'organisation.",
+    "subtitleReadOnly": "La politique en vigueur dans l'organisation ; seul l'Admin peut la modifier.",
+    "loading": "Chargement des paramètres",
+    "template": "Modèle de politique",
+    "default": "Par défaut",
+    "templates": {
+      "strict": {
+        "name": "Strict — Associés",
+        "points": {
+          "0": "Règles claires et appliquées",
+          "1": "Justification sous 24 h, deux décideurs",
+          "2": "Adapté aux associés et engagements forts"
+        }
+      },
+      "balanced": {
+        "name": "Équilibré",
+        "points": {
+          "0": "Cadre ferme et proportionné",
+          "1": "Prise en compte du contexte",
+          "2": "Recommandé pour la plupart des équipes"
+        }
+      },
+      "flexible": {
+        "name": "Souple — Accompagnement",
+        "points": {
+          "0": "Accent sur l'écoute et le soutien",
+          "1": "Délai de justification plus long",
+          "2": "Favorise la progression dans la durée"
+        }
+      },
+      "custom": {
+        "name": "Personnalisé",
+        "points": {
+          "0": "Réglages sur mesure",
+          "1": "Chaque paramètre ajustable",
+          "2": "Adapté à des besoins spécifiques"
+        }
+      }
+    },
+    "warning": {
+      "title": "Avertissement",
+      "first": "Avertissement avant amende",
+      "firstHint": "Sans avertissement actif, seul un avertissement peut être décidé.",
+      "scope": "Portée",
+      "scopes": {
+        "all": "Toutes catégories",
+        "category": "Par catégorie"
+      },
+      "window": "Durée de validité de l'avertissement",
+      "windows": {
+        "calendar_month": "Mois calendaire",
+        "days": "N jours",
+        "months": "N mois"
+      }
+    },
+    "units": {
+      "days": "jours",
+      "months": "mois",
+      "hours": "heures",
+      "workingDays": "{count, plural, one {jour ouvré} other {jours ouvrés}}"
+    },
+    "justification": {
+      "title": "Justification",
+      "delay": "Délai pour fournir une justification",
+      "kind": "Type de délai",
+      "kinds": {
+        "calendar": "Heures calendaires",
+        "working": "Heures ouvrées"
+      },
+      "suspend": "Suspendu pendant une absence déclarée",
+      "suspendHint": "Le délai est mis en pause pendant une absence (congés, mission, arrêt)."
+    },
+    "late": {
+      "title": "Retards",
+      "grace": "Tolérance",
+      "graceHint": "Un retard n'est suggéré qu'au-delà de {count, plural, one {# jour ouvré} other {# jours ouvrés}}.",
+      "noGraceHint": "Aucune tolérance : tout retard est suggéré dès le premier jour ouvré.",
+      "nonCumulative": "Non-cumul",
+      "nonCumulativeHint": "Un même fait (une tâche) ne fonde qu'un seul dossier."
+    },
+    "decision": {
+      "title": "Décision",
+      "deciders_warning": "Décideurs pour un avertissement",
+      "deciders_fine": "Décideurs pour une amende",
+      "excluded": "La personne concernée est toujours exclue de la décision."
+    },
+    "consequences": {
+      "title": "Conséquences disponibles",
+      "hint": "Les suites possibles après un constat.",
+      "finance": "Nécessite le module financier"
+    },
+    "visibility": {
+      "title": "Visibilité des dossiers",
+      "hint": "Qui peut consulter les dossiers (constats et décisions).",
+      "involved": "Personne concernée et décideurs",
+      "involvedHint": "Ainsi que l'auteur du constat.",
+      "team": "Toute l'équipe",
+      "teamHint": "Tous les membres de l'organisation peuvent consulter les dossiers."
+    },
+    "version": "<b>Version {n}</b> · en vigueur depuis le {date}",
+    "defaultVersion": "Réglages par défaut (aucune version enregistrée)",
+    "versionNote": "Un changement crée une nouvelle version, sans effet sur les dossiers déjà ouverts.",
+    "unsaved": "Modifications non enregistrées.",
+    "save": "Enregistrer une nouvelle version",
+    "saved": "Version {n} enregistrée.",
+    "errConsequences": "Choisissez au moins une conséquence.",
+    "errWarningFirst": "« Avertissement avant amende » exige la conséquence Avertissement."
   }
 }

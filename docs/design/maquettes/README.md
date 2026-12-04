@@ -52,9 +52,9 @@ Règle depuis le 3 déc. 2026 : **aucun écran n'est codé sans maquette ChatGPT
 | 15 | Spec motion : champ URL / zone de dépôt dans le dialogue | La proposition définit la preuve (type, intitulé, motif) ; le dépôt se fait une fois l'alternative acceptée |
 | 14 | Bouton « Tâche suivante » | Affiché seulement si la file actualisée contient une autre tâche à revoir |
 
-## Sprint 3 (prompts prêts, images à générer)
+## Sprint 3 (générées le 4 décembre 2026, avec leur spécification motion)
 
-Les prompts sont dans [../branding/prompts_maquettes.md](../branding/prompts_maquettes.md#sprint-3-préparés-le-4-décembre-2026-à-générer). L'API correspondante est livrée (règlement versionné, politique, manquements, justifications, décisions) ; les écrans attendent les maquettes validées.
+Prompts : [../branding/prompts_maquettes.md](../branding/prompts_maquettes.md#sprint-3-préparés-le-4-décembre-2026-à-générer). Les cinq écrans sont codés (`apps/web/src/features/accountability/`).
 
 | # | Maquette | Spécification motion | Écran |
 |---|---|---|---|
@@ -63,6 +63,20 @@ Les prompts sont dans [../branding/prompts_maquettes.md](../branding/prompts_maq
 | 18 | `18_constater_manquement.png` | `motion/18_constater_manquement_motion.md` | Panneau « Constater un manquement » |
 | 19 | `19_reglement.png` | `motion/19_reglement_motion.md` | Règlement en vigueur, brouillon, versions |
 | 20 | `20_parametres_responsabilisation.png` | `motion/20_parametres_responsabilisation_motion.md` | Modèles et réglages de la politique |
+
+### Écarts relevés sur 16 à 20 (corrigés au développement)
+| Écran | Écart | Correction |
+|---|---|---|
+| 16 | « 1 / 2 décideurs » sur chaque ligne | La liste de l'API ne donne que le nombre de décisions : « n décisions » |
+| 16 | Pagination sous le tableau | Non implémentée au MVP (filtres et recherche suffisent au volume attendu) |
+| 17 | Motif de décision limité à 500 caractères | 2 000, comme l'API |
+| 18 | « La personne sera notifiée » | Les notifications arrivent au Sprint 5 : « pourra se justifier… » |
+| 18 | Date de fin exacte du délai | Affichée seulement en heures calendaires (en heures ouvrées, elle dépend des absences) |
+| 19 | Réordonner les règles par glisser-déposer | Non implémenté : l'ordre suit la saisie |
+| 19 | Coquille « Reviues » | « Reviews » |
+| 20 | Icône balance sur « Équilibré » | Icône jauge (la balance évoque la justice, hors ton) |
+| 20 | Onglets Général, Notifications, Facturation… | Seuls les modules livrés : Membres et Responsabilisation |
+| 20 | Coquille « responsabiliisation » | « responsabilisation » |
 
 ## Ce qui est réussi
 - Identité respectée partout : sidebar navy, symbole S, Inter, Lucide, bleu #2563EB, ton neutre.

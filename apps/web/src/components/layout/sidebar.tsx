@@ -1,6 +1,6 @@
 "use client";
 
-import { Building2, Check, ChevronsUpDown, ClipboardCheck, LayoutDashboard, SquareCheckBig, Folder, Users, X } from "lucide-react";
+import { BookOpen, Building2, Check, ChevronsUpDown, ClipboardCheck, LayoutDashboard, Settings, ShieldCheck, SquareCheckBig, Folder, Users, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { gsap, prefersReducedMotion, useGSAP } from "@/components/motion/gsap";
@@ -14,7 +14,10 @@ function navItems(slug: string, t: (key: string) => string) {
     { href: `/${slug}/tasks`, label: t("tasks"), icon: SquareCheckBig },
     { href: `/${slug}/projects`, label: t("projects"), icon: Folder },
     { href: `/${slug}/reviews`, label: t("reviews"), icon: ClipboardCheck },
+    { href: `/${slug}/accountability`, label: t("accountability"), icon: ShieldCheck },
+    { href: `/${slug}/rulebook`, label: t("rulebook"), icon: BookOpen },
     { href: `/${slug}/settings/members`, label: t("members"), icon: Users },
+    { href: `/${slug}/settings/accountability`, label: t("settings"), icon: Settings },
   ];
 }
 

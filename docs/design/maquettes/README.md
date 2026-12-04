@@ -24,6 +24,9 @@ Règle depuis le 3 déc. 2026 : **aucun écran n'est codé sans maquette ChatGPT
 | 10 | [10_creation_tache.png](10_creation_tache.png) | [motion/10_creation_tache_motion.md](motion/10_creation_tache_motion.md) | Création rapide corrigée (remplace la 4) : sans cases cochées, assignation tracée |
 | 11 | [11_detail_tache.png](11_detail_tache.png) | [motion/11_detail_tache_motion.md](motion/11_detail_tache_motion.md) | Détail d'une tâche : critères, preuves, commentaires, historique |
 | 12 | [12_projets.png](12_projets.png) | [motion/12_projets_motion.md](motion/12_projets_motion.md) | Projets : grille de cartes (progression, retards, blocages) et panneau « Nouveau projet » |
+| 13 | [13_revues.png](13_revues.png) | [motion/13_revues_motion.md](motion/13_revues_motion.md) | Revues : file des tâches soumises, alternatives proposées, indicateurs de la semaine |
+| 14 | [14_revue_tache.png](14_revue_tache.png) | [motion/14_revue_tache_motion.md](motion/14_revue_tache_motion.md) | Revue d'une tâche : critères, preuves soumises par version, décision Valider / À corriger / Question |
+| 15 | [15_alternative.png](15_alternative.png) | [motion/15_alternative_motion.md](motion/15_alternative_motion.md) | Proposer une preuve alternative : type, contenu, justification obligatoire |
 
 ### Écarts relevés sur 8 à 12 (corrigés au développement)
 | Écran | Écart | Correction |
@@ -37,6 +40,15 @@ Règle depuis le 3 déc. 2026 : **aucun écran n'est codé sans maquette ChatGPT
 | 12 | Champ « Statut » à la création (Terminé possible) | Un projet naît Actif ; le statut se change ensuite depuis le menu ⋮ de la carte |
 | 12 | Mêmes chiffres sur toutes les cartes (69 %, 18/26, 3 en retard) | Valeurs réelles calculées à partir des tâches de chaque projet |
 | 12 | Lien « Ouvrir le projet » | Ouvre la liste des tâches filtrée sur ce projet (pas de page projet dédiée au Sprint 1) |
+
+### Écarts relevés sur 13 à 15 (corrigés au développement)
+| Écran | Écart | Correction |
+|---|---|---|
+| 13 | Tâche soumise avec « 1 exigence manquante » | Impossible : on ne soumet que lorsque toutes les preuves exigées sont fournies |
+| 15 | Bouton d'en-tête « Marquer comme terminée » | Pas de statut « terminée » : l'assigné soumet pour validation |
+| 14 | Cases à cocher sur les critères | Aide visuelle pour le reviewer, non enregistrée (la décision et son motif font foi) |
+| 15 | Exigence « Vidéo de la démo » avec icône lecture | Pas de preuve vidéo au MVP : types lien, fichier, texte, checklist |
+| 15 | Page de fond (onglets Détails, Livrables attendus, Informations) différente de la 11 | La page de détail reste celle de la maquette 11 ; seul le dialogue est repris |
 
 ## Ce qui est réussi
 - Identité respectée partout : sidebar navy, symbole S, Inter, Lucide, bleu #2563EB, ton neutre.

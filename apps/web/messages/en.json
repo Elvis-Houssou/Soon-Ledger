@@ -32,7 +32,7 @@
       "blocked": "Blocked",
       "submitted": "Submitted",
       "changes_requested": "Changes requested",
-      "validated": "Validated",
+      "validated": "Approved",
       "cancelled": "Cancelled"
     },
     "priority": {
@@ -57,7 +57,7 @@
       "blocked": "Report a blocker",
       "submitted": "Submit for review",
       "changes_requested": "Request changes",
-      "validated": "Validate",
+      "validated": "Approve",
       "cancelled": "Cancel the task"
     },
     "reason": {
@@ -95,7 +95,7 @@
       "optional": "Optional"
     },
     "outcome": {
-      "validated": "Validated",
+      "validated": "Approved",
       "changes_requested": "Changes requested",
       "question": "Question asked"
     }

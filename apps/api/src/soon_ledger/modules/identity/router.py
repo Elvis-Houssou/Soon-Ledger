@@ -6,7 +6,7 @@ from fastapi.responses import JSONResponse, RedirectResponse
 
 from soon_ledger.core.config import get_settings
 from soon_ledger.core.db import DbSession
-from soon_ledger.core.email import send_email
+from soon_ledger.core.email import email_lang, send_email, web_link
 from soon_ledger.core.errors import DomainError, Unauthorized
 from soon_ledger.core.ratelimit import RateLimiter
 from soon_ledger.core.security import ACCESS_TTL, new_opaque_token
@@ -227,6 +227,19 @@ async def accept_invitation(
 
 # --- Mot de passe oublié ----------------------------------------------------------------
 
+RESET_EMAIL = {
+    "fr": (
+        "Réinitialisation de votre mot de passe SOON LEDGER",
+        "Bonjour,\n\nPour choisir un nouveau mot de passe (lien valable 15 minutes) :\n"
+        "{link}\n\nSi vous n'avez rien demandé, ignorez cet e-mail.\n",
+    ),
+    "en": (
+        "Reset your SOON LEDGER password",
+        "Hello,\n\nTo choose a new password (link valid for 15 minutes):\n"
+        "{link}\n\nIf you didn't ask for this, you can ignore this email.\n",
+    ),
+}
+
 
 @router.post("/password/forgot", status_code=status.HTTP_202_ACCEPTED)
 async def forgot_password(
@@ -236,14 +249,10 @@ async def forgot_password(
     sensitive_limiter.hit(_ip(request))
     token = await service.request_password_reset(session, str(body.email))
     if token:
-        link = f"{get_settings().web_origin}/reset-password/{token}"
-        background.add_task(
-            send_email,
-            str(body.email).lower(),
-            "Réinitialisation de votre mot de passe SOON LEDGER",
-            f"Bonjour,\n\nPour choisir un nouveau mot de passe (lien valable 15 minutes) :\n"
-            f"{link}\n\nSi vous n'avez rien demandé, ignorez cet e-mail.\n",
-        )
+        lang = email_lang(request)
+        subject, text = RESET_EMAIL[lang]
+        link = web_link(lang, f"/reset-password/{token}")
+        background.add_task(send_email, str(body.email).lower(), subject, text.format(link=link))
 
 
 @router.post("/password/reset", status_code=status.HTTP_204_NO_CONTENT)

@@ -321,6 +321,7 @@ function DepositForm({ requirement: r, taskId, onDone }: { requirement: Requirem
 /** Zone de dépôt : survol, glisser-déposer, progression réelle de l'envoi, erreur conservant le fichier. */
 function FileDrop({ label, onUploaded }: { label: string; onUploaded: (fileId: string) => Promise<boolean> }) {
   const t = useTranslations("proofs");
+  const tc = useTranslations("common");
   const { orgId } = useWorkspace();
   const zone = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -379,7 +380,7 @@ function FileDrop({ label, onUploaded }: { label: string; onUploaded: (fileId: s
         {sending ? (
           <>
             <span className="truncate opacity-70">{file?.name}</span>
-            <span className="tabular-nums">{Math.round((progress ?? 0) * 100)} %</span>
+            <span className="tabular-nums">{Math.round((progress ?? 0) * 100)}{tc("pct")}</span>
             <span className="fd-bar absolute inset-x-0 bottom-0 h-0.5 origin-left scale-x-0 bg-brand" aria-hidden />
           </>
         ) : (
@@ -408,6 +409,7 @@ function FileDrop({ label, onUploaded }: { label: string; onUploaded: (fileId: s
 
 function ProgressBar({ proofs }: { proofs: Proofs }) {
   const t = useTranslations("proofs");
+  const tc = useTranslations("common");
   const el = useRef<HTMLDivElement>(null);
   const { done, total } = proofProgress(proofs);
   const ratio = total ? done / total : 1;
@@ -427,7 +429,8 @@ function ProgressBar({ proofs }: { proofs: Proofs }) {
         </div>
       </div>
       <span className="text-[14px] font-medium text-ink tabular-nums">
-        <CountUp value={Math.round(ratio * 100)} /> %
+        <CountUp value={Math.round(ratio * 100)} />
+        {tc("pct")}
       </span>
     </div>
   );

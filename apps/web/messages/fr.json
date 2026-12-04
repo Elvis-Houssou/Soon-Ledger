@@ -22,7 +22,8 @@
     "sending": "Envoi…",
     "back": "Retour",
     "select": "Sélectionner…",
-    "prefixed": "{prefix} : "
+    "prefixed": "{prefix} : ",
+    "pct": " %"
   },
   "labels": {
     "status": {

@@ -277,6 +277,7 @@ const STATUS_STYLES: Record<ProjectStatus, string> = {
 function ProjectCard({ project, stats }: { project: Project; stats: Stats }) {
   const t = useTranslations("projects");
   const tl = useTranslations("labels");
+  const tc = useTranslations("common");
   const { orgId, slug, me, isAdmin } = useWorkspace();
   const people = usePeople(orgId);
   const update = useUpdateProject(orgId);
@@ -306,7 +307,7 @@ function ProjectCard({ project, stats }: { project: Project; stats: Stats }) {
       }
       tl.to(ring ?? [], { strokeDashoffset: 100 - pct, duration: reduce ? 0 : card.current?.dataset.pct ? 0.35 : 0.5, ease: "power2.out" }, 0.1)
         .to(bar ?? [], { width: `${pct}%`, duration: reduce ? 0 : 0.5, ease: "power2.out" }, 0.1)
-        .to(shown, { n: pct, duration: reduce ? 0 : 0.5, ease: "power2.out", onUpdate: () => num && (num.textContent = `${Math.round(shown.n)} %`) }, 0.1);
+        .to(shown, { n: pct, duration: reduce ? 0 : 0.5, ease: "power2.out", onUpdate: () => num && (num.textContent = `${Math.round(shown.n)}${tc("pct")}`) }, 0.1);
       if (card.current) card.current.dataset.pct = String(pct);
     },
     { scope: card, dependencies: [pct], revertOnUpdate: false },
@@ -422,7 +423,7 @@ function ProjectCard({ project, stats }: { project: Project; stats: Stats }) {
             <circle cx="18" cy="18" r="15.9155" fill="none" stroke="#E2E8F0" strokeWidth="3.2" />
             <circle className="ring-value" cx="18" cy="18" r="15.9155" fill="none" stroke="#2563EB" strokeWidth="3.2" strokeLinecap="round" strokeDasharray="100" strokeDashoffset="100" />
           </svg>
-          <span className="ring-num absolute inset-0 grid place-items-center text-[13px] font-semibold text-ink">0 %</span>
+          <span className="ring-num absolute inset-0 grid place-items-center text-[13px] font-semibold text-ink">0{tc("pct")}</span>
         </div>
         <div className="min-w-0 flex-1">
           <p className="text-[14px] text-ink">

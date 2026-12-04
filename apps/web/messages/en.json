@@ -22,7 +22,8 @@
     "sending": "Sending…",
     "back": "Back",
     "select": "Select…",
-    "prefixed": "{prefix}: "
+    "prefixed": "{prefix}: ",
+    "pct": "%"
   },
   "labels": {
     "status": {

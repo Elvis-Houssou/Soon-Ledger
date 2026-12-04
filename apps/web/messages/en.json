@@ -24,7 +24,8 @@
     "select": "Select…",
     "prefixed": "{prefix}: ",
     "pct": "%",
-    "money": "{amount} FCFA"
+    "money": "{amount} FCFA",
+    "currency": "FCFA"
   },
   "labels": {
     "status": {
@@ -117,6 +118,12 @@
       "interview": "Interview",
       "improvement_plan": "Improvement plan",
       "fine": "Fine"
+    },
+    "financialEvent": {
+      "fine_due": "Fine due",
+      "recovery": "Recovery",
+      "correction": "Correction",
+      "cancellation": "Cancellation"
     }
   },
   "errors": {
@@ -233,7 +240,8 @@
     "activeOrg": "Active organization",
     "accountability": "Accountability",
     "rulebook": "Rulebook",
-    "settings": "Settings"
+    "settings": "Settings",
+    "finance": "Finance"
   },
   "user": {
     "logout": "Sign out",
@@ -932,12 +940,16 @@
     "accountability": "Accountability",
     "breach": "Breach case",
     "rulebook": "Rulebook",
-    "accountabilitySettings": "Accountability settings"
+    "accountabilitySettings": "Accountability settings",
+    "finance": "Finance",
+    "financeJournal": "Financial journal",
+    "financeSettings": "Finance settings"
   },
   "settings": {
     "label": "Settings",
     "members": "Members",
-    "accountability": "Accountability"
+    "accountability": "Accountability",
+    "finance": "Finance"
   },
   "accountability": {
     "title": "Accountability",
@@ -1278,5 +1290,232 @@
     "saved": "Version {n} saved.",
     "errConsequences": "Choose at least one consequence.",
     "errWarningFirst": "“Warning before fine” requires the Warning consequence."
+  },
+  "finance": {
+    "title": "Finance – {month}",
+    "subtitle": "Fines, booking, recoveries and debts.",
+    "loading": "Loading the summary…",
+    "monthNav": "Choose the month",
+    "previous": "Previous month",
+    "next": "Next month",
+    "state": {
+      "closed": "Closed",
+      "closable": "Ready to close",
+      "open": "Current month",
+      "pending": "Close earlier months first"
+    },
+    "close": "Close {month}",
+    "confirm": {
+      "title": "Close {month}?",
+      "body": "This month's summary and distribution will be frozen. Any mistake is then fixed with a correction entry.",
+      "action": "Close the month"
+    },
+    "closedToast": "{month} is closed.",
+    "kpi": {
+      "fines": "New fines",
+      "booked": "Booked",
+      "pending": "Awaiting booking",
+      "recovered": "Recovered",
+      "debt": "Remaining debt",
+      "cancelled": "after {amount} cancelled",
+      "cap": "Cap: {amount}",
+      "noCap": "No cap",
+      "carried": "Carried over to {month}"
+    },
+    "detail": "By person – {month}",
+    "emptyMonth": "No entries or balances this month.",
+    "cols": {
+      "person": "Person",
+      "carry_in": "Carried in",
+      "new_fines": "New fines",
+      "booked": "Booked",
+      "carry_out": "Awaiting",
+      "recovered": "Recovered",
+      "debt_end": "Remaining debt",
+      "total": "Total"
+    },
+    "dropped": "Including {amount} dropped above the cap.",
+    "calc": {
+      "title": "How it's calculated",
+      "base": "Month base = carried in + new fines",
+      "cap": "Cap: at most {amount} booked per month.",
+      "noCap": "No cap: everything is booked in the month.",
+      "overflow": {
+        "next_month": "Excess: awaiting booking, it counts towards next month's cap.",
+        "debt": "Excess: added straight to the debt.",
+        "dropped": "Excess: dropped."
+      },
+      "debt": "Remaining debt = previous debt + booked − recovered ± corrections."
+    },
+    "note": "Amounts are calculated from the journal; nothing is ever changed silently.",
+    "distribution": {
+      "title": "Distribution of recovered amounts",
+      "recovered": "Recovered this month: {amount}.",
+      "fund": "Fund ({pct}%)",
+      "people": "Eligible people ({pct}%)",
+      "perPerson": "{n, plural, one {# eligible person} other {# eligible people}} × {amount}",
+      "noEligible": "Nobody is eligible: the share is held over.",
+      "pending": "Held over in: {inAmount} · still held: {outAmount}.",
+      "rule": "Eligible: a Decider with no unpaid or pending fine at the time of distribution."
+    },
+    "tabs": {
+      "label": "Finance views",
+      "summary": "Summary",
+      "journal": "Financial journal"
+    },
+    "disabled": {
+      "title": "The finance module isn't enabled",
+      "detail": "An Admin can enable it in the organisation settings.",
+      "adminDetail": "Enable it to track fines, the cap, carry-overs and recoveries.",
+      "enable": "Open finance settings"
+    },
+    "journal": {
+      "title": "Financial journal",
+      "subtitle": "Chronological history of fines, recoveries and adjustments.",
+      "record": "Record an entry",
+      "loading": "Loading the journal…",
+      "kpi": {
+        "fines": "Fines due",
+        "recovered": "Recoveries",
+        "corrections": "Corrections",
+        "net": "Net effect on debt"
+      },
+      "filters": {
+        "month": "Month",
+        "allMonths": "All months",
+        "person": "Person",
+        "allPeople": "Everyone",
+        "kind": "Type",
+        "allKinds": "All types"
+      },
+      "empty": "No entries yet. A decided fine appears here automatically.",
+      "emptyFiltered": "No entries match these filters.",
+      "sort": "Reverse the order",
+      "cols": {
+        "date": "Date",
+        "person": "Person",
+        "kind": "Type",
+        "amount": "Amount",
+        "reference": "Reference",
+        "author": "Author"
+      },
+      "breachRef": "Case: {rule}",
+      "cancelsRef": "Cancels: {rule}",
+      "cancelledOn": "Cancelled on {date}",
+      "system": "System",
+      "count": "{n, plural, one {# entry} other {# entries}}"
+    },
+    "panel": {
+      "title": "Record an entry",
+      "subtitle": "Add an entry to the organisation's financial journal.",
+      "kind": "Entry type",
+      "kinds": {
+        "recovery": "Recovery",
+        "correction": "Correction",
+        "cancellation": "Cancellation"
+      },
+      "person": "Person",
+      "personPlaceholder": "Choose a person",
+      "debt": "Remaining debt:",
+      "fine": "Fine to cancel",
+      "finePlaceholder": "Choose a fine",
+      "noFine": "No fine to cancel",
+      "amount": "Amount",
+      "direction": "Correction direction",
+      "decrease": "Lowers the debt",
+      "increase": "Raises the debt",
+      "reference": "Reference",
+      "referencePlaceholder": "E.g. Transfer of 4 Dec 2026",
+      "file": "Supporting document",
+      "removeFile": "Remove the document",
+      "uploading": "Uploading… {pct}%",
+      "drop": "Drop a file here",
+      "fileHint": "or click to choose · PDF or image, 10 MB max.",
+      "noteOptional": "Note (optional)",
+      "reason": "Reason",
+      "appendOnly": "An entry is never edited: a mistake is fixed with a reversing entry.",
+      "save": "Save",
+      "errPerson": "Choose the person concerned.",
+      "errAmount": "Enter a positive whole amount.",
+      "errDebt": "The amount is more than the remaining debt ({amount}).",
+      "errFine": "Choose the fine to cancel.",
+      "errNote": "A reason is required.",
+      "created": {
+        "recovery": "Recovery recorded.",
+        "correction": "Correction recorded.",
+        "cancellation": "Fine cancelled."
+      }
+    }
+  },
+  "financeSettings": {
+    "loading": "Loading finance settings…",
+    "cap": {
+      "title": "Monthly cap",
+      "detail": "Maximum amount booked per person per month.",
+      "none": "No cap",
+      "amount": "Amount:"
+    },
+    "overflow": {
+      "title": "Excess above the cap",
+      "detail": "What happens when fines exceed the cap.",
+      "next_month": "Counted towards next month's cap",
+      "debt": "Added straight to the debt",
+      "dropped": "Dropped",
+      "example": "Example",
+      "exampleNoCap": "{amount} of fines in the month are booked in full.",
+      "sample": {
+        "next_month": "{total} of fines: {cap} booked this month, {rest} awaiting next month.",
+        "debt": "{total} of fines: {total} added to the debt this month.",
+        "dropped": "{total} of fines: {cap} booked, {rest} dropped."
+      }
+    },
+    "split": {
+      "title": "Distribution of recovered amounts",
+      "detail": "The organisation fund's share; the rest is split equally between eligible people.",
+      "fund": "Fund",
+      "eligible": "Eligible",
+      "rule": "Eligible: a Decider with no unpaid or pending fine at distribution time. Only money actually recovered is shared."
+    },
+    "readOnly": "Only an Admin can change these settings.",
+    "unsaved": "Unsaved changes.",
+    "note": "Closed months keep the settings they were closed with.",
+    "saved": "Finance settings saved.",
+    "save": "Save",
+    "module": {
+      "title": "Finance module",
+      "detail": "Records financial commitments (debts, recoveries, excess) between partners.",
+      "terms": "SOON LEDGER records commitments between partners and never makes payments.",
+      "status": "Module status",
+      "on": "Enabled",
+      "off": "Disabled",
+      "since": "Enabled on {date}",
+      "adminOnly": "Only an Admin can enable or disable it.",
+      "accept": "I have read: SOON LEDGER records commitments between partners and never makes payments. The organisation remains responsible for how they are used.",
+      "enable": {
+        "title": "Enable the finance module?",
+        "body": "Decided fines will feed the financial journal. Enabling is timestamped and logged.",
+        "action": "Enable",
+        "done": "Finance module enabled."
+      },
+      "disable": {
+        "title": "Disable the finance module?",
+        "body": "The journal is kept but hidden, and no fine can be decided.",
+        "action": "Disable",
+        "done": "Finance module disabled."
+      }
+    },
+    "opening": {
+      "title": "Import history (Notion)",
+      "detail": "Enter opening balances: remaining debt and pending excess, once per person.",
+      "import": "Import opening balances",
+      "reference": "Opening balance (Notion)",
+      "done": "{n, plural, one {Balance imported for # person.} other {Balances imported for # people.}}",
+      "member": "Member",
+      "role": "Role",
+      "debt": "Remaining debt (FCFA)",
+      "pending": "Awaiting booking (FCFA)",
+      "alreadySet": "Already in the journal",
+      "hint": "Pending excess goes through the current month's cap (e.g. {example} pending)."
+    }
   }
 }

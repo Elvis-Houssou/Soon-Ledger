@@ -24,7 +24,8 @@
     "select": "Sélectionner…",
     "prefixed": "{prefix} : ",
     "pct": " %",
-    "money": "{amount} FCFA"
+    "money": "{amount} FCFA",
+    "currency": "FCFA"
   },
   "labels": {
     "status": {
@@ -117,6 +118,12 @@
       "interview": "Entretien",
       "improvement_plan": "Plan d'amélioration",
       "fine": "Amende"
+    },
+    "financialEvent": {
+      "fine_due": "Sanction due",
+      "recovery": "Récupération",
+      "correction": "Correction",
+      "cancellation": "Annulation"
     }
   },
   "errors": {
@@ -233,7 +240,8 @@
     "activeOrg": "Organisation active",
     "accountability": "Responsabilisation",
     "rulebook": "Règlement",
-    "settings": "Paramètres"
+    "settings": "Paramètres",
+    "finance": "Finance"
   },
   "user": {
     "logout": "Se déconnecter",
@@ -932,12 +940,16 @@
     "accountability": "Responsabilisation",
     "breach": "Dossier de manquement",
     "rulebook": "Règlement",
-    "accountabilitySettings": "Paramètres de responsabilisation"
+    "accountabilitySettings": "Paramètres de responsabilisation",
+    "finance": "Finance",
+    "financeJournal": "Journal financier",
+    "financeSettings": "Paramètres financiers"
   },
   "settings": {
     "label": "Paramètres",
     "members": "Membres",
-    "accountability": "Responsabilisation"
+    "accountability": "Responsabilisation",
+    "finance": "Finance"
   },
   "accountability": {
     "title": "Responsabilisation",
@@ -1278,5 +1290,232 @@
     "saved": "Version {n} enregistrée.",
     "errConsequences": "Choisissez au moins une conséquence.",
     "errWarningFirst": "« Avertissement avant amende » exige la conséquence Avertissement."
+  },
+  "finance": {
+    "title": "Finance – {month}",
+    "subtitle": "Suivi des sanctions, imputations, récupérations et dettes.",
+    "loading": "Chargement du récapitulatif…",
+    "monthNav": "Choisir le mois",
+    "previous": "Mois précédent",
+    "next": "Mois suivant",
+    "state": {
+      "closed": "Clôturé",
+      "closable": "Mois clôturable",
+      "open": "Mois en cours",
+      "pending": "Clôturez d'abord les mois précédents"
+    },
+    "close": "Clôturer {month}",
+    "confirm": {
+      "title": "Clôturer {month} ?",
+      "body": "Le récapitulatif et la répartition de ce mois seront figés. Une erreur se corrigera ensuite par une écriture de correction.",
+      "action": "Clôturer le mois"
+    },
+    "closedToast": "{month} est clôturé.",
+    "kpi": {
+      "fines": "Nouvelles sanctions",
+      "booked": "Comptabilisé",
+      "pending": "En attente d'imputation",
+      "recovered": "Récupéré",
+      "debt": "Dette restante",
+      "cancelled": "après {amount} annulés",
+      "cap": "Plafond : {amount}",
+      "noCap": "Sans plafond",
+      "carried": "Reporté sur {month}"
+    },
+    "detail": "Détail par personne – {month}",
+    "emptyMonth": "Aucun mouvement ni solde ce mois-ci.",
+    "cols": {
+      "person": "Personne",
+      "carry_in": "Report entrant",
+      "new_fines": "Nouvelles sanctions",
+      "booked": "Comptabilisé",
+      "carry_out": "En attente",
+      "recovered": "Récupéré",
+      "debt_end": "Dette restante",
+      "total": "Total"
+    },
+    "dropped": "Dont {amount} abandonnés au-delà du plafond.",
+    "calc": {
+      "title": "Calcul",
+      "base": "Base du mois = report entrant + nouvelles sanctions",
+      "cap": "Plafond : {amount} comptabilisés au maximum par mois.",
+      "noCap": "Aucun plafond : tout est comptabilisé dans le mois.",
+      "overflow": {
+        "next_month": "Excédent : en attente d'imputation, il compte dans le plafond du mois suivant.",
+        "debt": "Excédent : ajouté directement à la dette.",
+        "dropped": "Excédent : abandonné."
+      },
+      "debt": "Dette restante = dette précédente + comptabilisé − récupéré ± corrections."
+    },
+    "note": "Montants calculés à partir du journal ; aucune modification silencieuse.",
+    "distribution": {
+      "title": "Répartition des sommes récupérées",
+      "recovered": "Montant récupéré ce mois : {amount}.",
+      "fund": "Caisse ({pct} %)",
+      "people": "Éligibles ({pct} %)",
+      "perPerson": "{n, plural, one {# éligible} other {# éligibles}} × {amount}",
+      "noEligible": "Aucun éligible : la part est mise en attente.",
+      "pending": "En attente reçue : {inAmount} · reste en attente : {outAmount}.",
+      "rule": "Éligible : Décideur sans amende impayée ni en attente au moment de la répartition."
+    },
+    "tabs": {
+      "label": "Vues du module financier",
+      "summary": "Synthèse",
+      "journal": "Journal financier"
+    },
+    "disabled": {
+      "title": "Le module financier n'est pas activé",
+      "detail": "Un Admin peut l'activer dans les paramètres de l'organisation.",
+      "adminDetail": "Activez-le pour suivre les sanctions, le plafond, les reports et les récupérations.",
+      "enable": "Ouvrir les paramètres financiers"
+    },
+    "journal": {
+      "title": "Journal financier",
+      "subtitle": "Historique chronologique des sanctions, récupérations et ajustements.",
+      "record": "Enregistrer une écriture",
+      "loading": "Chargement du journal…",
+      "kpi": {
+        "fines": "Sanctions dues",
+        "recovered": "Récupérations",
+        "corrections": "Corrections",
+        "net": "Effet net sur la dette"
+      },
+      "filters": {
+        "month": "Mois",
+        "allMonths": "Tous les mois",
+        "person": "Personne",
+        "allPeople": "Toutes les personnes",
+        "kind": "Type",
+        "allKinds": "Tous les types"
+      },
+      "empty": "Aucune écriture pour l'instant. Une amende décidée apparaît ici automatiquement.",
+      "emptyFiltered": "Aucune écriture ne correspond à ces filtres.",
+      "sort": "Inverser l'ordre chronologique",
+      "cols": {
+        "date": "Date",
+        "person": "Personne",
+        "kind": "Type",
+        "amount": "Montant",
+        "reference": "Référence",
+        "author": "Auteur"
+      },
+      "breachRef": "Dossier : {rule}",
+      "cancelsRef": "Annule : {rule}",
+      "cancelledOn": "Annulée le {date}",
+      "system": "Système",
+      "count": "{n, plural, one {# écriture} other {# écritures}}"
+    },
+    "panel": {
+      "title": "Enregistrer une écriture",
+      "subtitle": "Ajouter une écriture au journal financier de l'organisation.",
+      "kind": "Type d'écriture",
+      "kinds": {
+        "recovery": "Récupération",
+        "correction": "Correction",
+        "cancellation": "Annulation"
+      },
+      "person": "Personne",
+      "personPlaceholder": "Choisir une personne",
+      "debt": "Dette restante :",
+      "fine": "Sanction à annuler",
+      "finePlaceholder": "Choisir une sanction",
+      "noFine": "Aucune sanction à annuler",
+      "amount": "Montant",
+      "direction": "Sens de la correction",
+      "decrease": "Diminue la dette",
+      "increase": "Augmente la dette",
+      "reference": "Référence",
+      "referencePlaceholder": "Ex. Virement du 4 déc. 2026",
+      "file": "Pièce justificative",
+      "removeFile": "Retirer la pièce",
+      "uploading": "Envoi… {pct} %",
+      "drop": "Déposer un fichier ici",
+      "fileHint": "ou cliquer pour sélectionner · PDF ou image, 10 Mo max.",
+      "noteOptional": "Note (facultative)",
+      "reason": "Motif",
+      "appendOnly": "Une écriture n'est jamais modifiée : une erreur se corrige par une écriture inverse.",
+      "save": "Enregistrer",
+      "errPerson": "Choisissez la personne concernée.",
+      "errAmount": "Saisissez un montant entier positif.",
+      "errDebt": "Le montant dépasse la dette restante ({amount}).",
+      "errFine": "Choisissez la sanction à annuler.",
+      "errNote": "Le motif est obligatoire.",
+      "created": {
+        "recovery": "Récupération enregistrée.",
+        "correction": "Correction enregistrée.",
+        "cancellation": "Sanction annulée."
+      }
+    }
+  },
+  "financeSettings": {
+    "loading": "Chargement des paramètres financiers…",
+    "cap": {
+      "title": "Plafond mensuel",
+      "detail": "Montant maximal comptabilisé par personne et par mois.",
+      "none": "Aucun plafond",
+      "amount": "Montant :"
+    },
+    "overflow": {
+      "title": "Excédent au-dessus du plafond",
+      "detail": "Règle appliquée lorsque les sanctions dépassent le plafond.",
+      "next_month": "Compté dans le plafond du mois suivant",
+      "debt": "Ajouté directement à la dette",
+      "dropped": "Abandonné",
+      "example": "Exemple",
+      "exampleNoCap": "{amount} de sanctions dans le mois sont entièrement comptabilisés.",
+      "sample": {
+        "next_month": "{total} de sanctions : {cap} comptabilisés ce mois, {rest} en attente sur le mois suivant.",
+        "debt": "{total} de sanctions : {total} ajoutés à la dette ce mois.",
+        "dropped": "{total} de sanctions : {cap} comptabilisés, {rest} abandonnés."
+      }
+    },
+    "split": {
+      "title": "Répartition des sommes récupérées",
+      "detail": "Part de la caisse de l'organisation ; le reste est partagé à parts égales entre les éligibles.",
+      "fund": "Caisse",
+      "eligible": "Éligibles",
+      "rule": "Éligible : Décideur sans amende impayée ni en attente au moment de la répartition. Seul l'argent réellement récupéré est réparti."
+    },
+    "readOnly": "Seul un Admin peut modifier ces paramètres.",
+    "unsaved": "Modifications non enregistrées.",
+    "note": "Les mois déjà clôturés gardent les réglages de leur clôture.",
+    "saved": "Paramètres financiers enregistrés.",
+    "save": "Enregistrer",
+    "module": {
+      "title": "Module financier",
+      "detail": "Enregistre les engagements financiers (dettes, récupérations, excédents) entre associés.",
+      "terms": "SOON LEDGER enregistre des engagements entre associés et n'exécute aucun paiement.",
+      "status": "Statut du module",
+      "on": "Activé",
+      "off": "Désactivé",
+      "since": "Activé le {date}",
+      "adminOnly": "Seul un Admin peut l'activer ou le désactiver.",
+      "accept": "J'ai lu : SOON LEDGER enregistre des engagements entre associés et n'exécute aucun paiement. L'organisation reste responsable de leur usage.",
+      "enable": {
+        "title": "Activer le module financier ?",
+        "body": "Les amendes décidées alimenteront le journal financier. L'activation est horodatée et tracée.",
+        "action": "Activer",
+        "done": "Module financier activé."
+      },
+      "disable": {
+        "title": "Désactiver le module financier ?",
+        "body": "Le journal est conservé mais masqué, et aucune amende ne pourra être décidée.",
+        "action": "Désactiver",
+        "done": "Module financier désactivé."
+      }
+    },
+    "opening": {
+      "title": "Reprise de l'historique (Notion)",
+      "detail": "Saisissez les soldes d'ouverture : dette restante et excédent en attente, une seule fois par personne.",
+      "import": "Importer les soldes d'ouverture",
+      "reference": "Solde d'ouverture (Notion)",
+      "done": "{n, plural, one {Solde importé pour # personne.} other {Soldes importés pour # personnes.}}",
+      "member": "Membre",
+      "role": "Rôle",
+      "debt": "Dette restante (FCFA)",
+      "pending": "En attente d'imputation (FCFA)",
+      "alreadySet": "Déjà dans le journal",
+      "hint": "L'excédent en attente passe par le plafond du mois en cours (ex. {example} en attente)."
+    }
   }
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { Users, ShieldCheck } from "lucide-react";
+import { Database, ShieldCheck, Users } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRef } from "react";
 import { gsap, prefersReducedMotion, useGSAP } from "@/components/motion/gsap";
@@ -16,6 +16,7 @@ export function SettingsTabs() {
   const tabs = [
     { href: `/${slug}/settings/members`, label: t("members"), icon: Users },
     { href: `/${slug}/settings/accountability`, label: t("accountability"), icon: ShieldCheck },
+    { href: `/${slug}/settings/finance`, label: t("finance"), icon: Database },
   ];
   const active = tabs.find((x) => pathname.startsWith(x.href))?.href;
 

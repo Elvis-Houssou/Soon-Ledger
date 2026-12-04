@@ -1,14 +1,15 @@
 "use client";
 
-import { BookOpen, Building2, Check, ChevronsUpDown, ClipboardCheck, LayoutDashboard, Settings, ShieldCheck, SquareCheckBig, Folder, Users, X } from "lucide-react";
+import { BookOpen, Building2, Database, Check, ChevronsUpDown, ClipboardCheck, LayoutDashboard, Settings, ShieldCheck, SquareCheckBig, Folder, Users, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { gsap, prefersReducedMotion, useGSAP } from "@/components/motion/gsap";
+import { useFinanceSettings } from "@/features/finance/queries";
 import { useWorkspace } from "./workspace";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 
 /** Seuls les modules livrés apparaissent ; les suivants s'ajoutent sprint après sprint. */
-function navItems(slug: string, t: (key: string) => string) {
+function navItems(slug: string, t: (key: string) => string, finance: boolean) {
   return [
     { href: `/${slug}`, label: t("overview"), icon: LayoutDashboard },
     { href: `/${slug}/tasks`, label: t("tasks"), icon: SquareCheckBig },
@@ -16,17 +17,20 @@ function navItems(slug: string, t: (key: string) => string) {
     { href: `/${slug}/reviews`, label: t("reviews"), icon: ClipboardCheck },
     { href: `/${slug}/accountability`, label: t("accountability"), icon: ShieldCheck },
     { href: `/${slug}/rulebook`, label: t("rulebook"), icon: BookOpen },
+    // Le module financier n'apparaît que s'il est activé (désactivé par défaut).
+    ...(finance ? [{ href: `/${slug}/finance`, label: t("finance"), icon: Database }] : []),
     { href: `/${slug}/settings/members`, label: t("members"), icon: Users },
     { href: `/${slug}/settings/accountability`, label: t("settings"), icon: Settings },
   ];
 }
 
 export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { slug } = useWorkspace();
+  const { slug, orgId } = useWorkspace();
   const t = useTranslations("nav");
+  const finance = useFinanceSettings(orgId).data?.enabled ?? false;
   const pathname = usePathname();
   const root = useRef<HTMLDivElement>(null);
-  const items = navItems(slug, t);
+  const items = navItems(slug, t, finance);
   const activeHref = items.findLast((i) => pathname === i.href || pathname.startsWith(`${i.href}/`))?.href;
 
   // Le repère bleu glisse vers l'entrée active : on voit d'où l'on vient et où l'on va.

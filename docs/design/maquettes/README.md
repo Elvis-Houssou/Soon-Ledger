@@ -78,6 +78,26 @@ Prompts : [../branding/prompts_maquettes.md](../branding/prompts_maquettes.md#sp
 | 20 | Onglets Général, Notifications, Facturation… | Seuls les modules livrés : Membres et Responsabilisation |
 | 20 | Coquille « responsabiliisation » | « responsabilisation » |
 
+## Sprint 4 (générées le 4 décembre 2026, avec leur spécification motion)
+
+Prompts : [../branding/prompts_maquettes.md](../branding/prompts_maquettes.md). Les trois écrans sont codés (`apps/web/src/features/finance/`).
+
+| # | Maquette | Spécification motion | Écran |
+|---|---|---|---|
+| 21 | `21_finance.png` | `motion/21_finance_motion.md` | Synthèse du mois : indicateurs, tableau par personne, répartition, clôture |
+| 22 | `22_journal_financier.png` | `motion/22_journal_financier_motion.md` | Journal en ajout seul, filtres, panneau « Enregistrer une écriture » |
+| 23 | `23_parametres_finance.png` | `motion/23_parametres_finance_motion.md` | Activation du module, plafond, excédent, part de la caisse, soldes d'ouverture |
+
+### Écarts relevés sur 21 à 23 (corrigés au développement)
+| Écran | Écart | Correction |
+|---|---|---|
+| 21 | Chiffres par ligne incohérents (comptabilisé + en attente ≠ base du mois) | Toutes les valeurs sont recalculées depuis le journal par l'API |
+| 22 | Écriture enregistrée par un « Manager » | Seuls Admin et Décideur enregistrent ; les autres voient leurs seules écritures |
+| 22 | Pagination et bouton Exporter | Non implémentés au MVP (filtres suffisants ; export prévu avec les rapports) |
+| 23 | Utilisateur affiché « Manager » | Seul l'Admin modifie ces réglages |
+| 23 | Coquilles « engagement financiers », « n'éxécute » | « engagements financiers », « n'exécute » |
+| 23 | Import Notion complet (tâches, historique) | Limité aux soldes d'ouverture ; l'import des tâches attend l'export Notion réel |
+
 ## Ce qui est réussi
 - Identité respectée partout : sidebar navy, symbole S, Inter, Lucide, bleu #2563EB, ton neutre.
 - Les parcours clés du MVP sont lisibles : preuves ET/OU, revue côte à côte, chronologie du dossier, mention « Vous ne pouvez pas décider d'un dossier qui vous concerne », journal financier non modifiable.

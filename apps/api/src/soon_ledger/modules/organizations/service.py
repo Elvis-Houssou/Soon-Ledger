@@ -2,6 +2,7 @@
 
 from collections.abc import Sequence
 from dataclasses import dataclass
+from datetime import date
 from uuid import UUID
 
 from sqlalchemy.exc import IntegrityError
@@ -300,3 +301,41 @@ async def inactive_among(session: AsyncSession, org_id: UUID, user_ids: set[UUID
 async def organization_timezone(session: AsyncSession, org_id: UUID) -> str:
     org = await repo.get_organization(session, org_id)
     return org.timezone if org else "UTC"
+
+
+@dataclass(frozen=True)
+class OrganizationRules:
+    """Ce dont la responsabilisation a besoin : calendrier et module financier."""
+
+    timezone: str
+    working_days: tuple[int, ...]
+    finance_enabled: bool
+
+
+async def organization_rules(session: AsyncSession, org_id: UUID) -> OrganizationRules:
+    org = await repo.get_organization(session, org_id)
+    if org is None:
+        raise NotFound("ORGANIZATION_NOT_FOUND", "Organisation introuvable.")
+    return OrganizationRules(org.timezone, tuple(org.working_days), org.finance_enabled)
+
+
+@dataclass(frozen=True)
+class MemberProfile:
+    roles: frozenset[str]
+    active: bool
+    absent_from: date | None
+    absent_to: date | None
+
+
+async def member_profile(
+    session: AsyncSession, org_id: UUID, user_id: UUID
+) -> MemberProfile | None:
+    m = await repo.membership_of_user_in_org(session, user_id, org_id)
+    if m is None:
+        return None
+    return MemberProfile(
+        frozenset(r.value for r in m.roles),
+        m.status == MembershipStatus.ACTIVE,
+        m.absent_from,
+        m.absent_to,
+    )

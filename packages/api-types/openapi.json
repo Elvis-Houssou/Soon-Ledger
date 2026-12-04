@@ -2041,7 +2041,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/DecisionIn"
+                "$ref": "#/components/schemas/soon_ledger__modules__proofs__schemas__DecisionIn"
               }
             }
           }
@@ -2354,6 +2354,743 @@
           }
         }
       }
+    },
+    "/api/v1/orgs/{org_id}/policy": {
+      "get": {
+        "tags": [
+          "policy"
+        ],
+        "summary": "Get Policy",
+        "operationId": "get_policy_api_v1_orgs__org_id__policy_get",
+        "parameters": [
+          {
+            "name": "org_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Org Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyOverview"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "policy"
+        ],
+        "summary": "Change Policy",
+        "operationId": "change_policy_api_v1_orgs__org_id__policy_post",
+        "parameters": [
+          {
+            "name": "org_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Org Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PolicyIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyOverview"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{org_id}/rulebook": {
+      "get": {
+        "tags": [
+          "rulebook"
+        ],
+        "summary": "Get Rulebook",
+        "operationId": "get_rulebook_api_v1_orgs__org_id__rulebook_get",
+        "parameters": [
+          {
+            "name": "org_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Org Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RulebookOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{org_id}/rulebook/drafts": {
+      "post": {
+        "tags": [
+          "rulebook"
+        ],
+        "summary": "Create Draft",
+        "operationId": "create_draft_api_v1_orgs__org_id__rulebook_drafts_post",
+        "parameters": [
+          {
+            "name": "org_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Org Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DraftIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RulebookOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{org_id}/rulebook/versions/{version_id}": {
+      "put": {
+        "tags": [
+          "rulebook"
+        ],
+        "summary": "Update Draft",
+        "operationId": "update_draft_api_v1_orgs__org_id__rulebook_versions__version_id__put",
+        "parameters": [
+          {
+            "name": "version_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Version Id"
+            }
+          },
+          {
+            "name": "org_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Org Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DraftUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RulebookOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "rulebook"
+        ],
+        "summary": "Delete Draft",
+        "operationId": "delete_draft_api_v1_orgs__org_id__rulebook_versions__version_id__delete",
+        "parameters": [
+          {
+            "name": "version_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Version Id"
+            }
+          },
+          {
+            "name": "org_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Org Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{org_id}/rulebook/versions/{version_id}/publish": {
+      "post": {
+        "tags": [
+          "rulebook"
+        ],
+        "summary": "Publish",
+        "operationId": "publish_api_v1_orgs__org_id__rulebook_versions__version_id__publish_post",
+        "parameters": [
+          {
+            "name": "version_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Version Id"
+            }
+          },
+          {
+            "name": "org_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Org Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RulebookOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{org_id}/breaches": {
+      "get": {
+        "tags": [
+          "accountability"
+        ],
+        "summary": "List Breaches",
+        "operationId": "list_breaches_api_v1_orgs__org_id__breaches_get",
+        "parameters": [
+          {
+            "name": "org_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Org Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BreachItem"
+                  },
+                  "title": "Response List Breaches Api V1 Orgs  Org Id  Breaches Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "accountability"
+        ],
+        "summary": "Report",
+        "operationId": "report_api_v1_orgs__org_id__breaches_post",
+        "parameters": [
+          {
+            "name": "org_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Org Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BreachIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BreachDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{org_id}/breaches/suggestions": {
+      "get": {
+        "tags": [
+          "accountability"
+        ],
+        "summary": "Suggestions",
+        "operationId": "suggestions_api_v1_orgs__org_id__breaches_suggestions_get",
+        "parameters": [
+          {
+            "name": "org_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Org Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Suggestion"
+                  },
+                  "title": "Response Suggestions Api V1 Orgs  Org Id  Breaches Suggestions Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{org_id}/breaches/{breach_id}": {
+      "get": {
+        "tags": [
+          "accountability"
+        ],
+        "summary": "Get Breach",
+        "operationId": "get_breach_api_v1_orgs__org_id__breaches__breach_id__get",
+        "parameters": [
+          {
+            "name": "breach_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Breach Id"
+            }
+          },
+          {
+            "name": "org_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Org Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BreachDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{org_id}/breaches/{breach_id}/justifications": {
+      "post": {
+        "tags": [
+          "accountability"
+        ],
+        "summary": "Justify",
+        "operationId": "justify_api_v1_orgs__org_id__breaches__breach_id__justifications_post",
+        "parameters": [
+          {
+            "name": "breach_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Breach Id"
+            }
+          },
+          {
+            "name": "org_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Org Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JustificationIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BreachDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{org_id}/breaches/{breach_id}/decisions": {
+      "post": {
+        "tags": [
+          "accountability"
+        ],
+        "summary": "Decide",
+        "operationId": "decide_api_v1_orgs__org_id__breaches__breach_id__decisions_post",
+        "parameters": [
+          {
+            "name": "breach_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Breach Id"
+            }
+          },
+          {
+            "name": "org_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Org Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/soon_ledger__modules__accountability__schemas__DecisionIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BreachDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{org_id}/breaches/{breach_id}/withdraw": {
+      "post": {
+        "tags": [
+          "accountability"
+        ],
+        "summary": "Withdraw",
+        "operationId": "withdraw_api_v1_orgs__org_id__breaches__breach_id__withdraw_post",
+        "parameters": [
+          {
+            "name": "breach_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Breach Id"
+            }
+          },
+          {
+            "name": "org_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Org Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WithdrawIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BreachDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2506,6 +3243,372 @@
         ],
         "title": "BlockerOut"
       },
+      "BreachDetail": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "person_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Person Id"
+          },
+          "reported_by": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Reported By"
+          },
+          "task_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Task Id"
+          },
+          "rule": {
+            "$ref": "#/components/schemas/RuleBrief"
+          },
+          "facts": {
+            "type": "string",
+            "title": "Facts"
+          },
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Occurred At"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "justification_due_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Justification Due At"
+          },
+          "status": {
+            "$ref": "#/components/schemas/BreachStatus"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Outcome"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "closed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "justifications_count": {
+            "type": "integer",
+            "title": "Justifications Count"
+          },
+          "decisions_count": {
+            "type": "integer",
+            "title": "Decisions Count"
+          },
+          "withdrawn_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Withdrawn Reason"
+          },
+          "justifications": {
+            "items": {
+              "$ref": "#/components/schemas/JustificationOut"
+            },
+            "type": "array",
+            "title": "Justifications"
+          },
+          "decisions": {
+            "items": {
+              "$ref": "#/components/schemas/DecisionOut"
+            },
+            "type": "array",
+            "title": "Decisions"
+          },
+          "warning_first": {
+            "type": "boolean",
+            "title": "Warning First"
+          },
+          "active_warning": {
+            "type": "boolean",
+            "title": "Active Warning"
+          },
+          "required_deciders": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Required Deciders"
+          },
+          "allowed_outcomes": {
+            "items": {
+              "$ref": "#/components/schemas/Outcome"
+            },
+            "type": "array",
+            "title": "Allowed Outcomes"
+          },
+          "can_justify": {
+            "type": "boolean",
+            "title": "Can Justify"
+          },
+          "can_decide": {
+            "type": "boolean",
+            "title": "Can Decide"
+          },
+          "can_withdraw": {
+            "type": "boolean",
+            "title": "Can Withdraw"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "person_id",
+          "reported_by",
+          "task_id",
+          "rule",
+          "facts",
+          "occurred_at",
+          "created_at",
+          "justification_due_at",
+          "status",
+          "outcome",
+          "amount",
+          "closed_at",
+          "justifications_count",
+          "decisions_count",
+          "withdrawn_reason",
+          "justifications",
+          "decisions",
+          "warning_first",
+          "active_warning",
+          "required_deciders",
+          "allowed_outcomes",
+          "can_justify",
+          "can_decide",
+          "can_withdraw"
+        ],
+        "title": "BreachDetail"
+      },
+      "BreachIn": {
+        "properties": {
+          "person_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Person Id"
+          },
+          "rule_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Rule Id"
+          },
+          "task_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Task Id"
+          },
+          "facts": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Facts"
+          },
+          "occurred_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Occurred At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "person_id",
+          "rule_id",
+          "facts"
+        ],
+        "title": "BreachIn"
+      },
+      "BreachItem": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "person_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Person Id"
+          },
+          "reported_by": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Reported By"
+          },
+          "task_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Task Id"
+          },
+          "rule": {
+            "$ref": "#/components/schemas/RuleBrief"
+          },
+          "facts": {
+            "type": "string",
+            "title": "Facts"
+          },
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Occurred At"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "justification_due_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Justification Due At"
+          },
+          "status": {
+            "$ref": "#/components/schemas/BreachStatus"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Outcome"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "closed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "justifications_count": {
+            "type": "integer",
+            "title": "Justifications Count"
+          },
+          "decisions_count": {
+            "type": "integer",
+            "title": "Decisions Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "person_id",
+          "reported_by",
+          "task_id",
+          "rule",
+          "facts",
+          "occurred_at",
+          "created_at",
+          "justification_due_at",
+          "status",
+          "outcome",
+          "amount",
+          "closed_at",
+          "justifications_count",
+          "decisions_count"
+        ],
+        "title": "BreachItem"
+      },
+      "BreachStatus": {
+        "type": "string",
+        "enum": [
+          "awaiting_justification",
+          "under_review",
+          "decided",
+          "dismissed"
+        ],
+        "title": "BreachStatus"
+      },
       "CommentIn": {
         "properties": {
           "body": {
@@ -2552,30 +3655,62 @@
         ],
         "title": "CommentOut"
       },
-      "DecisionIn": {
+      "Consequence": {
+        "type": "string",
+        "enum": [
+          "warning",
+          "interview",
+          "improvement_plan",
+          "fine"
+        ],
+        "title": "Consequence"
+      },
+      "DecisionOut": {
         "properties": {
-          "accept": {
-            "type": "boolean",
-            "title": "Accept"
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
           },
-          "reason": {
+          "decider_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Decider Id"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/Outcome"
+          },
+          "amount": {
             "anyOf": [
               {
-                "type": "string",
-                "maxLength": 500
+                "type": "integer"
               },
               {
                 "type": "null"
               }
             ],
+            "title": "Amount"
+          },
+          "reason": {
+            "type": "string",
             "title": "Reason"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
           }
         },
         "type": "object",
         "required": [
-          "accept"
+          "id",
+          "decider_id",
+          "outcome",
+          "amount",
+          "reason",
+          "created_at"
         ],
-        "title": "DecisionIn"
+        "title": "DecisionOut"
       },
       "DownloadOut": {
         "properties": {
@@ -2589,6 +3724,87 @@
           "url"
         ],
         "title": "DownloadOut"
+      },
+      "DraftIn": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "latest",
+              "emetis",
+              "empty"
+            ],
+            "title": "Source",
+            "default": "latest"
+          }
+        },
+        "type": "object",
+        "title": "DraftIn",
+        "description": "Point de départ d'un brouillon : la version en vigueur, le barème Émetis ou une page vide."
+      },
+      "DraftUpdate": {
+        "properties": {
+          "effective_from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective From"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 4000,
+            "title": "Notes",
+            "default": ""
+          },
+          "rules": {
+            "items": {
+              "$ref": "#/components/schemas/RuleIn"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "title": "Rules"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rules"
+        ],
+        "title": "DraftUpdate"
+      },
+      "FileBrief": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "filename": {
+            "type": "string",
+            "title": "Filename"
+          },
+          "content_type": {
+            "type": "string",
+            "title": "Content Type"
+          },
+          "size": {
+            "type": "integer",
+            "title": "Size"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "filename",
+          "content_type",
+          "size"
+        ],
+        "title": "FileBrief"
       },
       "FileOut": {
         "properties": {
@@ -2866,6 +4082,69 @@
           "expired"
         ],
         "title": "InvitationStatus"
+      },
+      "JustificationIn": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Text"
+          },
+          "file_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "File Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "title": "JustificationIn"
+      },
+      "JustificationOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "author_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Author Id"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "files": {
+            "items": {
+              "$ref": "#/components/schemas/FileBrief"
+            },
+            "type": "array",
+            "title": "Files"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "author_id",
+          "text",
+          "files",
+          "created_at"
+        ],
+        "title": "JustificationOut"
       },
       "LoginIn": {
         "properties": {
@@ -3146,6 +4425,17 @@
         ],
         "title": "OrganizationOut"
       },
+      "Outcome": {
+        "type": "string",
+        "enum": [
+          "none",
+          "warning",
+          "interview",
+          "improvement_plan",
+          "fine"
+        ],
+        "title": "Outcome"
+      },
       "PendingAlternative": {
         "properties": {
           "task_id": {
@@ -3196,6 +4486,218 @@
           "created_at"
         ],
         "title": "PendingAlternative"
+      },
+      "PolicyIn": {
+        "properties": {
+          "template": {
+            "$ref": "#/components/schemas/Template"
+          },
+          "settings": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PolicySettings"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "template"
+        ],
+        "title": "PolicyIn",
+        "description": "Sans `settings`, les réglages du modèle choisi s'appliquent tels quels."
+      },
+      "PolicyOut": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "template": {
+            "$ref": "#/components/schemas/Template"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/PolicySettings"
+          },
+          "effective_from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective From"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "version",
+          "template",
+          "settings",
+          "effective_from",
+          "created_by",
+          "created_at"
+        ],
+        "title": "PolicyOut"
+      },
+      "PolicyOverview": {
+        "properties": {
+          "current": {
+            "$ref": "#/components/schemas/PolicyOut"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/PolicyOut"
+            },
+            "type": "array",
+            "title": "History"
+          },
+          "templates": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/PolicySettings"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/Template"
+            },
+            "type": "object",
+            "title": "Templates"
+          }
+        },
+        "type": "object",
+        "required": [
+          "current",
+          "history",
+          "templates"
+        ],
+        "title": "PolicyOverview"
+      },
+      "PolicySettings": {
+        "properties": {
+          "warning_first": {
+            "type": "boolean",
+            "title": "Warning First"
+          },
+          "warning_scope": {
+            "$ref": "#/components/schemas/WarningScope"
+          },
+          "warning_window": {
+            "$ref": "#/components/schemas/WarningWindow"
+          },
+          "warning_window_length": {
+            "type": "integer",
+            "maximum": 365.0,
+            "minimum": 1.0,
+            "title": "Warning Window Length"
+          },
+          "justification_hours": {
+            "type": "integer",
+            "maximum": 720.0,
+            "minimum": 1.0,
+            "title": "Justification Hours"
+          },
+          "justification_working_hours": {
+            "type": "boolean",
+            "title": "Justification Working Hours"
+          },
+          "suspend_during_absence": {
+            "type": "boolean",
+            "title": "Suspend During Absence"
+          },
+          "grace_days": {
+            "type": "integer",
+            "maximum": 30.0,
+            "minimum": 0.0,
+            "title": "Grace Days"
+          },
+          "deciders_warning": {
+            "type": "integer",
+            "maximum": 2.0,
+            "minimum": 1.0,
+            "title": "Deciders Warning"
+          },
+          "deciders_fine": {
+            "type": "integer",
+            "maximum": 2.0,
+            "minimum": 1.0,
+            "title": "Deciders Fine"
+          },
+          "consequences": {
+            "items": {
+              "$ref": "#/components/schemas/Consequence"
+            },
+            "type": "array",
+            "maxItems": 4,
+            "minItems": 1,
+            "title": "Consequences"
+          },
+          "non_cumulative": {
+            "type": "boolean",
+            "title": "Non Cumulative"
+          },
+          "visibility": {
+            "$ref": "#/components/schemas/Visibility"
+          }
+        },
+        "type": "object",
+        "required": [
+          "warning_first",
+          "warning_scope",
+          "warning_window",
+          "warning_window_length",
+          "justification_hours",
+          "justification_working_hours",
+          "suspend_during_absence",
+          "grace_days",
+          "deciders_warning",
+          "deciders_fine",
+          "consequences",
+          "non_cumulative",
+          "visibility"
+        ],
+        "title": "PolicySettings"
       },
       "Priority": {
         "type": "string",
@@ -4061,6 +5563,284 @@
         ],
         "title": "ReviewedItem"
       },
+      "RuleBrief": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "category": {
+            "type": "string",
+            "title": "Category"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/Severity"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "version_number": {
+            "type": "integer",
+            "title": "Version Number"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "category",
+          "name",
+          "severity",
+          "description",
+          "amount",
+          "version_number"
+        ],
+        "title": "RuleBrief"
+      },
+      "RuleIn": {
+        "properties": {
+          "category": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Category"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/Severity"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000,
+            "title": "Description",
+            "default": ""
+          },
+          "examples": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Examples"
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 10000000000.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "late_from_days": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 365.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Late From Days"
+          },
+          "late_to_days": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 365.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Late To Days"
+          }
+        },
+        "type": "object",
+        "required": [
+          "category",
+          "name",
+          "severity"
+        ],
+        "title": "RuleIn"
+      },
+      "RuleOut": {
+        "properties": {
+          "category": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Category"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/Severity"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000,
+            "title": "Description",
+            "default": ""
+          },
+          "examples": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Examples"
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 10000000000.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "late_from_days": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 365.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Late From Days"
+          },
+          "late_to_days": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 365.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Late To Days"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "version_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Version Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "category",
+          "name",
+          "severity",
+          "id",
+          "version_id"
+        ],
+        "title": "RuleOut"
+      },
+      "RulebookOut": {
+        "properties": {
+          "current": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VersionOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "upcoming": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VersionOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "draft": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VersionOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/VersionOut"
+            },
+            "type": "array",
+            "title": "History"
+          }
+        },
+        "type": "object",
+        "required": [
+          "current",
+          "upcoming",
+          "draft",
+          "history"
+        ],
+        "title": "RulebookOut"
+      },
+      "Severity": {
+        "type": "string",
+        "enum": [
+          "minor",
+          "moderate",
+          "major"
+        ],
+        "title": "Severity"
+      },
       "SignupIn": {
         "properties": {
           "organization_name": {
@@ -4147,6 +5927,51 @@
         },
         "type": "object",
         "title": "SubmitIn"
+      },
+      "Suggestion": {
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Task Id"
+          },
+          "person_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Person Id"
+          },
+          "due_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Due Date"
+          },
+          "days_late": {
+            "type": "integer",
+            "title": "Days Late"
+          },
+          "rule_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rule Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "task_id",
+          "person_id",
+          "due_date",
+          "days_late",
+          "rule_id"
+        ],
+        "title": "Suggestion",
+        "description": "Retard constaté automatiquement : une proposition, jamais un manquement ouvert."
       },
       "SwitchOrganizationIn": {
         "properties": {
@@ -4639,6 +6464,16 @@
         "title": "TaskUpdate",
         "description": "Seuls les champs envoyés changent ; `null` vide un champ facultatif."
       },
+      "Template": {
+        "type": "string",
+        "enum": [
+          "strict",
+          "balanced",
+          "flexible",
+          "custom"
+        ],
+        "title": "Template"
+      },
       "UploadIn": {
         "properties": {
           "filename": {
@@ -4739,6 +6574,126 @@
         ],
         "title": "ValidationError"
       },
+      "VersionOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "number": {
+            "type": "integer",
+            "title": "Number"
+          },
+          "status": {
+            "$ref": "#/components/schemas/VersionStatus"
+          },
+          "effective_from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective From"
+          },
+          "notes": {
+            "type": "string",
+            "title": "Notes"
+          },
+          "created_by": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Created By"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "published_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published By"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "rules": {
+            "items": {
+              "$ref": "#/components/schemas/RuleOut"
+            },
+            "type": "array",
+            "title": "Rules"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "status",
+          "effective_from",
+          "notes",
+          "created_by",
+          "created_at",
+          "published_by",
+          "published_at",
+          "rules"
+        ],
+        "title": "VersionOut"
+      },
+      "VersionStatus": {
+        "type": "string",
+        "enum": [
+          "draft",
+          "published"
+        ],
+        "title": "VersionStatus"
+      },
+      "Visibility": {
+        "type": "string",
+        "enum": [
+          "involved",
+          "team"
+        ],
+        "title": "Visibility"
+      },
+      "WarningScope": {
+        "type": "string",
+        "enum": [
+          "all",
+          "category"
+        ],
+        "title": "WarningScope"
+      },
+      "WarningWindow": {
+        "type": "string",
+        "enum": [
+          "calendar_month",
+          "days",
+          "months"
+        ],
+        "title": "WarningWindow"
+      },
       "WeekStats": {
         "properties": {
           "validated": {
@@ -4768,6 +6723,21 @@
           "average_hours"
         ],
         "title": "WeekStats"
+      },
+      "WithdrawIn": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "title": "WithdrawIn"
       },
       "WorkAreaIn": {
         "properties": {
@@ -4802,6 +6772,50 @@
           "name"
         ],
         "title": "WorkAreaOut"
+      },
+      "soon_ledger__modules__accountability__schemas__DecisionIn": {
+        "properties": {
+          "outcome": {
+            "$ref": "#/components/schemas/Outcome"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "outcome",
+          "reason"
+        ],
+        "title": "DecisionIn"
+      },
+      "soon_ledger__modules__proofs__schemas__DecisionIn": {
+        "properties": {
+          "accept": {
+            "type": "boolean",
+            "title": "Accept"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "accept"
+        ],
+        "title": "DecisionIn"
       }
     }
   }

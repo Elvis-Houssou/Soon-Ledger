@@ -697,6 +697,196 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/policy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Policy */
+        get: operations["get_policy_api_v1_orgs__org_id__policy_get"];
+        put?: never;
+        /** Change Policy */
+        post: operations["change_policy_api_v1_orgs__org_id__policy_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/rulebook": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Rulebook */
+        get: operations["get_rulebook_api_v1_orgs__org_id__rulebook_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/rulebook/drafts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Draft */
+        post: operations["create_draft_api_v1_orgs__org_id__rulebook_drafts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/rulebook/versions/{version_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Update Draft */
+        put: operations["update_draft_api_v1_orgs__org_id__rulebook_versions__version_id__put"];
+        post?: never;
+        /** Delete Draft */
+        delete: operations["delete_draft_api_v1_orgs__org_id__rulebook_versions__version_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/rulebook/versions/{version_id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Publish */
+        post: operations["publish_api_v1_orgs__org_id__rulebook_versions__version_id__publish_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/breaches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Breaches */
+        get: operations["list_breaches_api_v1_orgs__org_id__breaches_get"];
+        put?: never;
+        /** Report */
+        post: operations["report_api_v1_orgs__org_id__breaches_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/breaches/suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Suggestions */
+        get: operations["suggestions_api_v1_orgs__org_id__breaches_suggestions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/breaches/{breach_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Breach */
+        get: operations["get_breach_api_v1_orgs__org_id__breaches__breach_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/breaches/{breach_id}/justifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Justify */
+        post: operations["justify_api_v1_orgs__org_id__breaches__breach_id__justifications_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/breaches/{breach_id}/decisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decide */
+        post: operations["decide_api_v1_orgs__org_id__breaches__breach_id__decisions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/breaches/{breach_id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Withdraw */
+        post: operations["withdraw_api_v1_orgs__org_id__breaches__breach_id__withdraw_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -760,6 +950,146 @@ export interface components {
             /** Lifted At */
             lifted_at: string | null;
         };
+        /** BreachDetail */
+        BreachDetail: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Person Id
+             * Format: uuid
+             */
+            person_id: string;
+            /**
+             * Reported By
+             * Format: uuid
+             */
+            reported_by: string;
+            /** Task Id */
+            task_id: string | null;
+            rule: components["schemas"]["RuleBrief"];
+            /** Facts */
+            facts: string;
+            /**
+             * Occurred At
+             * Format: date-time
+             */
+            occurred_at: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Justification Due At
+             * Format: date-time
+             */
+            justification_due_at: string;
+            status: components["schemas"]["BreachStatus"];
+            outcome: components["schemas"]["Outcome"] | null;
+            /** Amount */
+            amount: number | null;
+            /** Closed At */
+            closed_at: string | null;
+            /** Justifications Count */
+            justifications_count: number;
+            /** Decisions Count */
+            decisions_count: number;
+            /** Withdrawn Reason */
+            withdrawn_reason: string | null;
+            /** Justifications */
+            justifications: components["schemas"]["JustificationOut"][];
+            /** Decisions */
+            decisions: components["schemas"]["DecisionOut"][];
+            /** Warning First */
+            warning_first: boolean;
+            /** Active Warning */
+            active_warning: boolean;
+            /** Required Deciders */
+            required_deciders: number | null;
+            /** Allowed Outcomes */
+            allowed_outcomes: components["schemas"]["Outcome"][];
+            /** Can Justify */
+            can_justify: boolean;
+            /** Can Decide */
+            can_decide: boolean;
+            /** Can Withdraw */
+            can_withdraw: boolean;
+        };
+        /** BreachIn */
+        BreachIn: {
+            /**
+             * Person Id
+             * Format: uuid
+             */
+            person_id: string;
+            /**
+             * Rule Id
+             * Format: uuid
+             */
+            rule_id: string;
+            /** Task Id */
+            task_id?: string | null;
+            /** Facts */
+            facts: string;
+            /** Occurred At */
+            occurred_at?: string | null;
+        };
+        /** BreachItem */
+        BreachItem: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Person Id
+             * Format: uuid
+             */
+            person_id: string;
+            /**
+             * Reported By
+             * Format: uuid
+             */
+            reported_by: string;
+            /** Task Id */
+            task_id: string | null;
+            rule: components["schemas"]["RuleBrief"];
+            /** Facts */
+            facts: string;
+            /**
+             * Occurred At
+             * Format: date-time
+             */
+            occurred_at: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Justification Due At
+             * Format: date-time
+             */
+            justification_due_at: string;
+            status: components["schemas"]["BreachStatus"];
+            outcome: components["schemas"]["Outcome"] | null;
+            /** Amount */
+            amount: number | null;
+            /** Closed At */
+            closed_at: string | null;
+            /** Justifications Count */
+            justifications_count: number;
+            /** Decisions Count */
+            decisions_count: number;
+        };
+        /**
+         * BreachStatus
+         * @enum {string}
+         */
+        BreachStatus: "awaiting_justification" | "under_review" | "decided" | "dismissed";
         /** CommentIn */
         CommentIn: {
             /** Body */
@@ -785,17 +1115,76 @@ export interface components {
              */
             created_at: string;
         };
-        /** DecisionIn */
-        DecisionIn: {
-            /** Accept */
-            accept: boolean;
+        /**
+         * Consequence
+         * @enum {string}
+         */
+        Consequence: "warning" | "interview" | "improvement_plan" | "fine";
+        /** DecisionOut */
+        DecisionOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Decider Id
+             * Format: uuid
+             */
+            decider_id: string;
+            outcome: components["schemas"]["Outcome"];
+            /** Amount */
+            amount: number | null;
             /** Reason */
-            reason?: string | null;
+            reason: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
         };
         /** DownloadOut */
         DownloadOut: {
             /** Url */
             url: string;
+        };
+        /**
+         * DraftIn
+         * @description Point de départ d'un brouillon : la version en vigueur, le barème Émetis ou une page vide.
+         */
+        DraftIn: {
+            /**
+             * Source
+             * @default latest
+             * @enum {string}
+             */
+            source: "latest" | "emetis" | "empty";
+        };
+        /** DraftUpdate */
+        DraftUpdate: {
+            /** Effective From */
+            effective_from?: string | null;
+            /**
+             * Notes
+             * @default
+             */
+            notes: string;
+            /** Rules */
+            rules: components["schemas"]["RuleIn"][];
+        };
+        /** FileBrief */
+        FileBrief: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Filename */
+            filename: string;
+            /** Content Type */
+            content_type: string;
+            /** Size */
+            size: number;
         };
         /** FileOut */
         FileOut: {
@@ -921,6 +1310,35 @@ export interface components {
          * @enum {string}
          */
         InvitationStatus: "pending" | "accepted" | "revoked" | "expired";
+        /** JustificationIn */
+        JustificationIn: {
+            /** Text */
+            text: string;
+            /** File Ids */
+            file_ids?: string[];
+        };
+        /** JustificationOut */
+        JustificationOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Author Id
+             * Format: uuid
+             */
+            author_id: string;
+            /** Text */
+            text: string;
+            /** Files */
+            files: components["schemas"]["FileBrief"][];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
         /** LoginIn */
         LoginIn: {
             /**
@@ -1028,6 +1446,11 @@ export interface components {
             /** Finance Enabled */
             finance_enabled: boolean;
         };
+        /**
+         * Outcome
+         * @enum {string}
+         */
+        Outcome: "none" | "warning" | "interview" | "improvement_plan" | "fine";
         /** PendingAlternative */
         PendingAlternative: {
             /**
@@ -1057,6 +1480,65 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+        };
+        /**
+         * PolicyIn
+         * @description Sans `settings`, les réglages du modèle choisi s'appliquent tels quels.
+         */
+        PolicyIn: {
+            template: components["schemas"]["Template"];
+            settings?: components["schemas"]["PolicySettings"] | null;
+        };
+        /** PolicyOut */
+        PolicyOut: {
+            /** Id */
+            id: string | null;
+            /** Version */
+            version: number;
+            template: components["schemas"]["Template"];
+            settings: components["schemas"]["PolicySettings"];
+            /** Effective From */
+            effective_from: string | null;
+            /** Created By */
+            created_by: string | null;
+            /** Created At */
+            created_at: string | null;
+        };
+        /** PolicyOverview */
+        PolicyOverview: {
+            current: components["schemas"]["PolicyOut"];
+            /** History */
+            history: components["schemas"]["PolicyOut"][];
+            /** Templates */
+            templates: {
+                [key: string]: components["schemas"]["PolicySettings"];
+            };
+        };
+        /** PolicySettings */
+        PolicySettings: {
+            /** Warning First */
+            warning_first: boolean;
+            warning_scope: components["schemas"]["WarningScope"];
+            warning_window: components["schemas"]["WarningWindow"];
+            /** Warning Window Length */
+            warning_window_length: number;
+            /** Justification Hours */
+            justification_hours: number;
+            /** Justification Working Hours */
+            justification_working_hours: boolean;
+            /** Suspend During Absence */
+            suspend_during_absence: boolean;
+            /** Grace Days */
+            grace_days: number;
+            /** Deciders Warning */
+            deciders_warning: number;
+            /** Deciders Fine */
+            deciders_fine: number;
+            /** Consequences */
+            consequences: components["schemas"]["Consequence"][];
+            /** Non Cumulative */
+            non_cumulative: boolean;
+            visibility: components["schemas"]["Visibility"];
         };
         /**
          * Priority
@@ -1355,6 +1837,90 @@ export interface components {
              */
             task_id: string;
         };
+        /** RuleBrief */
+        RuleBrief: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Category */
+            category: string;
+            /** Name */
+            name: string;
+            severity: components["schemas"]["Severity"];
+            /** Description */
+            description: string;
+            /** Amount */
+            amount: number | null;
+            /** Version Number */
+            version_number: number;
+        };
+        /** RuleIn */
+        RuleIn: {
+            /** Category */
+            category: string;
+            /** Name */
+            name: string;
+            severity: components["schemas"]["Severity"];
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /** Examples */
+            examples?: string[];
+            /** Amount */
+            amount?: number | null;
+            /** Late From Days */
+            late_from_days?: number | null;
+            /** Late To Days */
+            late_to_days?: number | null;
+        };
+        /** RuleOut */
+        RuleOut: {
+            /** Category */
+            category: string;
+            /** Name */
+            name: string;
+            severity: components["schemas"]["Severity"];
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /** Examples */
+            examples?: string[];
+            /** Amount */
+            amount?: number | null;
+            /** Late From Days */
+            late_from_days?: number | null;
+            /** Late To Days */
+            late_to_days?: number | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Version Id
+             * Format: uuid
+             */
+            version_id: string;
+        };
+        /** RulebookOut */
+        RulebookOut: {
+            current: components["schemas"]["VersionOut"] | null;
+            upcoming: components["schemas"]["VersionOut"] | null;
+            draft: components["schemas"]["VersionOut"] | null;
+            /** History */
+            history: components["schemas"]["VersionOut"][];
+        };
+        /**
+         * Severity
+         * @enum {string}
+         */
+        Severity: "minor" | "moderate" | "major";
         /** SignupIn */
         SignupIn: {
             /** Organization Name */
@@ -1394,6 +1960,31 @@ export interface components {
              * @default
              */
             message: string;
+        };
+        /**
+         * Suggestion
+         * @description Retard constaté automatiquement : une proposition, jamais un manquement ouvert.
+         */
+        Suggestion: {
+            /**
+             * Task Id
+             * Format: uuid
+             */
+            task_id: string;
+            /**
+             * Person Id
+             * Format: uuid
+             */
+            person_id: string;
+            /**
+             * Due Date
+             * Format: date
+             */
+            due_date: string;
+            /** Days Late */
+            days_late: number;
+            /** Rule Id */
+            rule_id: string | null;
         };
         /** SwitchOrganizationIn */
         SwitchOrganizationIn: {
@@ -1577,6 +2168,11 @@ export interface components {
             /** Work Area Id */
             work_area_id?: string | null;
         };
+        /**
+         * Template
+         * @enum {string}
+         */
+        Template: "strict" | "balanced" | "flexible" | "custom";
         /** UploadIn */
         UploadIn: {
             /** Filename */
@@ -1615,6 +2211,57 @@ export interface components {
             /** Context */
             ctx?: Record<string, never>;
         };
+        /** VersionOut */
+        VersionOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Number */
+            number: number;
+            status: components["schemas"]["VersionStatus"];
+            /** Effective From */
+            effective_from: string | null;
+            /** Notes */
+            notes: string;
+            /**
+             * Created By
+             * Format: uuid
+             */
+            created_by: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Published By */
+            published_by: string | null;
+            /** Published At */
+            published_at: string | null;
+            /** Rules */
+            rules: components["schemas"]["RuleOut"][];
+        };
+        /**
+         * VersionStatus
+         * @enum {string}
+         */
+        VersionStatus: "draft" | "published";
+        /**
+         * Visibility
+         * @enum {string}
+         */
+        Visibility: "involved" | "team";
+        /**
+         * WarningScope
+         * @enum {string}
+         */
+        WarningScope: "all" | "category";
+        /**
+         * WarningWindow
+         * @enum {string}
+         */
+        WarningWindow: "calendar_month" | "days" | "months";
         /** WeekStats */
         WeekStats: {
             /** Validated */
@@ -1623,6 +2270,11 @@ export interface components {
             changes_requested: number;
             /** Average Hours */
             average_hours: number | null;
+        };
+        /** WithdrawIn */
+        WithdrawIn: {
+            /** Reason */
+            reason: string;
         };
         /** WorkAreaIn */
         WorkAreaIn: {
@@ -1638,6 +2290,19 @@ export interface components {
             id: string;
             /** Name */
             name: string;
+        };
+        /** DecisionIn */
+        soon_ledger__modules__accountability__schemas__DecisionIn: {
+            outcome: components["schemas"]["Outcome"];
+            /** Reason */
+            reason: string;
+        };
+        /** DecisionIn */
+        soon_ledger__modules__proofs__schemas__DecisionIn: {
+            /** Accept */
+            accept: boolean;
+            /** Reason */
+            reason?: string | null;
         };
     };
     responses: never;
@@ -2957,7 +3622,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["DecisionIn"];
+                "application/json": components["schemas"]["soon_ledger__modules__proofs__schemas__DecisionIn"];
             };
         };
         responses: {
@@ -3139,6 +3804,473 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DownloadOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_policy_api_v1_orgs__org_id__policy_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PolicyOverview"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_policy_api_v1_orgs__org_id__policy_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PolicyIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PolicyOverview"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_rulebook_api_v1_orgs__org_id__rulebook_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RulebookOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_draft_api_v1_orgs__org_id__rulebook_drafts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DraftIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RulebookOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_draft_api_v1_orgs__org_id__rulebook_versions__version_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                version_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DraftUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RulebookOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_draft_api_v1_orgs__org_id__rulebook_versions__version_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                version_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    publish_api_v1_orgs__org_id__rulebook_versions__version_id__publish_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                version_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RulebookOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_breaches_api_v1_orgs__org_id__breaches_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BreachItem"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    report_api_v1_orgs__org_id__breaches_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BreachIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BreachDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    suggestions_api_v1_orgs__org_id__breaches_suggestions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Suggestion"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_breach_api_v1_orgs__org_id__breaches__breach_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                breach_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BreachDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    justify_api_v1_orgs__org_id__breaches__breach_id__justifications_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                breach_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JustificationIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BreachDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decide_api_v1_orgs__org_id__breaches__breach_id__decisions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                breach_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["soon_ledger__modules__accountability__schemas__DecisionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BreachDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    withdraw_api_v1_orgs__org_id__breaches__breach_id__withdraw_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                breach_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WithdrawIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BreachDetail"];
                 };
             };
             /** @description Validation Error */

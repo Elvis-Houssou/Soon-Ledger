@@ -52,6 +52,18 @@ Règle depuis le 3 déc. 2026 : **aucun écran n'est codé sans maquette ChatGPT
 | 15 | Spec motion : champ URL / zone de dépôt dans le dialogue | La proposition définit la preuve (type, intitulé, motif) ; le dépôt se fait une fois l'alternative acceptée |
 | 14 | Bouton « Tâche suivante » | Affiché seulement si la file actualisée contient une autre tâche à revoir |
 
+## Sprint 3 (prompts prêts, images à générer)
+
+Les prompts sont dans [../branding/prompts_maquettes.md](../branding/prompts_maquettes.md#sprint-3-préparés-le-4-décembre-2026-à-générer). L'API correspondante est livrée (règlement versionné, politique, manquements, justifications, décisions) ; les écrans attendent les maquettes validées.
+
+| # | Maquette | Spécification motion | Écran |
+|---|---|---|---|
+| 16 | `16_responsabilisation.png` | `motion/16_responsabilisation_motion.md` | Liste des dossiers, suggestions de retard, indicateurs du mois |
+| 17 | `17_dossier_manquement.png` | `motion/17_dossier_manquement_motion.md` | Dossier : faits, règle et version, justification, chronologie, décision à 2 décideurs (remplace la 6) |
+| 18 | `18_constater_manquement.png` | `motion/18_constater_manquement_motion.md` | Panneau « Constater un manquement » |
+| 19 | `19_reglement.png` | `motion/19_reglement_motion.md` | Règlement en vigueur, brouillon, versions |
+| 20 | `20_parametres_responsabilisation.png` | `motion/20_parametres_responsabilisation_motion.md` | Modèles et réglages de la politique |
+
 ## Ce qui est réussi
 - Identité respectée partout : sidebar navy, symbole S, Inter, Lucide, bleu #2563EB, ton neutre.
 - Les parcours clés du MVP sont lisibles : preuves ET/OU, revue côte à côte, chronologie du dossier, mention « Vous ne pouvez pas décider d'un dossier qui vous concerne », journal financier non modifiable.

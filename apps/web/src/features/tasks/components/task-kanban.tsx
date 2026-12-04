@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarDays, Check, Download, Folder, Info, MessageCircle, MoreVertical, Paperclip, Plus } from "lucide-react";
+import { CalendarDays, Check, Download, Folder, Info, MessageCircle, MoreVertical, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { useWorkspace } from "@/components/layout/workspace";
@@ -8,7 +8,7 @@ import { CountUp } from "@/components/motion/count-up";
 import { gsap, prefersReducedMotion, useGSAP } from "@/components/motion/gsap";
 import { Dropdown } from "@/components/ui/menu";
 import { MOVE_LABELS, NEXT_STATUSES, formatDay, useProjects, type Task, type TaskStatus } from "../queries";
-import { OverdueBadge, Person, PriorityBadge, StatusBadge, usePeople } from "./bits";
+import { OverdueBadge, Person, PriorityBadge, ProofCount, StatusBadge, usePeople } from "./bits";
 import { useMove } from "./use-move";
 
 type Column = { status: TaskStatus; label: string; tint: string };
@@ -336,9 +336,7 @@ function Card({ task, ghost, onPointerDown, onMove }: { task: Task; ghost: boole
         </div>
       )}
       <div className="mt-3 flex items-center gap-4 text-[13px] text-ink-2">
-        <span className="flex items-center gap-1.5" title="Les preuves arrivent au prochain sprint">
-          <Paperclip className="size-4 transition-transform duration-150 group-hover:-rotate-8" aria-hidden />—
-        </span>
+        <ProofCount orgId={orgId} taskId={task.id} />
         <span className="flex items-center gap-1.5">
           <MessageCircle className="size-4" aria-hidden />
           <CountUp value={task.comments_count} />

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeftRight, ChevronDown, ClipboardList, ExternalLink, Folder, MessageCircle, Paperclip, UserRoundCog, X } from "lucide-react";
+import { ArrowLeftRight, ChevronDown, ClipboardList, ExternalLink, Folder, MessageCircle, UserRoundCog, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Dropdown } from "@/components/ui/menu";
 import { useToast } from "@/components/ui/toast";
 import { DUE_GROUPS, MOVE_LABELS, NEXT_STATUSES, STATUS_LABELS, dueGroup, useProjects, useUpdateTask, type Task, type TaskStatus } from "../queries";
-import { DueDate, Person, PriorityBadge, StatusBadge, usePeople } from "./bits";
+import { DueDate, Person, PriorityBadge, ProofCount, StatusBadge, usePeople } from "./bits";
 import { useMove } from "./use-move";
 
 const COLS = "grid grid-cols-[44px_minmax(220px,2.3fr)_minmax(130px,1.2fr)_minmax(130px,1.2fr)_118px_92px_116px_72px_96px] items-center";
@@ -202,8 +202,8 @@ function Row({ task, selected, onToggle, onMove }: { task: Task; selected: boole
       <span role="cell" className="px-3">
         <StatusBadge status={task.status} />
       </span>
-      <span role="cell" className="flex items-center gap-1.5 px-3 text-[13.5px] text-ink-2" title="Les preuves arrivent au prochain sprint">
-        <Paperclip className="size-4 transition-transform duration-150 group-hover:-rotate-8" aria-hidden />—
+      <span role="cell" className="px-3 text-[13.5px] text-ink-2">
+        <ProofCount orgId={orgId} taskId={task.id} />
       </span>
       <span role="cell" className="flex items-center gap-1.5 px-3 text-[13.5px] text-ink">
         <MessageCircle className="size-4 text-ink-2" aria-hidden />

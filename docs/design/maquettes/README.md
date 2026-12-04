@@ -49,6 +49,8 @@ Règle depuis le 3 déc. 2026 : **aucun écran n'est codé sans maquette ChatGPT
 | 14 | Cases à cocher sur les critères | Aide visuelle pour le reviewer, non enregistrée (la décision et son motif font foi) |
 | 15 | Exigence « Vidéo de la démo » avec icône lecture | Pas de preuve vidéo au MVP : types lien, fichier, texte, checklist |
 | 15 | Page de fond (onglets Détails, Livrables attendus, Informations) différente de la 11 | La page de détail reste celle de la maquette 11 ; seul le dialogue est repris |
+| 15 | Spec motion : champ URL / zone de dépôt dans le dialogue | La proposition définit la preuve (type, intitulé, motif) ; le dépôt se fait une fois l'alternative acceptée |
+| 14 | Bouton « Tâche suivante » | Affiché seulement si la file actualisée contient une autre tâche à revoir |
 
 ## Ce qui est réussi
 - Identité respectée partout : sidebar navy, symbole S, Inter, Lucide, bleu #2563EB, ton neutre.

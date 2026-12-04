@@ -1,6 +1,6 @@
 "use client";
 
-import { Building2, Check, ChevronsUpDown, LayoutDashboard, SquareCheckBig, Folder, Users, X } from "lucide-react";
+import { Building2, Check, ChevronsUpDown, ClipboardCheck, LayoutDashboard, SquareCheckBig, Folder, Users, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -13,6 +13,7 @@ function navItems(slug: string) {
     { href: `/${slug}`, label: "Vue d'ensemble", icon: LayoutDashboard },
     { href: `/${slug}/tasks`, label: "Tâches", icon: SquareCheckBig },
     { href: `/${slug}/projects`, label: "Projets", icon: Folder },
+    { href: `/${slug}/reviews`, label: "Revues", icon: ClipboardCheck },
     { href: `/${slug}/settings/members`, label: "Membres", icon: Users },
   ];
 }

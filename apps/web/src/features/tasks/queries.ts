@@ -116,7 +116,18 @@ function useStoreTask(org: string) {
     queryClient.setQueryData(keys.task(org, task.id), task);
     queryClient.invalidateQueries({ queryKey: keys.events(org, task.id) });
     queryClient.invalidateQueries({ queryKey: [...keys.task(org, task.id), "proofs"] });
+    queryClient.invalidateQueries({ queryKey: ["org", org, "reviews"] });
   };
+}
+
+/** Décision du reviewer (écran 14) : valider, demander une correction ou poser une question. */
+export function useReview(org: string) {
+  const store = useStoreTask(org);
+  return useMutation({
+    mutationFn: ({ task, outcome, reason }: { task: string; outcome: Schemas["ReviewOutcome"]; reason?: string }) =>
+      unwrap(api.POST("/api/v1/orgs/{org_id}/tasks/{task_id}/reviews", { ...taskPath(org, task), body: { outcome, reason } })),
+    onSuccess: store,
+  });
 }
 
 export function useCreateTask(org: string) {
@@ -247,6 +258,7 @@ export function relativeDay(iso: string, today = new Date()): string {
 export function relativeTime(iso: string, now = Date.now()): string {
   const minutes = Math.round((new Date(iso).getTime() - now) / 60_000);
   const rtf = new Intl.RelativeTimeFormat("fr-FR", { numeric: "auto" });
+  if (minutes === 0) return "à l'instant"; // Intl dirait « cette minute-ci »
   if (Math.abs(minutes) < 60) return rtf.format(minutes, "minute");
   if (Math.abs(minutes) < 60 * 24) return rtf.format(Math.round(minutes / 60), "hour");
   return rtf.format(Math.round(minutes / 1440), "day");

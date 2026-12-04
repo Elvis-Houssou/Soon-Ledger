@@ -2,7 +2,9 @@
 
 import { useMemo } from "react";
 import { initials } from "@/components/layout/user-menu";
+import { Paperclip } from "lucide-react";
 import { useMembers } from "@/features/organizations/queries";
+import { useProofSummary } from "@/features/proofs/queries";
 import { PRIORITY_LABELS, STATUS_LABELS, formatDay, type Priority, type Task, type TaskStatus } from "../queries";
 
 /** Nom affiché d'un membre à partir de son identifiant (liste des membres déjà en cache). */
@@ -91,6 +93,18 @@ export function OverdueBadge() {
   return (
     <span className="badge inline-flex h-6 items-center rounded-md bg-[#FEF3C7] px-2 text-[12.5px] font-medium text-[#92400E]">
       En retard
+    </span>
+  );
+}
+
+/** « 2/3 » preuves exigées remplies ; « — » si aucune preuve n'est demandée. */
+export function ProofCount({ orgId, taskId }: { orgId: string; taskId: string }) {
+  const row = useProofSummary(orgId).data?.get(taskId);
+  const complete = !!row?.total && row.done === row.total;
+  return (
+    <span className={`flex items-center gap-1.5 ${complete ? "text-success" : ""}`} title={row?.total ? `${row.done} sur ${row.total} exigences remplies` : "Aucune preuve demandée"}>
+      <Paperclip className="size-4 transition-transform duration-150 group-hover:-rotate-8" aria-hidden />
+      {row?.total ? `${row.done}/${row.total}` : "—"}
     </span>
   );
 }

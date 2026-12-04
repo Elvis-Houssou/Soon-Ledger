@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, Check, CheckCircle2, Eye, File, Layers, MoreVertical, Upload } from "lucide-react";
+import { AlertTriangle, Check, Repeat, CheckCircle2, Eye, File, Layers, MoreVertical, Upload } from "lucide-react";
 import { useRef, useState, type DragEvent, type ReactNode } from "react";
 import { useWorkspace } from "@/components/layout/workspace";
 import { CountUp } from "@/components/motion/count-up";
@@ -11,9 +11,11 @@ import { useToast } from "@/components/ui/toast";
 import { errorMessage } from "@/lib/api";
 import { relativeTime, type Task } from "@/features/tasks/queries";
 import { formatBytes, KIND_LABELS, openFile, proofProgress, uploadFile, useAddProof, type ProofContent, type ProofGroup, type Proofs, type Requirement } from "../queries";
+import { AlternativeDialog } from "./alternative-dialog";
 import { KIND_ICONS } from "./proof-groups-editor";
 
 type People = { name: (id: string) => string };
+type Propose = (requirement: Requirement, group: ProofGroup) => void;
 const OPEN = ["todo", "in_progress", "changes_requested"];
 const MAX_BYTES = 10 * 1024 * 1024;
 
@@ -21,6 +23,8 @@ const MAX_BYTES = 10 * 1024 * 1024;
 export function TaskProofs({ task, proofs, people, isAssignee }: { task: Task; proofs: Proofs | undefined; people: People; isAssignee: boolean }) {
   const root = useRef<HTMLDivElement>(null);
   const canDeposit = isAssignee && OPEN.includes(task.status);
+  const [proposing, setProposing] = useState<{ requirement: Requirement; group: ProofGroup } | null>(null);
+  const onPropose: Propose | undefined = canDeposit ? (requirement, group) => setProposing({ requirement, group }) : undefined;
 
   useGSAP(
     () => {
@@ -40,9 +44,10 @@ export function TaskProofs({ task, proofs, people, isAssignee }: { task: Task; p
   return (
     <div ref={root} className="flex flex-col gap-3">
       {proofs.groups.map((g) => (
-        <Group key={g.id} group={g} taskId={task.id} canDeposit={canDeposit} people={people} />
+        <Group key={g.id} group={g} taskId={task.id} canDeposit={canDeposit} people={people} onPropose={onPropose} />
       ))}
       <ProgressBar proofs={proofs} />
+      {proposing && <AlternativeDialog taskId={task.id} {...proposing} reviewer={people.name(task.created_by)} onClose={() => setProposing(null)} />}
     </div>
   );
 }
@@ -50,7 +55,7 @@ export function TaskProofs({ task, proofs, people, isAssignee }: { task: Task; p
 const TINT = { all: "bg-[#EFF6FF]", any: "bg-[#F5F3FF]" } as const;
 const ICON = { all: "text-brand", any: "text-[#7C3AED]" } as const;
 
-function Group({ group, taskId, canDeposit, people }: { group: ProofGroup; taskId: string; canDeposit: boolean; people: People }) {
+function Group({ group, taskId, canDeposit, people, onPropose }: { group: ProofGroup; taskId: string; canDeposit: boolean; people: People; onPropose?: Propose }) {
   const el = useRef<HTMLDivElement>(null);
   const wasDone = useRef(group.done);
   // Groupe qui devient satisfait : le fond évolue, le badge apparaît (spec 7.3).
@@ -88,6 +93,7 @@ function Group({ group, taskId, canDeposit, people }: { group: ProofGroup; taskI
             alternatives={group.requirements.filter((a) => a.replaces_id === r.id)}
             canDeposit={canDeposit}
             people={people}
+            onPropose={onPropose}
           />
         ))}
       </ul>
@@ -95,8 +101,9 @@ function Group({ group, taskId, canDeposit, people }: { group: ProofGroup; taskI
   );
 }
 
-function RequirementRow({ requirement: r, group, taskId, alternatives, canDeposit, people, nested = false }: { requirement: Requirement; group: ProofGroup; taskId: string; alternatives: Requirement[]; canDeposit: boolean; people: People; nested?: boolean }) {
+function RequirementRow({ requirement: r, group, taskId, alternatives, canDeposit, people, onPropose, nested = false }: { requirement: Requirement; group: ProofGroup; taskId: string; alternatives: Requirement[]; canDeposit: boolean; people: People; onPropose?: Propose; nested?: boolean }) {
   const [replacing, setReplacing] = useState(false);
+  const row = useRef<HTMLLIElement>(null);
   const Icon = KIND_ICONS[r.kind];
   const latest = r.submissions[0];
   const pending = alternatives.find((a) => a.status === "proposed");
@@ -105,15 +112,23 @@ function RequirementRow({ requirement: r, group, taskId, alternatives, canDeposi
   const notNeeded = !latest && !r.fulfilled && group.logic === "any" && group.done;
   const showForm = canDeposit && !notNeeded && (!latest || replacing) && !(r.fulfilled && !latest);
 
+  // Proposition envoyée : le badge et la note apparaissent en douceur sur la ligne (écran 15, § 9).
+  const seen = useRef(pending?.id);
+  useGSAP(() => {
+    if (!pending || seen.current === pending.id || prefersReducedMotion()) return;
+    seen.current = pending.id;
+    gsap.from(row.current!.querySelectorAll(".tp-pending"), { autoAlpha: 0, scale: 0.9, duration: 0.3, stagger: 0.08, ease: "back.out(1.3)" });
+  }, { dependencies: [pending?.id], scope: row });
+
   let state: ReactNode;
   if (latest) state = <Badge tone="ok">Soumis</Badge>;
   else if (r.fulfilled) state = <Badge tone="ok">Remplacée</Badge>;
   else if (notNeeded) state = <Badge tone="muted">Non requis (groupe satisfait)</Badge>;
-  else if (pending) state = <Badge tone="info">Alternative en attente</Badge>;
+  else if (pending) state = <span className="tp-pending inline-block"><Badge tone="info">Alternative en attente</Badge></span>;
   else if (!showForm) state = <Badge tone="muted">À fournir</Badge>;
 
   return (
-    <li className={`tp-row border-t border-line first:border-t-0 ${nested ? "bg-[#FAFBFF] pl-6" : ""}`}>
+    <li ref={row} className={`tp-row border-t border-line first:border-t-0 ${nested ? "bg-[#FAFBFF] pl-6" : ""}`}>
       <div className="grid gap-x-4 gap-y-2 px-3 py-2.5 sm:grid-cols-[minmax(0,220px)_auto_minmax(0,1fr)] sm:items-center">
         <div className="flex min-w-0 items-center gap-2.5">
           <Icon className="size-4 shrink-0 text-ink-2" aria-hidden />
@@ -147,9 +162,15 @@ function RequirementRow({ requirement: r, group, taskId, alternatives, canDeposi
         </div>
       </div>
       {pending && (
-        <p className="mx-3 mb-2.5 rounded-input bg-[#EFF6FF] px-3 py-2 text-[13px] text-[#1E3A8A]">
+        <p className="tp-pending mx-3 mb-2.5 rounded-input bg-[#EFF6FF] px-3 py-2 text-[13px] text-[#1E3A8A]">
           Alternative proposée par {people.name(pending.proposed_by ?? "")} : <strong className="font-semibold">{pending.label}</strong> ({KIND_LABELS[pending.kind].toLowerCase()}). Motif : {pending.justification}
         </p>
+      )}
+      {onPropose && !nested && !latest && !r.fulfilled && !notNeeded && !pending && !accepted && (
+        <button type="button" onClick={() => onPropose(r, group)} className="mx-3 mb-2.5 inline-flex items-center gap-1.5 text-[13px] font-medium text-brand transition-colors hover:text-[#1D4ED8]">
+          <Repeat className="size-3.5" aria-hidden />
+          Proposer une preuve alternative
+        </button>
       )}
       {refused && !pending && !accepted && (
         <p className="mx-3 mb-2.5 rounded-input bg-surface-2 px-3 py-2 text-[13px] text-ink-2">

@@ -22,6 +22,13 @@ class Settings(BaseSettings):
     smtp_port: int = 1025
     mail_from: str = "SOON LEDGER <no-reply@soonledger.local>"
 
+    # Stockage objet S3 : MinIO en local (valeurs de dev publiques), Cloudflare R2 en production.
+    s3_endpoint: str = "http://localhost:9000"
+    s3_region: str = "us-east-1"  # « auto » pour R2
+    s3_bucket: str = "soon-ledger"
+    s3_access_key_id: str = "soonledger"
+    s3_secret_access_key: SecretStr = SecretStr("soonledger-dev-only")
+
     google_client_id: str | None = None
     google_client_secret: SecretStr | None = None
 
@@ -38,4 +45,9 @@ def get_settings() -> Settings:
         and "dev-only" in settings.jwt_signing_key.get_secret_value()
     ):
         raise RuntimeError("JWT_SIGNING_KEY doit être défini en production")
+    if (
+        settings.environment == "production"
+        and "dev-only" in settings.s3_secret_access_key.get_secret_value()
+    ):
+        raise RuntimeError("S3_SECRET_ACCESS_KEY doit être défini en production")
     return settings

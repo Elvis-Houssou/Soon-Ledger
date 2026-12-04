@@ -19,6 +19,7 @@ from soon_ledger.modules.work.domain import (
     REVIEWER_ROLES,
     TaskPeople,
     TaskStatus,
+    TaskView,
     can_edit,
     clean_criteria,
     is_overdue,
@@ -85,13 +86,19 @@ def _json(value: Any) -> Any:
 async def _event(
     session: AsyncSession, ctx: RequestContext, task: Task, kind: str, **data: Any
 ) -> None:
+    await record_event(session, ctx, task.id, kind, **data)
+
+
+async def record_event(
+    session: AsyncSession, ctx: RequestContext, task_id: UUID, kind: str, **data: Any
+) -> None:
     """Historique lisible de la tâche + événement d'audit chaîné."""
     data = {k: _json(v) for k, v in data.items()}
     now = clock.now()
     session.add(
         TaskEvent(
             organization_id=ctx.organization_id,
-            task_id=task.id,
+            task_id=task_id,
             actor_id=ctx.user_id,
             kind=kind,
             data=data,
@@ -104,9 +111,15 @@ async def _event(
         actor_user_id=ctx.user_id,
         action=f"task.{kind}",
         object_type="task",
-        object_id=task.id,
+        object_id=task_id,
         after=data,
     )
+
+
+async def task_view(session: AsyncSession, task_id: UUID, *, lock: bool = False) -> TaskView:
+    """Ce que les autres modules ont besoin de savoir d'une tâche (statut, personnes)."""
+    task = await _task(session, task_id, lock=lock)
+    return TaskView(task.id, task.status, _people(task))
 
 
 async def _task(session: AsyncSession, task_id: UUID, *, lock: bool = False) -> Task:
@@ -377,6 +390,24 @@ async def update_task(
     await session.flush()
     await session.refresh(task)
     return (await _outs(session, ctx, [task]))[0]
+
+
+# Soumission et revue passent par le module proofs (preuves complètes, revue tracée).
+PROOF_GATED = frozenset({TaskStatus.SUBMITTED, TaskStatus.VALIDATED, TaskStatus.CHANGES_REQUESTED})
+
+
+async def change_status_direct(
+    session: AsyncSession,
+    ctx: RequestContext,
+    task_id: UUID,
+    target: TaskStatus,
+    reason: str | None,
+) -> TaskOut:
+    if target in PROOF_GATED:
+        raise Conflict(
+            "USE_PROOFS", "La soumission et la revue d'une tâche passent par les preuves."
+        )
+    return await change_status(session, ctx, task_id, target, reason)
 
 
 async def change_status(

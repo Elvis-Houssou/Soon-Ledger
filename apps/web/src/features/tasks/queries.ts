@@ -152,6 +152,18 @@ export function useMoveTask(org: string) {
       if (task.status === "blocked" && status === "in_progress") {
         return unwrap(api.POST("/api/v1/orgs/{org_id}/tasks/{task_id}/blocker/lift", taskPath(org, task.id)));
       }
+      // Soumission et revue passent par les preuves (contrôle de complétude, revue tracée).
+      if (status === "submitted") {
+        return unwrap(api.POST("/api/v1/orgs/{org_id}/tasks/{task_id}/submit", { ...taskPath(org, task.id), body: { message: "" } }));
+      }
+      if (status === "validated" || status === "changes_requested") {
+        return unwrap(
+          api.POST("/api/v1/orgs/{org_id}/tasks/{task_id}/reviews", {
+            ...taskPath(org, task.id),
+            body: { outcome: status, reason },
+          }),
+        );
+      }
       return unwrap(
         api.POST("/api/v1/orgs/{org_id}/tasks/{task_id}/status", { ...taskPath(org, task.id), body: { status, reason } }),
       );

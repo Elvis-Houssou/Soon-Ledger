@@ -220,7 +220,8 @@ apps/web/
 
 ## 8. Fichiers (preuves)
 
-- Le navigateur demande une URL signée à l'API, envoie le fichier **directement** à R2, puis confirme l'upload à l'API.
+- Le navigateur demande une URL signée à l'API, envoie le fichier **directement** à R2, puis confirme l'upload à l'API (qui vérifie la taille et l'existence de l'objet).
+- En local, `infra/docker-compose.yml` lance **RustFS** (compatible S3) ; `python scripts/create_bucket.py` crée le seau.
 - Clés de stockage préfixées par organisation ; type MIME et taille limités (10 Mo au MVP) ; lecture uniquement via URL signée courte.
 - Une preuve soumise n'est jamais modifiée : une nouvelle soumission crée une nouvelle version.
 
@@ -286,7 +287,7 @@ Tous les fichiers `.env` restent sur votre machine et dans les tableaux de bord 
 | `JWT_SIGNING_KEY` | Sprint 0 | Moi en local ; générée par vous en production |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Sprint 0 (connexion Google) | **Vous** (Google Cloud Console, écran de consentement OAuth) |
 | `DATABASE_URL` Neon (prod / préprod) | Mise en ligne | **Vous** (compte Neon) |
-| `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` | Sprint 2 (preuves) | **Vous** (compte Cloudflare) |
+| `S3_ENDPOINT` (`https://<compte>.r2.cloudflarestorage.com`), `S3_REGION=auto`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_BUCKET` | Sprint 2 (preuves), en production | **Vous** (compte Cloudflare R2, avec une règle CORS autorisant `PUT` depuis l'origine du front) |
 | `RESEND_API_KEY` | Sprint 5 (e-mails réels ; Mailpit en local avant) | **Vous** (compte Resend) |
 | `SENTRY_DSN` (web + api) | Mise en ligne | **Vous** (compte Sentry) |
 | Accès Vercel et Render/Railway | Mise en ligne | **Vous** |

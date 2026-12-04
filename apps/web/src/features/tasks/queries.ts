@@ -115,6 +115,7 @@ function useStoreTask(org: string) {
     });
     queryClient.setQueryData(keys.task(org, task.id), task);
     queryClient.invalidateQueries({ queryKey: keys.events(org, task.id) });
+    queryClient.invalidateQueries({ queryKey: [...keys.task(org, task.id), "proofs"] });
   };
 }
 

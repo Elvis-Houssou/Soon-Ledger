@@ -14,10 +14,13 @@ import {
   Home,
   Info,
   Layers,
+  MessageCircleQuestion,
   MessageSquare,
+  Paperclip,
   PencilLine,
   Play,
   Plus,
+  Repeat,
   RotateCcw,
   Send,
   Target,
@@ -37,6 +40,8 @@ import { Button } from "@/components/ui/button";
 import { Segmented } from "@/components/ui/segmented";
 import { Spinner } from "@/components/ui/spinner";
 import { errorMessage } from "@/lib/api";
+import { TaskProofs } from "@/features/proofs/components/task-proofs";
+import { proofProgress, useProofs } from "@/features/proofs/queries";
 import {
   STATUS_LABELS,
   formatDateTime,
@@ -62,6 +67,7 @@ type People = ReturnType<typeof usePeople>;
 export function TaskDetail({ taskId }: { taskId: string }) {
   const { orgId, slug, me, membership } = useWorkspace();
   const task = useTask(orgId, taskId);
+  const proofs = useProofs(orgId, taskId);
   const people = usePeople(orgId);
   const projects = useProjects(orgId);
   const areas = useWorkAreas(orgId);
@@ -139,7 +145,7 @@ export function TaskDetail({ taskId }: { taskId: string }) {
         </span>
       </nav>
 
-      <Header task={t} isAssignee={isAssignee} canReview={canReview} />
+      <Header task={t} isAssignee={isAssignee} canReview={canReview} missing={proofs.data ? (({ done, total }) => total - done)(proofProgress(proofs.data)) : 0} />
 
       <div className="mt-5 grid items-start gap-5 min-[1100px]:grid-cols-[minmax(0,1fr)_400px]">
         <div className="d-main flex min-w-0 flex-col gap-4">
@@ -190,10 +196,7 @@ export function TaskDetail({ taskId }: { taskId: string }) {
           </Card>
 
           <Card icon={Layers} title="Preuves attendues">
-            <div className="flex items-center gap-3 rounded-input border border-dashed border-line bg-bg px-4 py-3.5 text-[14px] text-ink-2">
-              <Clock3 className="size-4 shrink-0 text-ink-3" aria-hidden />
-              Le dépôt et la vérification des preuves arrivent avec le module Preuves (sprint 2).
-            </div>
+            <TaskProofs task={t} proofs={proofs.data} people={people} isAssignee={isAssignee} />
           </Card>
 
           <Conversation task={t} people={people} events={events.data ?? []} />
@@ -245,7 +248,7 @@ export function TaskDetail({ taskId }: { taskId: string }) {
 
 // --- En-tête ------------------------------------------------------------------------
 
-function Header({ task, isAssignee, canReview }: { task: Task; isAssignee: boolean; canReview: boolean }) {
+function Header({ task, isAssignee, canReview, missing }: { task: Task; isAssignee: boolean; canReview: boolean; missing: number }) {
   const { orgId, slug } = useWorkspace();
   const { move, dialog, pending } = useMove(orgId);
   const head = useRef<HTMLDivElement>(null);
@@ -300,7 +303,17 @@ function Header({ task, isAssignee, canReview }: { task: Task; isAssignee: boole
       </Button>,
     );
   }
-  if (isAssignee && (task.status === "in_progress" || task.status === "changes_requested")) {
+  if (isAssignee && (task.status === "in_progress" || task.status === "changes_requested") && missing > 0) {
+    actions.push(
+      <Tip key="submit-off" text={`${missing} preuve${missing > 1 ? "s" : ""} requise${missing > 1 ? "s" : ""} manquante${missing > 1 ? "s" : ""}`}>
+        <Button disabled aria-disabled>
+          <Send className="size-4" aria-hidden />
+          Soumettre pour validation
+          <Info className="size-4 opacity-80" aria-hidden />
+        </Button>
+      </Tip>,
+    );
+  } else if (isAssignee && (task.status === "in_progress" || task.status === "changes_requested")) {
     actions.push(
       <Button key="submit" onClick={(e) => go("submitted", e.currentTarget)} loading={busy === "submitted"}>
         {busy !== "submitted" && <Send className="size-4" aria-hidden />}
@@ -499,8 +512,20 @@ function describe(e: TaskEvent, name: People["name"]): { icon: LucideIcon; title
       const [icon, title] = titles[to] ?? [Clock3, `Statut : ${STATUS_LABELS[to] ?? to}`];
       return { icon, title, detail: str(d.reason) || undefined };
     }
+    case "proofs_changed":
+      return { icon: Layers, title: "Preuves attendues modifiées" };
+    case "proof_added":
+      return { icon: Paperclip, title: "Preuve ajoutée", detail: str(d.requirement) };
+    case "alternative_proposed":
+      return { icon: Repeat, title: "Alternative de preuve proposée", detail: `${str(d.requirement)} → ${str(d.alternative)}` };
+    case "alternative_accepted":
+      return { icon: CheckCircle2, title: "Alternative acceptée", detail: str(d.alternative) };
+    case "alternative_refused":
+      return { icon: XCircle, title: "Alternative refusée", detail: str(d.reason) || undefined };
+    case "review_question":
+      return { icon: MessageCircleQuestion, title: "Question du reviewer", detail: str(d.reason) };
     default:
-      return { icon: Clock3, title: e.kind };
+      return { icon: Clock3, title: "Mise à jour de la tâche" };
   }
 }
 

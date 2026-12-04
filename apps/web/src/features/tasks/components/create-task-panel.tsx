@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button";
 import { SelectMenu } from "@/components/ui/menu";
 import { useToast } from "@/components/ui/toast";
 import { errorMessage } from "@/lib/api";
+import { ProofGroupsEditor, draftProblem, toProofsIn, type DraftGroup } from "@/features/proofs/components/proof-groups-editor";
+import { useSetProofs } from "@/features/proofs/queries";
 import { PRIORITIES, PRIORITY_LABELS, useCreateTask, useCreateWorkArea, useProjects, useWorkAreas, type Priority } from "../queries";
 import { Avatar, usePeople } from "./bits";
 import { useReasonPrompt } from "./reason-dialog";
@@ -23,6 +25,7 @@ export function CreateTaskPanel({ onClose }: { onClose: () => void }) {
   const areas = useWorkAreas(orgId);
   const create = useCreateTask(orgId);
   const createArea = useCreateWorkArea(orgId);
+  const setProofs = useSetProofs(orgId);
   const toast = useToast();
   const areaPrompt = useReasonPrompt();
   const root = useRef<HTMLDivElement>(null);
@@ -36,6 +39,8 @@ export function CreateTaskPanel({ onClose }: { onClose: () => void }) {
   const [project, setProject] = useState<string>("none");
   const [area, setArea] = useState<string>("none");
   const [criteria, setCriteria] = useState<Criterion[]>([{ key: 0, text: "" }]);
+  const [proofGroups, setProofGroups] = useState<DraftGroup[]>([]);
+  const [proofError, setProofError] = useState<string | null>(null);
   const [advanced, setAdvanced] = useState(false);
   const [description, setDescription] = useState("");
   const [reviewer, setReviewer] = useState<string>("none");
@@ -44,7 +49,7 @@ export function CreateTaskPanel({ onClose }: { onClose: () => void }) {
   const [confirming, setConfirming] = useState(false);
   const canManage = membership.roles.some((r) => r === "admin" || r === "decider" || r === "manager");
 
-  const dirty = !!(title || assignee || due || description || criteria.some((c) => c.text) || project !== "none" || area !== "none");
+  const dirty = !!(title || assignee || due || description || criteria.some((c) => c.text) || proofGroups.length > 0 || project !== "none" || area !== "none");
 
   // Ouverture : fond assombri et flouté, panneau qui glisse depuis la droite, puis en-tête, formulaire, pied.
   useGSAP(
@@ -63,6 +68,7 @@ export function CreateTaskPanel({ onClose }: { onClose: () => void }) {
           .from(".p-close", { scale: 0.85, autoAlpha: 0, duration: 0.25 }, 0.2)
           .from(".p-field", { y: 12, autoAlpha: 0, duration: 0.35, stagger: 0.04, clearProps: "transform" }, 0.22)
           .from(".p-crit", { y: 8, autoAlpha: 0, duration: 0.25, stagger: 0.045, clearProps: "transform" }, 0.42)
+          .from(".p-proof-icon", { scale: 0.85, autoAlpha: 0, duration: 0.22, ease: "back.out(1.2)" }, 0.5)
           .from(".p-foot", { y: 12, autoAlpha: 0, duration: 0.3 }, 0.3);
       }
       // Le panneau part invisible (autoAlpha) : le focus attend qu'il soit affiché.
@@ -168,15 +174,18 @@ export function CreateTaskPanel({ onClose }: { onClose: () => void }) {
     if (!title.trim()) found.title = "Donnez un titre à la tâche.";
     if (!assignee) found.assignee = "Choisissez la personne assignée.";
     if (!due) found.due = "Choisissez une échéance.";
+    const proofProblem = draftProblem(proofGroups);
     setErrors(found);
+    setProofError(proofProblem);
     setApiError(null);
-    if (Object.keys(found).length) {
+    if (Object.keys(found).length || proofProblem) {
       if (!prefersReducedMotion()) gsap.fromTo(".p-submit", { x: 0 }, { keyframes: { x: [0, -3, 3, 0] }, duration: 0.25, ease: "power1.inOut" });
       root.current?.querySelector<HTMLElement>("[aria-invalid=true]")?.focus();
       return;
     }
+    let created;
     try {
-      await create.mutateAsync({
+      created = await create.mutateAsync({
         title: title.trim(),
         assignee_id: assignee!,
         due_date: due,
@@ -187,12 +196,23 @@ export function CreateTaskPanel({ onClose }: { onClose: () => void }) {
         description,
         reviewer_id: reviewer === "none" ? null : reviewer,
       });
-      toast("La tâche a été créée.");
-      close();
     } catch (error) {
       setApiError(errorMessage(error));
       requestAnimationFrame(() => !prefersReducedMotion() && gsap.from(".p-api-error", { autoAlpha: 0, y: -6, height: 0, duration: 0.25 }));
+      return;
     }
+    const body = toProofsIn(proofGroups);
+    if (body.groups.length) {
+      try {
+        await setProofs.mutateAsync({ task: created.id, body });
+      } catch (error) {
+        // La tâche existe déjà : on ferme pour éviter un doublon, les preuves se complètent depuis le détail.
+        toast(`Tâche créée, mais les preuves n'ont pas été enregistrées : ${errorMessage(error)}`, "error");
+        return close();
+      }
+    }
+    toast("La tâche a été créée.");
+    close();
   });
 
   const memberOptions = people.members.map((m) => ({ value: m.user_id, label: m.user_id === me.user_id ? `${m.full_name} (moi)` : m.full_name, icon: <Avatar name={m.full_name} size={22} /> }));
@@ -376,12 +396,13 @@ export function CreateTaskPanel({ onClose }: { onClose: () => void }) {
 
           <section className="p-field border-t border-line pt-4" aria-labelledby="proof-title">
             <h3 id="proof-title" className="flex items-center gap-2 text-[16px] font-semibold text-ink">
-              <Paperclip className="size-5 text-ink-2" aria-hidden />
+              <Paperclip className="p-proof-icon size-5 text-ink-2" aria-hidden />
               Preuves attendues
             </h3>
-            <p className="mt-3 rounded-card border border-dashed border-line bg-bg px-4 py-3 text-[13.5px] text-ink-2">
-              Les groupes de preuves (« Toutes requises », « Au moins une ») arrivent au prochain sprint. La tâche peut déjà être créée sans preuve.
-            </p>
+            <ProofGroupsEditor groups={proofGroups} onChange={(v) => {
+              setProofGroups(v);
+              setProofError(null);
+            }} error={proofError} />
           </section>
 
           <section className="p-field overflow-hidden rounded-card border border-line">
@@ -414,10 +435,10 @@ export function CreateTaskPanel({ onClose }: { onClose: () => void }) {
         </div>
 
         <footer className="p-foot flex items-center justify-between gap-3 border-t border-line px-6 py-4">
-          <Button type="button" variant="secondary" onClick={requestClose} disabled={create.isPending} className="h-11 px-6 active:scale-[0.98]">
+          <Button type="button" variant="secondary" onClick={requestClose} disabled={create.isPending || setProofs.isPending} className="h-11 px-6 active:scale-[0.98]">
             Annuler
           </Button>
-          <Button type="submit" loading={create.isPending} className="p-submit h-11 min-w-[210px] px-6 hover:-translate-y-px active:scale-[0.98]">
+          <Button type="submit" loading={create.isPending || setProofs.isPending} className="p-submit h-11 min-w-[210px] px-6 hover:-translate-y-px active:scale-[0.98]">
             {create.isPending ? "Création…" : "Créer la tâche"}
             {!create.isPending && <kbd className="rounded-md border border-white/40 px-1.5 py-0.5 text-[12px] font-medium">Ctrl + Entrée</kbd>}
           </Button>

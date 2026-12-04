@@ -1,11 +1,13 @@
 """Cas d'usage du travail : projets, domaines, tâches, blocages, commentaires, historique."""
 
 from collections.abc import Sequence
+from dataclasses import dataclass
 from datetime import date
 from typing import Any
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
+from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -13,6 +15,7 @@ from soon_ledger.core import clock
 from soon_ledger.core.errors import Conflict, DomainError, Forbidden, NotFound
 from soon_ledger.core.tenancy import RequestContext
 from soon_ledger.modules.audit import public as audit
+from soon_ledger.modules.notifications import public as notifications
 from soon_ledger.modules.organizations import public as organizations
 from soon_ledger.modules.work import repository as repo
 from soon_ledger.modules.work.domain import (
@@ -87,6 +90,35 @@ async def _event(
     session: AsyncSession, ctx: RequestContext, task: Task, kind: str, **data: Any
 ) -> None:
     await record_event(session, ctx, task.id, kind, **data)
+    await _notify(session, ctx, task, kind, data)
+
+
+async def _notify(
+    session: AsyncSession, ctx: RequestContext, task: Task, kind: str, data: dict[str, Any]
+) -> None:
+    """Qui doit être prévenu d'un événement de tâche (l'auteur du geste ne l'est jamais)."""
+    target = data.get("to")
+    if kind in ("created", "assigned"):
+        n, recipients = notifications.Kind.TASK_ASSIGNED, [task.assignee_id]
+    elif kind == "status_changed" and target is TaskStatus.SUBMITTED:
+        reviewers = [task.reviewer_id] if task.reviewer_id else [task.assigned_by, task.created_by]
+        n, recipients = notifications.Kind.PROOF_SUBMITTED, reviewers
+    elif kind == "status_changed" and target is TaskStatus.CHANGES_REQUESTED:
+        n, recipients = notifications.Kind.CHANGES_REQUESTED, [task.assignee_id]
+    elif kind == "status_changed" and target is TaskStatus.VALIDATED:
+        n, recipients = notifications.Kind.TASK_VALIDATED, [task.assignee_id]
+    else:
+        return
+    await notifications.notify(
+        session,
+        org_id=ctx.organization_id,
+        recipients=recipients,
+        kind=n,
+        subject_type="task",
+        subject_id=task.id,
+        actor_id=ctx.user_id,
+        data={"title": task.title, "due": task.due_date, "reason": data.get("reason") or ""},
+    )
 
 
 async def record_event(
@@ -521,3 +553,22 @@ async def list_comments(session: AsyncSession, task_id: UUID) -> list[TaskCommen
 async def list_events(session: AsyncSession, task_id: UUID) -> list[TaskEvent]:
     await _task(session, task_id)
     return await repo.events(session, task_id)
+
+
+@dataclass(frozen=True)
+class TaskDue:
+    id: UUID
+    title: str
+    assignee_id: UUID
+    due_date: date
+
+
+async def open_tasks_due(session: AsyncSession, day: date) -> list[TaskDue]:
+    """Tâches non closes dont l'échéance tombe ce jour-là (rappel J-1, organisation courante)."""
+    rows = await session.scalars(
+        select(Task).where(
+            Task.due_date == day,
+            Task.status.not_in((TaskStatus.VALIDATED, TaskStatus.CANCELLED, TaskStatus.SUBMITTED)),
+        )
+    )
+    return [TaskDue(t.id, t.title, t.assignee_id, t.due_date) for t in rows]

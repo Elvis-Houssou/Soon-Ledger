@@ -9,6 +9,7 @@ from soon_ledger.modules.accountability.router import router as accountability_r
 from soon_ledger.modules.files.router import router as files_router
 from soon_ledger.modules.finance.router import router as finance_router
 from soon_ledger.modules.identity.router import router as auth_router
+from soon_ledger.modules.notifications.router import router as notifications_router
 from soon_ledger.modules.organizations.router import router as organizations_router
 from soon_ledger.modules.policy.router import router as policy_router
 from soon_ledger.modules.proofs.router import router as proofs_router
@@ -62,6 +63,7 @@ def create_app() -> FastAPI:
     app.include_router(rulebook_router)
     app.include_router(accountability_router)
     app.include_router(finance_router)
+    app.include_router(notifications_router)
     return app
 
 

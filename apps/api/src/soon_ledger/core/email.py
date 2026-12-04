@@ -1,4 +1,4 @@
-"""Envoi d'e-mails. Local : Mailpit (http://localhost:8025). Production : Resend (Sprint 5)."""
+"""Envoi d'e-mails. Local : Mailpit (http://localhost:8025). Production : Resend en SMTP."""
 
 import smtplib
 from email.message import EmailMessage
@@ -10,7 +10,8 @@ from starlette.requests import Request
 from soon_ledger.core.config import get_settings
 
 
-def _send(to: str, subject: str, body: str) -> None:
+def deliver(to: str, subject: str, body: str) -> None:
+    """Envoi SMTP. Avec identifiants (Resend : smtp.resend.com:587), la connexion passe en TLS."""
     settings = get_settings()
     message = EmailMessage()
     message["From"] = settings.mail_from
@@ -18,18 +19,21 @@ def _send(to: str, subject: str, body: str) -> None:
     message["Subject"] = subject
     message.set_content(body)
     with smtplib.SMTP(settings.smtp_host, settings.smtp_port, timeout=10) as smtp:
+        if settings.smtp_password is not None:
+            smtp.starttls()
+            smtp.login(settings.smtp_username, settings.smtp_password.get_secret_value())
         smtp.send_message(message)
 
 
 async def send_email(to: str, subject: str, body: str) -> None:
     """Appelé en tâche de fond, après validation de la transaction.
 
-    shortcut: pas encore d'outbox (un e-mail peut se perdre si le SMTP tombe) ;
-    l'outbox arrive avec les notifications au Sprint 5 (ADR 010).
+    shortcut: e-mails de compte (invitation, mot de passe) hors outbox : un envoi peut se perdre
+    si le SMTP tombe. Les notifications, elles, passent par l'outbox (ADR 010).
     """
     if get_settings().environment == "test":
         return
-    await run_in_threadpool(_send, to, subject, body)
+    await run_in_threadpool(deliver, to, subject, body)
 
 
 Lang = Literal["fr", "en"]

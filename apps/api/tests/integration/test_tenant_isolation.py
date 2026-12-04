@@ -162,9 +162,15 @@ async def test_toute_table_d_organisation_est_sous_rls_force(owner_engine: Async
                 )
             )
         ).all()
-    assert {"breach", "rule", "policy_version", "financial_event", "finance_month_close"} <= {
-        r.relname for r in rows
-    }
+    assert {
+        "breach",
+        "rule",
+        "policy_version",
+        "financial_event",
+        "finance_month_close",
+        "notification",
+        "email_outbox",
+    } <= {r.relname for r in rows}
     # refresh_token appartient à l'identité (lu avant toute organisation) : organisation active.
     unprotected = [r.relname for r in rows if not (r.relrowsecurity and r.relforcerowsecurity)]
     assert unprotected == ["refresh_token"]

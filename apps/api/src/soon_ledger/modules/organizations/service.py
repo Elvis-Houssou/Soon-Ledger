@@ -298,6 +298,36 @@ async def inactive_among(session: AsyncSession, org_id: UUID, user_ids: set[UUID
     return user_ids - active
 
 
+@dataclass(frozen=True)
+class OrganizationBrief:
+    name: str
+    slug: str
+    timezone: str
+
+
+async def organization_brief(session: AsyncSession, org_id: UUID) -> OrganizationBrief:
+    org = await repo.get_organization(session, org_id)
+    if org is None:
+        raise NotFound("ORGANIZATION_NOT_FOUND", "Organisation introuvable.")
+    return OrganizationBrief(org.name, org.slug, org.timezone)
+
+
+@dataclass(frozen=True)
+class Contact:
+    user_id: UUID
+    email: str
+    full_name: str
+
+
+async def active_contacts(session: AsyncSession, org_id: UUID) -> dict[UUID, Contact]:
+    """Nom et e-mail des membres actifs (destinataires des notifications)."""
+    return {
+        r["user_id"]: Contact(r["user_id"], r["email"], r["full_name"])
+        for r in await repo.list_members(session, org_id)
+        if r["status"] == MembershipStatus.ACTIVE.value
+    }
+
+
 async def organization_timezone(session: AsyncSession, org_id: UUID) -> str:
     org = await repo.get_organization(session, org_id)
     return org.timezone if org else "UTC"

@@ -29,6 +29,7 @@ from soon_ledger.modules.accountability.schemas import (
 from soon_ledger.modules.audit import public as audit
 from soon_ledger.modules.files import public as files
 from soon_ledger.modules.finance import public as finance
+from soon_ledger.modules.notifications import public as notifications
 from soon_ledger.modules.organizations import public as organizations
 from soon_ledger.modules.policy import public as policy
 from soon_ledger.modules.rulebook import public as rulebook
@@ -308,6 +309,16 @@ async def report(session: AsyncSession, ctx: RequestContext, body: BreachIn) -> 
         task_id=body.task_id,
         due_at=breach.justification_due_at,
     )
+    await notifications.notify(
+        session,
+        org_id=ctx.organization_id,
+        recipients=[breach.person_id],
+        kind=notifications.Kind.BREACH_REPORTED,
+        subject_type="breach",
+        subject_id=breach.id,
+        actor_id=ctx.user_id,
+        data={"title": rule.name, "due": breach.justification_due_at},
+    )
     return await get_breach(session, ctx, breach.id)
 
 
@@ -396,6 +407,16 @@ async def decide(
                 by=ctx.user_id,
                 reference=detail.rule.name,
             )
+        await notifications.notify(
+            session,
+            org_id=ctx.organization_id,
+            recipients=[b.person_id],
+            kind=notifications.Kind.BREACH_DECIDED,
+            subject_type="breach",
+            subject_id=b.id,
+            actor_id=ctx.user_id,
+            data={"title": detail.rule.name, "outcome": outcome.value if outcome else None},
+        )
     else:
         b.status = BreachStatus.UNDER_REVIEW
     await session.flush()

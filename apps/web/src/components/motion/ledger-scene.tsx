@@ -1,21 +1,23 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { gsap, prefersReducedMotion, useGSAP } from "./gsap";
 
 type Tone = "done" | "watch" | "info";
-type Entry = { time: string; text: string; status: string; tone: Tone };
+type Entry = { time: string; tone: Tone };
 
 // Illustration du produit : le registre où chaque engagement s'inscrit et se vérifie.
+// Textes et statuts : messages scene.entries.<index>.
 const ENTRIES: Entry[] = [
-  { time: "08:42", text: "Awa K. a livré « Maquettes du module paiements »", status: "Livrée", tone: "info" },
-  { time: "09:15", text: "Revue validée par Marc K., 3 preuves jointes", status: "Validée", tone: "done" },
-  { time: "10:03", text: "Retard signalé sur « Rapport mensuel »", status: "24 h pour justifier", tone: "watch" },
-  { time: "11:30", text: "Décision rendue par 2 décideurs", status: "Avertissement", tone: "watch" },
-  { time: "14:12", text: "Blocage levé : accès à l'environnement de test", status: "Résolu", tone: "done" },
-  { time: "15:20", text: "Yao N. a soumis « Intégration Mobile Money »", status: "À revoir", tone: "info" },
-  { time: "16:47", text: "Justification acceptée, aucune sanction", status: "Clos", tone: "done" },
-  { time: "17:05", text: "Objectif de la semaine atteint à 92 %", status: "Atteint", tone: "done" },
+  { time: "08:42", tone: "info" },
+  { time: "09:15", tone: "done" },
+  { time: "10:03", tone: "watch" },
+  { time: "11:30", tone: "watch" },
+  { time: "14:12", tone: "done" },
+  { time: "15:20", tone: "info" },
+  { time: "16:47", tone: "done" },
+  { time: "17:05", tone: "done" },
 ];
 
 const VISIBLE = 5;
@@ -52,13 +54,14 @@ function writeRow(row: Element, at = 0, tl = gsap.timeline()) {
 }
 
 export function LedgerScene() {
+  const t = useTranslations("scene");
   const root = useRef<HTMLDivElement>(null);
   const [start, setStart] = useState(0);
   const introDone = useRef(false);
 
   const rows = Array.from({ length: VISIBLE }, (_, i) => ({
     key: start + i,
-    entry: ENTRIES[(start + i) % ENTRIES.length],
+    index: (start + i) % ENTRIES.length,
   }));
 
   // Ouverture : les lignes du registre se tracent, puis les entrées s'écrivent une à une.
@@ -114,11 +117,10 @@ export function LedgerScene() {
 
       <div className="relative">
         <h2 className="intro gsap-hidden max-w-[22ch] text-[34px] leading-[1.15] font-semibold tracking-[-0.02em]">
-          Chaque engagement est inscrit, revu et tracé.
+          {t("title")}
         </h2>
         <p className="intro gsap-hidden mt-4 max-w-[46ch] text-[15px] leading-relaxed text-[#94A3B8]">
-          Tâches, revues, manquements et décisions : tout ce qui compte pour votre équipe reste dans un registre que
-          personne ne peut réécrire.
+          {t("lead")}
         </p>
 
         <div
@@ -135,7 +137,9 @@ export function LedgerScene() {
             />
           ))}
           <ol className="list relative">
-            {rows.map(({ key, entry }) => (
+            {rows.map(({ key, index }) => {
+              const entry = ENTRIES[index];
+              return (
               <li key={key} className="row gsap-hidden relative flex items-center gap-4 px-5" style={{ height: ROW }}>
                 <span className="time w-11 shrink-0 text-[12.5px] tabular-nums text-[#64748B]">{entry.time}</span>
                 {/* Maillon de la chaîne d'audit : chaque entrée est liée à la précédente */}
@@ -144,20 +148,21 @@ export function LedgerScene() {
                   <span className="relative z-10 mt-[26px] size-2 rounded-full bg-[#22D3EE] shadow-[0_0_10px_#22D3EE]" />
                 </span>
                 <span className="relative min-w-0 flex-1">
-                  <span className="text block truncate text-[14px] text-[#E2E8F0]">{entry.text}</span>
+                  <span className="text block truncate text-[14px] text-[#E2E8F0]">{t(`entries.${index}.text`)}</span>
                   <span className="pen absolute -bottom-1 left-0 h-[2px] w-full origin-left rounded bg-[#22D3EE]" />
                 </span>
                 <span className={`pill shrink-0 rounded-full px-2.5 py-1 text-[12px] font-medium ${toneClass[entry.tone]}`}>
-                  {entry.status}
+                  {t(`entries.${index}.status`)}
                 </span>
               </li>
-            ))}
+              );
+            })}
           </ol>
         </div>
       </div>
 
       <p className="intro gsap-hidden relative text-[13px] text-[#64748B]">
-        Journal d&apos;audit chaîné : chaque entrée scelle la précédente.
+        {t("footer")}
       </p>
     </div>
   );

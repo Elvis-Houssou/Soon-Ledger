@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, CheckCircle2, ChevronUp, ClipboardCheck, Clock3, Folder, Inbox, ListChecks, MessageSquareWarning, RotateCw, Search, X } from "lucide-react";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useWorkspace } from "@/components/layout/workspace";
 import { CountUp } from "@/components/motion/count-up";
@@ -10,9 +10,10 @@ import { Button } from "@/components/ui/button";
 import { SelectMenu } from "@/components/ui/menu";
 import { useToast } from "@/components/ui/toast";
 import { errorMessage } from "@/lib/api";
-import { KIND_LABELS, useDecideAlternative, useReviewBoard, type PendingAlternative, type QueueItem, type ReviewBoard } from "@/features/proofs/queries";
+import { useDecideAlternative, useReviewBoard, type PendingAlternative, type QueueItem, type ReviewBoard } from "@/features/proofs/queries";
 import { Avatar, OverdueBadge, usePeople } from "@/features/tasks/components/bits";
 import { formatDateTime, formatDay, relativeTime, useProjects, useTasks, type Task } from "@/features/tasks/queries";
+import { Link } from "@/i18n/navigation";
 
 type Tab = "queue" | "alternatives" | "done";
 type People = ReturnType<typeof usePeople>;
@@ -20,6 +21,8 @@ const fold = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCas
 
 /** Écran 13 : ce qui attend une décision de l'utilisateur, et ce qu'il a déjà tranché. */
 export function ReviewsPage() {
+  const tr = useTranslations("reviews");
+  const tc = useTranslations("common");
   const { orgId } = useWorkspace();
   const board = useReviewBoard(orgId);
   const tasks = useTasks(orgId);
@@ -79,30 +82,30 @@ export function ReviewsPage() {
       <div role="alert" className="rounded-card border border-line bg-surface p-6 text-center">
         <p className="text-ink">{errorMessage(board.error)}</p>
         <Button variant="secondary" className="mt-4" onClick={() => board.refetch()}>
-          Réessayer
+          {tc("retry")}
         </Button>
       </div>
     );
   if (!ready) return <ReviewsSkeleton />;
 
-  const tabs: { key: Tab; label: string; count?: number }[] = [
-    { key: "queue", label: "À revoir", count: data.to_review.length },
-    { key: "alternatives", label: "Alternatives proposées", count: data.alternatives.length },
-    { key: "done", label: "Traitées" },
+  const tabs: { key: Tab; count?: number }[] = [
+    { key: "queue", count: data.to_review.length },
+    { key: "alternatives", count: data.alternatives.length },
+    { key: "done" },
   ];
 
   return (
     <div ref={root} className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_260px]">
       <div className="min-w-0">
         <h1 className="r-title flex items-center gap-3 text-[30px] font-bold tracking-[-0.02em] text-ink">
-          Revues
+          {tr("title")}
           <span className="r-count grid h-8 min-w-10 place-items-center rounded-full bg-[#DBEAFE] px-2.5 text-[17px] font-semibold text-[#1D4ED8]">
             <CountUp value={data.to_review.length + data.alternatives.length} />
           </span>
         </h1>
-        <p className="r-sub mt-1 text-[15.5px] text-ink-2">Validez le travail soumis et répondez aux alternatives proposées.</p>
+        <p className="r-sub mt-1 text-[15.5px] text-ink-2">{tr("subtitle")}</p>
 
-        <div role="tablist" aria-label="Revues" className="relative mt-5 flex gap-6 overflow-x-auto border-b border-line">
+        <div role="tablist" aria-label={tr("title")} className="relative mt-5 flex gap-6 overflow-x-auto border-b border-line">
           {tabs.map((t) => (
             <button
               key={t.key}
@@ -113,7 +116,7 @@ export function ReviewsPage() {
               onClick={() => pick(t.key)}
               className={`r-tab flex shrink-0 items-center gap-2 px-1 pb-2.5 text-[15.5px] transition-colors duration-200 ${tab === t.key ? "font-semibold text-brand" : "text-ink-2 hover:text-ink"}`}
             >
-              {t.label}
+              {tr(`tabs.${t.key}`)}
               {!!t.count && <span className={`r-tab-count grid h-6 min-w-6 place-items-center rounded-full px-1.5 text-[13px] font-semibold ${tab === t.key ? "bg-[#DBEAFE] text-[#1D4ED8]" : "bg-surface-2 text-ink-2"}`}>{t.count}</span>}
             </button>
           ))}
@@ -122,28 +125,28 @@ export function ReviewsPage() {
 
         <div className="mt-4 grid gap-3 sm:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
           <label className="r-filter relative">
-            <span className="sr-only">Rechercher une tâche</span>
+            <span className="sr-only">{tr("searchLabel")}</span>
             <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-2" aria-hidden />
             <input
               type="search"
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Rechercher une tâche…"
+              placeholder={tr("searchPlaceholder")}
               className="h-10 w-full rounded-input border border-line bg-surface pr-9 pl-9 text-[14px] text-ink outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-ink-2 focus:border-brand focus:shadow-[0_0_0_3px_rgb(37_99_235/0.15)]"
             />
             {q && (
-              <button type="button" onClick={() => setQ("")} className="absolute top-1/2 right-2 -translate-y-1/2 rounded p-1 text-ink-2 hover:text-brand" aria-label="Effacer la recherche">
+              <button type="button" onClick={() => setQ("")} className="absolute top-1/2 right-2 -translate-y-1/2 rounded p-1 text-ink-2 hover:text-brand" aria-label={tc("clearSearch")}>
                 <X className="size-4" aria-hidden />
               </button>
             )}
           </label>
           <SelectMenu
             className="r-filter"
-            label="Projet"
-            prefix="Projet"
+            label={tr("project")}
+            prefix={tr("project")}
             icon={<Folder className="size-4 text-ink-2" aria-hidden />}
             value={project}
-            options={[{ value: "all", label: "Tous" }, ...(projects.data ?? []).map((p) => ({ value: p.id, label: p.name })), { value: "none", label: "Sans projet" }]}
+            options={[{ value: "all", label: tc("all") }, ...(projects.data ?? []).map((p) => ({ value: p.id, label: p.name })), { value: "none", label: tr("noProject") }]}
             onChange={setProject}
           />
         </div>
@@ -158,7 +161,7 @@ export function ReviewsPage() {
                   ))}
                 </ul>
               ) : (
-                <Empty filtered={!!q || project !== "all"} onRefresh={() => board.refetch()} title="Rien à revoir" detail="Toutes les tâches soumises ont été examinées. Votre file de revue est à jour." />
+                <Empty filtered={!!q || project !== "all"} onRefresh={() => board.refetch()} title={tr("empty.queueTitle")} detail={tr("empty.queueDetail")} />
               )}
               {!!alternatives.length && <AlternativesCard items={alternatives} byId={byId} people={people} collapsible />}
             </>
@@ -167,9 +170,9 @@ export function ReviewsPage() {
             (alternatives.length ? (
               <AlternativesCard items={alternatives} byId={byId} people={people} />
             ) : (
-              <Empty filtered={!!q || project !== "all"} onRefresh={() => board.refetch()} title="Aucune alternative en attente" detail="Les preuves alternatives proposées par vos collaborateurs apparaîtront ici." />
+              <Empty filtered={!!q || project !== "all"} onRefresh={() => board.refetch()} title={tr("empty.altTitle")} detail={tr("empty.altDetail")} />
             ))}
-          {tab === "done" && (done.length ? <DoneList items={done} byId={byId} people={people} /> : <Empty filtered={!!q || project !== "all"} onRefresh={() => board.refetch()} title="Aucune revue récente" detail="Vos décisions des 30 derniers jours apparaîtront ici." />)}
+          {tab === "done" && (done.length ? <DoneList items={done} byId={byId} people={people} /> : <Empty filtered={!!q || project !== "all"} onRefresh={() => board.refetch()} title={tr("empty.doneTitle")} detail={tr("empty.doneDetail")} />)}
         </TabSwap>
       </div>
 
@@ -197,6 +200,7 @@ function TabSwap({ tab, children }: { tab: Tab; children: React.ReactNode }) {
 }
 
 function QueueRow({ item, task, project, people, index }: { item: QueueItem; task: Task; project: string | null; people: People; index: number }) {
+  const tr = useTranslations("reviews");
   const { slug } = useWorkspace();
   const row = useRef<HTMLLIElement>(null);
   const ratio = item.total ? item.done / item.total : 1;
@@ -241,11 +245,11 @@ function QueueRow({ item, task, project, people, index }: { item: QueueItem; tas
         <Avatar name={assignee} size={36} />
         <div className="min-w-0">
           <p className="truncate text-[14px] font-medium text-ink">{assignee}</p>
-          <p className="text-[12.5px] text-ink-2">Soumise {relativeTime(item.submitted_at)}</p>
+          <p className="text-[12.5px] text-ink-2">{tr("submitted", { when: relativeTime(item.submitted_at) })}</p>
         </div>
       </div>
       <div className="md:border-l md:border-line md:pl-4">
-        <p className="text-[12.5px] text-ink-2">Échéance</p>
+        <p className="text-[12.5px] text-ink-2">{tr("due")}</p>
         <p className="text-[14px] font-medium whitespace-nowrap text-ink">{formatDay(task.due_date)}</p>
         {task.is_overdue && <OverdueBadge />}
       </div>
@@ -253,39 +257,40 @@ function QueueRow({ item, task, project, people, index }: { item: QueueItem; tas
         {item.total ? (
           <>
             <p className="text-[14px] font-semibold text-ink">
-              Preuves : {item.done}/{item.total}
+              {tr("proofs", { done: item.done, total: item.total })}
             </p>
             <span className="mt-1.5 block h-2 overflow-hidden rounded-full bg-surface-2">
               <span className="q-bar block h-full origin-left rounded-full bg-success" style={{ width: `${ratio * 100}%` }} />
             </span>
             <p className="mt-1 text-[12.5px] text-ink-2">
-              {item.done} exigence{item.done > 1 ? "s" : ""} remplie{item.done > 1 ? "s" : ""}
+              {tr("met", { count: item.done })}
             </p>
           </>
         ) : (
-          <p className="text-[13px] text-ink-2">Aucune preuve demandée</p>
+          <p className="text-[13px] text-ink-2">{tr("noProofs")}</p>
         )}
-        {item.version > 1 && <span className="q-version mt-1 inline-block rounded-md bg-[#EFF6FF] px-2 py-0.5 text-[12px] font-medium text-[#1E3A8A]">v{item.version} — après correction</span>}
+        {item.version > 1 && <span className="q-version mt-1 inline-block rounded-md bg-[#EFF6FF] px-2 py-0.5 text-[12px] font-medium text-[#1E3A8A]">{tr("afterFix", { version: item.version })}</span>}
       </div>
-      <div className="flex items-center gap-2 text-ink-2 md:border-l md:border-line md:pl-4" title="Critères de réussite à vérifier">
+      <div className="flex items-center gap-2 text-ink-2 md:border-l md:border-line md:pl-4" title={tr("criteriaHint")}>
         <ListChecks className="size-4" aria-hidden />
         <span className="text-[13px] leading-tight">
           <strong className="block text-[14px] font-semibold text-ink">{task.criteria.length}</strong>
-          critère{task.criteria.length > 1 ? "s" : ""}
+          {tr("criteria", { count: task.criteria.length })}
         </span>
       </div>
       <Link
         href={`/${slug}/reviews/${task.id}`}
         className="q-cta inline-flex h-10 items-center justify-center rounded-button bg-brand px-5 text-[14.5px] font-medium text-white transition-[background-color,transform] duration-150 hover:bg-[#1D4FD8] active:scale-[0.97]"
-        aria-label={`Revoir ${task.title}`}
+        aria-label={tr("reviewLabel", { title: task.title })}
       >
-        Revoir
+        {tr("review")}
       </Link>
     </li>
   );
 }
 
 function AlternativesCard({ items, byId, people, collapsible = false }: { items: PendingAlternative[]; byId: Map<string, Task>; people: People; collapsible?: boolean }) {
+  const tr = useTranslations("reviews");
   const root = useRef<HTMLElement>(null);
   const [open, setOpen] = useState(true);
   const [hidden, setHidden] = useState<Set<string>>(new Set());
@@ -323,11 +328,11 @@ function AlternativesCard({ items, byId, people, collapsible = false }: { items:
 
   if (!shown.length) return null;
   return (
-    <section ref={root} className="overflow-hidden rounded-card border border-[#BFDBFE] bg-surface" aria-label="Alternatives proposées">
+    <section ref={root} className="overflow-hidden rounded-card border border-[#BFDBFE] bg-surface" aria-label={tr("tabs.alternatives")}>
       <div className="flex items-center justify-between bg-[#EFF6FF] px-5 py-3.5">
-        <h2 className="text-[17px] font-semibold text-ink">Alternatives proposées</h2>
+        <h2 className="text-[17px] font-semibold text-ink">{tr("tabs.alternatives")}</h2>
         {collapsible && (
-          <button type="button" onClick={toggle} aria-expanded={open} aria-label={open ? "Replier" : "Déplier"} className="rounded p-1 text-brand hover:bg-white/60">
+          <button type="button" onClick={toggle} aria-expanded={open} aria-label={tr(open ? "collapse" : "expand")} className="rounded p-1 text-brand hover:bg-white/60">
             <ChevronUp className="alt-chevron size-5" aria-hidden />
           </button>
         )}
@@ -344,6 +349,9 @@ function AlternativesCard({ items, byId, people, collapsible = false }: { items:
 }
 
 function AlternativeItem({ item: a, task, people, onDone }: { item: PendingAlternative; task?: Task; people: People; onDone: () => void }) {
+  const tr = useTranslations("reviews");
+  const tl = useTranslations("labels");
+  const tc = useTranslations("common");
   const { orgId } = useWorkspace();
   const toast = useToast();
   const decide = useDecideAlternative(orgId);
@@ -368,7 +376,7 @@ function AlternativeItem({ item: a, task, people, onDone }: { item: PendingAlter
       {
         onSuccess: () => {
           if (accept) setAccepted(true);
-          toast(accept ? "Alternative acceptée." : "Alternative refusée. Le motif a été transmis.");
+          toast(tr(accept ? "altAccepted" : "altRefused"));
           gsap.delayedCall(accept && !prefersReducedMotion() ? 0.35 : 0, onDone);
         },
         onError: (e) => toast(errorMessage(e), "error"),
@@ -381,22 +389,22 @@ function AlternativeItem({ item: a, task, people, onDone }: { item: PendingAlter
         <Avatar name={who} size={44} />
         <div className="min-w-0 flex-1 border-line sm:border-l sm:pl-4">
           <p className="text-[15px] text-ink">
-            <strong className="font-semibold">{who}</strong> propose une alternative pour <strong className="font-semibold">« {a.original_label} »</strong>
-            {task && <span className="text-ink-2"> ({task.title})</span>} :
+            {tr.rich("proposes", { name: who, label: a.original_label, b: (chunks) => <strong className="font-semibold">{chunks}</strong> })}
+            {task && <span className="text-ink-2"> ({task.title})</span>}{tr("colon")}
           </p>
           <p className="text-[14.5px] text-ink-2">
-            {KIND_LABELS[a.kind]} — {a.label}
+            {tl(`kind.${a.kind}`)} — {a.label}
           </p>
-          <p className="mt-1.5 text-[14.5px] text-ink-2">Motif : {a.justification}</p>
+          <p className="mt-1.5 text-[14.5px] text-ink-2">{tr("reason", { reason: a.justification })}</p>
         </div>
         {!refusing && (
           <div className="flex gap-2.5">
             <Button variant="secondary" onClick={() => setRefusing(true)} disabled={decide.isPending || accepted} className="active:scale-[0.97]">
-              Refuser
+              {tr("refuse")}
             </Button>
             <Button onClick={() => send(true)} loading={decide.isPending} disabled={accepted} className={`min-w-[104px] active:scale-[0.97] ${accepted ? "bg-success! opacity-100!" : ""}`}>
               {accepted && <Check className="size-4" aria-hidden />}
-              {accepted ? "Acceptée" : "Accepter"}
+              {tr(accepted ? "accepted" : "accept")}
             </Button>
           </div>
         )}
@@ -404,7 +412,7 @@ function AlternativeItem({ item: a, task, people, onDone }: { item: PendingAlter
       {refusing && (
         <form className="alt-refuse mt-3 overflow-hidden sm:ml-[60px]" onSubmit={(e) => (e.preventDefault(), reason.trim() && send(false))}>
           <label htmlFor={`refuse-${a.requirement_id}`} className="block text-[13.5px] font-semibold text-ink">
-            Motif du refus <span className="text-danger-text">*</span>
+            {tr("refuseReason")} <span className="text-danger-text">*</span>
           </label>
           <textarea
             id={`refuse-${a.requirement_id}`}
@@ -417,10 +425,10 @@ function AlternativeItem({ item: a, task, people, onDone }: { item: PendingAlter
           />
           <div className="mt-2 flex justify-end gap-2">
             <Button type="button" variant="ghost" onClick={() => setRefusing(false)} disabled={decide.isPending}>
-              Annuler
+              {tc("cancel")}
             </Button>
             <Button type="submit" variant="danger" loading={decide.isPending} disabled={!reason.trim()}>
-              Confirmer le refus
+              {tr("confirmRefuse")}
             </Button>
           </div>
         </form>
@@ -430,6 +438,8 @@ function AlternativeItem({ item: a, task, people, onDone }: { item: PendingAlter
 }
 
 function DoneList({ items, byId, people }: { items: ReviewBoard["reviewed"]; byId: Map<string, Task>; people: People }) {
+  const tl = useTranslations("labels");
+  const td = useTranslations("detail");
   const { slug } = useWorkspace();
   const root = useRef<HTMLUListElement>(null);
   useGSAP(() => void (!prefersReducedMotion() && gsap.from(".d-row", { autoAlpha: 0, y: 8, duration: 0.3, stagger: 0.05 })), { scope: root });
@@ -446,9 +456,9 @@ function DoneList({ items, byId, people }: { items: ReviewBoard["reviewed"]; byI
                 {t.title}
               </Link>
               <p className="text-[13px] text-ink-2">
-                {ok ? "Validée" : "Correction demandée"} · v{r.version} · {people.name(t.assignee_id)} · {formatDateTime(r.created_at)}
+                {tl(`outcome.${ok ? "validated" : "changes_requested"}`)} · v{r.version} · {people.name(t.assignee_id)} · {formatDateTime(r.created_at)}
               </p>
-              {r.reason && <p className="mt-1 text-[13.5px] text-ink">« {r.reason} »</p>}
+              {r.reason && <p className="mt-1 text-[13.5px] text-ink">{td("quoted", { text: r.reason })}</p>}
             </div>
           </li>
         );
@@ -458,6 +468,7 @@ function DoneList({ items, byId, people }: { items: ReviewBoard["reviewed"]; byI
 }
 
 function Empty({ title, detail, filtered, onRefresh }: { title: string; detail: string; filtered: boolean; onRefresh: () => void }) {
+  const tr = useTranslations("reviews");
   const box = useRef<HTMLDivElement>(null);
   useGSAP(
     () => {
@@ -475,33 +486,34 @@ function Empty({ title, detail, filtered, onRefresh }: { title: string; detail: 
       <span className="e-icon mx-auto grid size-12 place-items-center rounded-full bg-[#EFF6FF] text-brand">
         <Inbox className="size-6" aria-hidden />
       </span>
-      <p className="e-text mt-3 text-[16px] font-semibold text-ink">{filtered ? "Aucun résultat" : title}</p>
-      <p className="e-text mt-1 text-[14px] text-ink-2">{filtered ? "Essayez une autre recherche ou un autre projet." : detail}</p>
+      <p className="e-text mt-3 text-[16px] font-semibold text-ink">{filtered ? tr("empty.filteredTitle") : title}</p>
+      <p className="e-text mt-1 text-[14px] text-ink-2">{filtered ? tr("empty.filteredDetail") : detail}</p>
       {!filtered && (
         <Button variant="secondary" className="e-text mt-4" onClick={onRefresh}>
           <RotateCw className="size-4" aria-hidden />
-          Actualiser
+          {tr("refresh")}
         </Button>
       )}
     </div>
   );
 }
 
-function hours(h: number | null) {
+function hours(h: number | null, tr: (key: string, values?: Record<string, number>) => string) {
   if (h === null) return "—";
   if (h < 1) return "< 1 h";
-  return h < 48 ? `${Math.round(h)} h` : `${Math.round(h / 24)} j`;
+  return h < 48 ? tr("hours", { n: Math.round(h) }) : tr("days", { n: Math.round(h / 24) });
 }
 
 function Week({ week }: { week: ReviewBoard["week"] }) {
+  const tr = useTranslations("reviews");
   const stats = [
-    { label: "Validées", value: <CountUp value={week.validated} />, icon: Check, tint: "bg-[#DCFCE7] text-success" },
-    { label: "Renvoyées à corriger", value: <CountUp value={week.changes_requested} />, icon: RotateCw, tint: "bg-[#FEF3C7] text-warning" },
-    { label: "Délai moyen de revue", value: hours(week.average_hours), icon: Clock3, tint: "bg-[#DBEAFE] text-brand" },
+    { label: tr("stats.validated"), value: <CountUp value={week.validated} />, icon: Check, tint: "bg-[#DCFCE7] text-success" },
+    { label: tr("stats.changes"), value: <CountUp value={week.changes_requested} />, icon: RotateCw, tint: "bg-[#FEF3C7] text-warning" },
+    { label: tr("stats.average"), value: hours(week.average_hours, tr), icon: Clock3, tint: "bg-[#DBEAFE] text-brand" },
   ];
   return (
     <aside className="r-week h-fit rounded-card border border-line bg-surface p-4 xl:sticky xl:top-4">
-      <h2 className="text-[19px] font-semibold text-ink">Cette semaine</h2>
+      <h2 className="text-[19px] font-semibold text-ink">{tr("week")}</h2>
       <ul className="mt-3 space-y-3">
         {stats.map(({ label, value, icon: Icon, tint }) => (
           <li key={label} className="r-stat flex items-center gap-3.5 rounded-card border border-line p-3.5">
@@ -520,8 +532,9 @@ function Week({ week }: { week: ReviewBoard["week"] }) {
 }
 
 function ReviewsSkeleton() {
+  const tr = useTranslations("reviews");
   return (
-    <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_260px]" aria-busy="true" aria-label="Chargement des revues">
+    <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_260px]" aria-busy="true" aria-label={tr("loading")}>
       <div>
         <span className="sl-shimmer block h-9 w-44 rounded" />
         <span className="sl-shimmer mt-2 block h-5 w-[60%] rounded" />

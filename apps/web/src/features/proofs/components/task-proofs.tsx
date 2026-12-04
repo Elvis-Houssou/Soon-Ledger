@@ -1,6 +1,7 @@
 "use client";
 
 import { AlertTriangle, Check, Repeat, CheckCircle2, Eye, File, Layers, MoreVertical, Upload } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useRef, useState, type DragEvent, type ReactNode } from "react";
 import { useWorkspace } from "@/components/layout/workspace";
 import { CountUp } from "@/components/motion/count-up";
@@ -10,7 +11,7 @@ import { Dropdown } from "@/components/ui/menu";
 import { useToast } from "@/components/ui/toast";
 import { errorMessage } from "@/lib/api";
 import { relativeTime, type Task } from "@/features/tasks/queries";
-import { formatBytes, KIND_LABELS, openFile, proofProgress, uploadFile, useAddProof, type ProofContent, type ProofGroup, type Proofs, type Requirement } from "../queries";
+import { formatBytes, openFile, proofProgress, uploadFile, useAddProof, type ProofContent, type ProofGroup, type Proofs, type Requirement } from "../queries";
 import { AlternativeDialog } from "./alternative-dialog";
 import { KIND_ICONS } from "./proof-groups-editor";
 
@@ -21,6 +22,7 @@ const MAX_BYTES = 10 * 1024 * 1024;
 
 /** Section « Preuves attendues » du détail : attendu, fourni, reste à fournir, groupes satisfaits. */
 export function TaskProofs({ task, proofs, people, isAssignee }: { task: Task; proofs: Proofs | undefined; people: People; isAssignee: boolean }) {
+  const t = useTranslations("proofs");
   const root = useRef<HTMLDivElement>(null);
   const canDeposit = isAssignee && OPEN.includes(task.status);
   const [proposing, setProposing] = useState<{ requirement: Requirement; group: ProofGroup } | null>(null);
@@ -38,8 +40,8 @@ export function TaskProofs({ task, proofs, people, isAssignee }: { task: Task; p
     { scope: root, dependencies: [!!proofs] },
   );
 
-  if (!proofs) return <div className="h-24 animate-pulse rounded-input bg-surface-2" aria-label="Chargement des preuves" />;
-  if (!proofs.groups.length) return <p className="text-[14px] text-ink-3">Aucune preuve demandée : la tâche peut être soumise directement.</p>;
+  if (!proofs) return <div className="h-24 animate-pulse rounded-input bg-surface-2" aria-label={t("loading")} />;
+  if (!proofs.groups.length) return <p className="text-[14px] text-ink-3">{t("noneDirect")}</p>;
 
   return (
     <div ref={root} className="flex flex-col gap-3">
@@ -56,6 +58,8 @@ const TINT = { all: "bg-[#EFF6FF]", any: "bg-[#F5F3FF]" } as const;
 const ICON = { all: "text-brand", any: "text-[#7C3AED]" } as const;
 
 function Group({ group, taskId, canDeposit, people, onPropose }: { group: ProofGroup; taskId: string; canDeposit: boolean; people: People; onPropose?: Propose }) {
+  const t = useTranslations("proofs");
+  const tl = useTranslations("labels");
   const el = useRef<HTMLDivElement>(null);
   const wasDone = useRef(group.done);
   // Groupe qui devient satisfait : le fond évolue, le badge apparaît (spec 7.3).
@@ -68,7 +72,7 @@ function Group({ group, taskId, canDeposit, people, onPropose }: { group: ProofG
     },
     { dependencies: [group.done] },
   );
-  const title = group.optional ? "Facultative" : group.logic === "all" ? "Toutes requises" : "Au moins une";
+  const title = tl(`mode.${group.optional ? "optional" : group.logic}`);
   const originals = group.requirements.filter((r) => r.status === "required");
   return (
     <div ref={el} className={`overflow-hidden rounded-input border transition-colors duration-300 ${group.done && !group.optional ? "border-[#BBF7D0]" : "border-line"}`}>
@@ -78,7 +82,7 @@ function Group({ group, taskId, canDeposit, people, onPropose }: { group: ProofG
         {group.done && !group.optional && (
           <span className="tp-done inline-flex items-center gap-1 rounded-full bg-[#DCFCE7] px-2 py-0.5 text-[12.5px] font-medium text-[#166534]">
             <Check className="size-3.5" aria-hidden />
-            Groupe satisfait
+            {t("groupDone")}
           </span>
         )}
         <span className="rounded-md border border-line bg-surface px-2 py-0.5 text-[12.5px] text-ink-2">{title}</span>
@@ -102,6 +106,8 @@ function Group({ group, taskId, canDeposit, people, onPropose }: { group: ProofG
 }
 
 function RequirementRow({ requirement: r, group, taskId, alternatives, canDeposit, people, onPropose, nested = false }: { requirement: Requirement; group: ProofGroup; taskId: string; alternatives: Requirement[]; canDeposit: boolean; people: People; onPropose?: Propose; nested?: boolean }) {
+  const t = useTranslations("proofs");
+  const tl = useTranslations("labels");
   const [replacing, setReplacing] = useState(false);
   const row = useRef<HTMLLIElement>(null);
   const Icon = KIND_ICONS[r.kind];
@@ -121,11 +127,11 @@ function RequirementRow({ requirement: r, group, taskId, alternatives, canDeposi
   }, { dependencies: [pending?.id], scope: row });
 
   let state: ReactNode;
-  if (latest) state = <Badge tone="ok">Soumis</Badge>;
-  else if (r.fulfilled) state = <Badge tone="ok">Remplacée</Badge>;
-  else if (notNeeded) state = <Badge tone="muted">Non requis (groupe satisfait)</Badge>;
-  else if (pending) state = <span className="tp-pending inline-block"><Badge tone="info">Alternative en attente</Badge></span>;
-  else if (!showForm) state = <Badge tone="muted">À fournir</Badge>;
+  if (latest) state = <Badge tone="ok">{t("state.submitted")}</Badge>;
+  else if (r.fulfilled) state = <Badge tone="ok">{t("state.replaced")}</Badge>;
+  else if (notNeeded) state = <Badge tone="muted">{t("state.notNeeded")}</Badge>;
+  else if (pending) state = <span className="tp-pending inline-block"><Badge tone="info">{t("state.pending")}</Badge></span>;
+  else if (!showForm) state = <Badge tone="muted">{t("state.todo")}</Badge>;
 
   return (
     <li ref={row} className={`tp-row border-t border-line first:border-t-0 ${nested ? "bg-[#FAFBFF] pl-6" : ""}`}>
@@ -133,7 +139,7 @@ function RequirementRow({ requirement: r, group, taskId, alternatives, canDeposi
         <div className="flex min-w-0 items-center gap-2.5">
           <Icon className="size-4 shrink-0 text-ink-2" aria-hidden />
           <span className="min-w-0 text-[14px] text-ink">
-            {nested && <span className="mr-1 text-[12.5px] font-medium text-brand">Alternative ·</span>}
+            {nested && <span className="mr-1 text-[12.5px] font-medium text-brand">{t("altPrefix")}</span>}
             {r.label}
           </span>
         </div>
@@ -147,14 +153,14 @@ function RequirementRow({ requirement: r, group, taskId, alternatives, canDeposi
             <Dropdown
               align="right"
               trigger={({ open, toggle }) => (
-                <button type="button" onClick={toggle} aria-expanded={open} aria-label={`Actions sur ${r.label}`} className="rounded p-1.5 text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink">
+                <button type="button" onClick={toggle} aria-expanded={open} aria-label={t("actionsOn", { label: r.label })} className="rounded p-1.5 text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink">
                   <MoreVertical className="size-4" aria-hidden />
                 </button>
               )}
             >
               {(close) => (
                 <button type="button" role="menuitem" onClick={() => (setReplacing((v) => !v), close())} className="w-max rounded-md px-3 py-1.5 text-left text-[14px] text-ink hover:bg-surface-2">
-                  {replacing ? "Annuler la nouvelle version" : "Déposer une nouvelle version"}
+                  {t(replacing ? "cancelNewVersion" : "newVersion")}
                 </button>
               )}
             </Dropdown>
@@ -163,18 +169,24 @@ function RequirementRow({ requirement: r, group, taskId, alternatives, canDeposi
       </div>
       {pending && (
         <p className="tp-pending mx-3 mb-2.5 rounded-input bg-[#EFF6FF] px-3 py-2 text-[13px] text-[#1E3A8A]">
-          Alternative proposée par {people.name(pending.proposed_by ?? "")} : <strong className="font-semibold">{pending.label}</strong> ({KIND_LABELS[pending.kind].toLowerCase()}). Motif : {pending.justification}
+          {t.rich("pendingNote", {
+            name: people.name(pending.proposed_by ?? ""),
+            label: pending.label,
+            kind: tl(`kind.${pending.kind}`).toLowerCase(),
+            reason: pending.justification ?? "",
+            b: (chunks) => <strong className="font-semibold">{chunks}</strong>,
+          })}
         </p>
       )}
       {onPropose && !nested && !latest && !r.fulfilled && !notNeeded && !pending && !accepted && (
         <button type="button" onClick={() => onPropose(r, group)} className="mx-3 mb-2.5 inline-flex items-center gap-1.5 text-[13px] font-medium text-brand transition-colors hover:text-[#1D4ED8]">
           <Repeat className="size-3.5" aria-hidden />
-          Proposer une preuve alternative
+          {t("propose")}
         </button>
       )}
       {refused && !pending && !accepted && (
         <p className="mx-3 mb-2.5 rounded-input bg-surface-2 px-3 py-2 text-[13px] text-ink-2">
-          Alternative « {refused.label} » refusée : {refused.refusal_reason}
+          {t("refusedNote", { label: refused.label, reason: refused.refusal_reason ?? "" })}
         </p>
       )}
       {accepted && <ul><RequirementRow requirement={accepted} group={group} taskId={taskId} alternatives={[]} canDeposit={canDeposit} people={people} nested /></ul>}
@@ -193,11 +205,12 @@ function Badge({ tone, children }: { tone: "ok" | "muted" | "info"; children: Re
 }
 
 function SubmittedContent({ requirement: r, people }: { requirement: Requirement; people: People }) {
+  const t = useTranslations("proofs");
   const { orgId } = useWorkspace();
   const s = r.submissions[0];
   const meta = (
     <span className="block text-[12.5px] text-ink-2">
-      Soumis par {people.name(s.submitted_by)} {relativeTime(s.created_at)}
+      {t("submittedBy", { name: people.name(s.submitted_by), when: relativeTime(s.created_at) })}
       {r.submissions.length > 1 && ` · v${r.submissions.length}`}
     </span>
   );
@@ -224,7 +237,7 @@ function SubmittedContent({ requirement: r, people }: { requirement: Requirement
         </div>
         <Button variant="secondary" className="h-8 px-2.5 text-[13px]" onClick={() => void openFile(orgId, file.id)}>
           <Eye className="size-4" aria-hidden />
-          Aperçu
+          {t("preview")}
         </Button>
       </div>
     );
@@ -240,7 +253,7 @@ function SubmittedContent({ requirement: r, people }: { requirement: Requirement
   return (
     <div className="min-w-0">
       <span className="text-[14px] text-ink">
-        {s.checked.length} élément{s.checked.length > 1 ? "s" : ""} coché{s.checked.length > 1 ? "s" : ""}
+        {t("checked", { count: s.checked.length })}
       </span>
       {meta}
     </div>
@@ -248,6 +261,7 @@ function SubmittedContent({ requirement: r, people }: { requirement: Requirement
 }
 
 function DepositForm({ requirement: r, taskId, onDone }: { requirement: Requirement; taskId: string; onDone: () => void }) {
+  const t = useTranslations("proofs");
   const { orgId } = useWorkspace();
   const add = useAddProof(orgId, taskId);
   const toast = useToast();
@@ -258,7 +272,7 @@ function DepositForm({ requirement: r, taskId, onDone }: { requirement: Requirem
   async function send(body: ProofContent) {
     try {
       await add.mutateAsync({ requirement: r.id, body });
-      toast("Preuve ajoutée.");
+      toast(t("added"));
       onDone();
       return true;
     } catch (error) {
@@ -271,9 +285,9 @@ function DepositForm({ requirement: r, taskId, onDone }: { requirement: Requirem
   if (r.kind === "link") {
     return (
       <form className="flex gap-2" onSubmit={(e) => (e.preventDefault(), void send({ url: url.trim(), checked: [] }))}>
-        <input type="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://…" aria-label={`Lien pour ${r.label}`} className="h-9 min-w-0 flex-1 rounded-input border border-line bg-surface px-3 text-[14px] text-ink outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-ink-3 focus:border-brand focus:shadow-[0_0_0_3px_rgb(37_99_235/0.12)]" />
+        <input type="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://…" aria-label={t("linkFor", { label: r.label })} className="h-9 min-w-0 flex-1 rounded-input border border-line bg-surface px-3 text-[14px] text-ink outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-ink-3 focus:border-brand focus:shadow-[0_0_0_3px_rgb(37_99_235/0.12)]" />
         <Button type="submit" className="h-9 px-3 text-[13.5px]" loading={add.isPending} disabled={!url.trim()}>
-          Ajouter
+          {t("add")}
         </Button>
       </form>
     );
@@ -281,9 +295,9 @@ function DepositForm({ requirement: r, taskId, onDone }: { requirement: Requirem
   if (r.kind === "text") {
     return (
       <form className="flex items-end gap-2" onSubmit={(e) => (e.preventDefault(), void send({ text: text.trim(), checked: [] }))}>
-        <textarea value={text} onChange={(e) => setText(e.target.value)} rows={2} maxLength={5000} placeholder="Rédigez la preuve…" aria-label={`Texte pour ${r.label}`} className="min-w-0 flex-1 resize-y rounded-input border border-line bg-surface px-3 py-2 text-[14px] text-ink outline-none placeholder:text-ink-3 focus:border-brand" />
+        <textarea value={text} onChange={(e) => setText(e.target.value)} rows={2} maxLength={5000} placeholder={t("textPlaceholder")} aria-label={t("textFor", { label: r.label })} className="min-w-0 flex-1 resize-y rounded-input border border-line bg-surface px-3 py-2 text-[14px] text-ink outline-none placeholder:text-ink-3 focus:border-brand" />
         <Button type="submit" className="h-9 px-3 text-[13.5px]" loading={add.isPending} disabled={!text.trim()}>
-          Ajouter
+          {t("add")}
         </Button>
       </form>
     );
@@ -298,7 +312,7 @@ function DepositForm({ requirement: r, taskId, onDone }: { requirement: Requirem
         </label>
       ))}
       <Button type="submit" className="h-8 px-3 text-[13px]" loading={add.isPending} disabled={!all}>
-        Valider la checklist
+        {t("validateChecklist")}
       </Button>
     </form>
   );
@@ -306,6 +320,7 @@ function DepositForm({ requirement: r, taskId, onDone }: { requirement: Requirem
 
 /** Zone de dépôt : survol, glisser-déposer, progression réelle de l'envoi, erreur conservant le fichier. */
 function FileDrop({ label, onUploaded }: { label: string; onUploaded: (fileId: string) => Promise<boolean> }) {
+  const t = useTranslations("proofs");
   const { orgId } = useWorkspace();
   const zone = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -325,12 +340,12 @@ function FileDrop({ label, onUploaded }: { label: string; onUploaded: (fileId: s
   async function start(f: File) {
     setFile(f);
     setError(null);
-    if (f.size > MAX_BYTES) return setError("Le fichier dépasse 10 Mo.");
+    if (f.size > MAX_BYTES) return setError(t("tooBig"));
     setProgress(0);
     try {
       const stored = await uploadFile(orgId, f, setProgress);
       const ok = await onUploaded(stored.id);
-      if (!ok) setError("La preuve n'a pas été enregistrée. Réessayez.");
+      if (!ok) setError(t("notSaved"));
     } catch (e) {
       setError(errorMessage(e));
     } finally {
@@ -350,7 +365,7 @@ function FileDrop({ label, onUploaded }: { label: string; onUploaded: (fileId: s
       <div
         role="button"
         tabIndex={0}
-        aria-label={`Déposer le fichier pour ${label}`}
+        aria-label={t("dropFor", { label })}
         aria-busy={sending}
         onClick={() => !sending && input.current?.click()}
         onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && !sending && (e.preventDefault(), input.current?.click())}
@@ -371,10 +386,10 @@ function FileDrop({ label, onUploaded }: { label: string; onUploaded: (fileId: s
           <>
             <Upload className="size-4 transition-transform duration-200 group-hover:-translate-y-0.5" aria-hidden />
             {file && error ? (
-              <span className="truncate">{file.name} — réessayer</span>
+              <span className="truncate">{t("retryFile", { name: file.name })}</span>
             ) : (
               <span>
-                Déposer le fichier ou <span className="font-medium text-brand underline underline-offset-2">parcourir</span>
+                {t.rich("dropOrBrowse", { browse: (chunks) => <span className="font-medium text-brand underline underline-offset-2">{chunks}</span> })}
               </span>
             )}
           </>
@@ -392,6 +407,7 @@ function FileDrop({ label, onUploaded }: { label: string; onUploaded: (fileId: s
 }
 
 function ProgressBar({ proofs }: { proofs: Proofs }) {
+  const t = useTranslations("proofs");
   const el = useRef<HTMLDivElement>(null);
   const { done, total } = proofProgress(proofs);
   const ratio = total ? done / total : 1;
@@ -404,9 +420,9 @@ function ProgressBar({ proofs }: { proofs: Proofs }) {
       <div className="min-w-0 flex-1">
         <p className="flex items-center gap-1.5 text-[14px] text-ink">
           {done === total && <CheckCircle2 className="size-4 text-[#16A34A]" aria-hidden />}
-          <CountUp value={done} /> sur {total} exigence{total > 1 ? "s" : ""} remplie{total > 1 ? "s" : ""}
+          <CountUp value={done} /> {t("ofRequirements", { count: total })}
         </p>
-        <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-surface-2" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done} aria-label="Exigences remplies">
+        <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-surface-2" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done} aria-label={t("requirementsMet")}>
           <div className={`pb-fill h-full origin-left scale-x-0 rounded-full ${done === total ? "bg-[#16A34A]" : "bg-brand"}`} />
         </div>
       </div>

@@ -1,7 +1,8 @@
 "use client";
 
 import { Menu } from "lucide-react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useEffect, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
@@ -10,6 +11,7 @@ import { errorMessage } from "@/lib/api";
 import { Sidebar } from "./sidebar";
 import { UserMenu } from "./user-menu";
 import { WorkspaceContext, type Workspace } from "./workspace";
+import { useRouter } from "@/i18n/navigation";
 
 /**
  * Enveloppe de l'espace d'une organisation (/[org]/…).
@@ -20,6 +22,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const me = useMe();
   const switchOrg = useSwitchOrganization();
+  const t = useTranslations("shell");
+  const tn = useTranslations("nav");
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   const membership = me.data?.memberships.find((m) => m.organization_slug === slug) ?? null;
@@ -35,15 +39,15 @@ export function AppShell({ children }: { children: ReactNode }) {
     if (needsSwitch && !isPending && !isError) mutate(membership.organization_id);
   }, [needsSwitch, isPending, isError, mutate, membership]);
 
-  if (me.isError) return <FullPageMessage title="Serveur injoignable" detail={errorMessage(me.error)} retry={() => me.refetch()} />;
-  if (switchOrg.isError) return <FullPageMessage title="Changement d'organisation impossible" detail={errorMessage(switchOrg.error)} retry={() => switchOrg.reset()} />;
+  if (me.isError) return <FullPageMessage title={t("unreachable")} detail={errorMessage(me.error)} retry={() => me.refetch()} />;
+  if (switchOrg.isError) return <FullPageMessage title={t("switchFailed")} detail={errorMessage(switchOrg.error)} retry={() => switchOrg.reset()} />;
   if (!me.data || needsSwitch) return <FullPageLoader />;
   if (!membership) {
     return (
       <FullPageMessage
-        title="Organisation introuvable"
-        detail="Vous n'êtes pas membre de cette organisation, ou son adresse a changé."
-        action={{ label: "Revenir à mon espace", onClick: () => router.replace("/") }}
+        title={t("orgNotFound")}
+        detail={t("orgNotFoundDetail")}
+        action={{ label: t("backHome"), onClick: () => router.replace("/") }}
       />
     );
   }
@@ -65,7 +69,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             type="button"
             onClick={() => setDrawerOpen(true)}
             className="-ml-2 rounded-button p-2 text-ink-2 hover:bg-surface-2 hover:text-ink lg:hidden"
-            aria-label="Ouvrir la navigation"
+            aria-label={tn("open")}
           >
             <Menu className="size-5" aria-hidden />
           </button>
@@ -79,8 +83,9 @@ export function AppShell({ children }: { children: ReactNode }) {
 }
 
 function FullPageLoader() {
+  const t = useTranslations("common");
   return (
-    <div className="flex min-h-dvh items-center justify-center text-brand" aria-busy="true" aria-label="Chargement">
+    <div className="flex min-h-dvh items-center justify-center text-brand" aria-busy="true" aria-label={t("loading")}>
       <Spinner className="size-6" />
     </div>
   );
@@ -97,12 +102,13 @@ function FullPageMessage({
   retry?: () => void;
   action?: { label: string; onClick: () => void };
 }) {
+  const t = useTranslations("common");
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center px-6 text-center">
       <h1 className="text-[22px] font-semibold text-ink">{title}</h1>
       <p className="mt-2 max-w-[48ch] text-ink-2">{detail}</p>
       <div className="mt-6">
-        {retry && <Button onClick={retry}>Réessayer</Button>}
+        {retry && <Button onClick={retry}>{t("retry")}</Button>}
         {action && <Button onClick={action.onClick}>{action.label}</Button>}
       </div>
     </div>

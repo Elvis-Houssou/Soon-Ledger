@@ -16,6 +16,7 @@ from soon_ledger.modules.audit import public as audit
 from soon_ledger.modules.organizations import repository as repo
 from soon_ledger.modules.organizations.domain import (
     INVITATION_TTL,
+    RESERVED_SLUGS,
     SLUG_RE,
     InvitationStatus,
     MemberState,
@@ -60,6 +61,8 @@ async def create_organization(
 ) -> MembershipView:
     if not SLUG_RE.match(slug):
         raise DomainError("INVALID_SLUG", "Identifiant : lettres minuscules, chiffres et tirets.")
+    if slug in RESERVED_SLUGS:
+        raise Conflict("SLUG_TAKEN", "Cet identifiant d'organisation est déjà pris.")
     org_id = uuid7()
     await set_request_context(session, org_id, admin_user_id)
     org = Organization(id=org_id, name=name.strip(), slug=slug, timezone=timezone)

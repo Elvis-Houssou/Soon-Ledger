@@ -8,13 +8,7 @@ export type Member = Schemas["MemberOut"];
 export type Invitation = Schemas["InvitationOut"];
 export type Role = Member["roles"][number];
 
-export const ROLE_LABELS: Record<Role, string> = {
-  admin: "Admin",
-  decider: "Décideur",
-  manager: "Manager",
-  member: "Membre",
-};
-export const ROLES = Object.keys(ROLE_LABELS) as Role[];
+export const ROLES: Role[] = ["admin", "decider", "manager", "member"];
 
 const keys = {
   org: (id: string) => ["org", id] as const,

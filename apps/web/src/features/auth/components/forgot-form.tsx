@@ -1,7 +1,7 @@
 "use client";
 
 import { MailCheck } from "lucide-react";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
 import { Reveal } from "@/components/motion/reveal";
 import { Alert } from "@/components/ui/alert";
@@ -11,8 +11,10 @@ import { api, errorMessage, unwrap } from "@/lib/api";
 import { forgotSchema, validate, type FieldErrors } from "../forms";
 import { AuthHeading } from "./auth-frame";
 import { useShake } from "./use-shake";
+import { Link } from "@/i18n/navigation";
 
 export function ForgotForm() {
+  const t = useTranslations("auth");
   const [email, setEmail] = useState("");
   const [errors, setErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
@@ -22,7 +24,7 @@ export function ForgotForm() {
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    const { data, errors } = validate(forgotSchema, { email });
+    const { data, errors } = validate(forgotSchema, { email }, t);
     setErrors(errors);
     if (!data) return shake();
     setPending(true);
@@ -45,20 +47,17 @@ export function ForgotForm() {
           <MailCheck className="size-6" aria-hidden />
         </div>
         <AuthHeading
-          title="Vérifiez votre boîte mail"
-          subtitle={
-            <>
-              Si un compte existe pour <strong className="text-ink">{sentTo}</strong>, un lien de réinitialisation vient
-              d&apos;y être envoyé. Il est valable 15 minutes.
-            </>
-          }
+          title={t("forgot.sentTitle")}
+          subtitle={t.rich("forgot.sentBody", { email: sentTo, b: (chunks) => <strong className="text-ink">{chunks}</strong> })}
         />
         <p data-reveal className="gsap-hidden text-[14px] text-ink-2">
-          Rien reçu ? Regardez dans les indésirables, ou{" "}
-          <button type="button" onClick={() => setSentTo(null)} className="font-medium text-brand hover:underline">
-            renvoyez le lien
-          </button>
-          .
+          {t.rich("forgot.nothing", {
+            resend: (chunks) => (
+              <button type="button" onClick={() => setSentTo(null)} className="font-medium text-brand hover:underline">
+                {chunks}
+              </button>
+            ),
+          })}
         </p>
       </Reveal>
     );
@@ -66,21 +65,21 @@ export function ForgotForm() {
 
   return (
     <Reveal>
-      <AuthHeading title="Mot de passe oublié" subtitle="Indiquez votre e-mail : nous vous envoyons un lien pour en choisir un nouveau." />
+      <AuthHeading title={t("forgot.title")} subtitle={t("forgot.subtitle")} />
       <form ref={ref} onSubmit={submit} noValidate className="space-y-4">
         {formError && <Alert>{formError}</Alert>}
         <div data-reveal className="gsap-hidden">
-          <Field label="E-mail professionnel" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} error={errors.email} />
+          <Field label={t("email")} type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} error={errors.email} />
         </div>
         <div data-reveal className="gsap-hidden pt-2">
           <Button type="submit" loading={pending} className="w-full">
-            Envoyer le lien
+            {t("forgot.submit")}
           </Button>
         </div>
       </form>
       <p data-reveal className="gsap-hidden mt-8 text-center text-[14px]">
         <Link href="/login" className="font-medium text-brand hover:underline">
-          Retour à la connexion
+          {t("forgot.backToLogin")}
         </Link>
       </p>
     </Reveal>

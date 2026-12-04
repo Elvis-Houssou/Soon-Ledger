@@ -14,7 +14,6 @@ export type ReviewBoard = Schemas["ReviewBoard"];
 export type QueueItem = Schemas["QueueItem"];
 export type PendingAlternative = Schemas["PendingAlternative"];
 
-export const KIND_LABELS: Record<ProofKind, string> = { link: "Lien", file: "Fichier", text: "Texte", checklist: "Checklist" };
 export const KINDS: ProofKind[] = ["link", "file", "text", "checklist"];
 
 const proofsKey = (org: string, task: string) => ["org", org, "tasks", task, "proofs"] as const;
@@ -101,8 +100,8 @@ export async function uploadFile(org: string, file: File, onProgress: (ratio: nu
     const xhr = new XMLHttpRequest();
     xhr.open("PUT", started.upload_url);
     xhr.upload.onprogress = (e) => e.lengthComputable && onProgress(e.loaded / e.total);
-    xhr.onload = () => (xhr.status < 300 ? resolve() : reject(new Error("L'envoi du fichier a échoué.")));
-    xhr.onerror = () => reject(new Error("L'envoi du fichier a échoué. Vérifiez votre connexion."));
+    xhr.onload = () => (xhr.status < 300 ? resolve() : reject(new Error(`upload failed: HTTP ${xhr.status}`)));
+    xhr.onerror = () => reject(new Error("upload failed: network"));
     xhr.send(file);
   });
   return unwrap(api.POST("/api/v1/orgs/{org_id}/files/{file_id}/confirm", { params: { path: { org_id: org, file_id: started.id } } }));

@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
 import { Reveal } from "@/components/motion/reveal";
 import { Alert } from "@/components/ui/alert";
@@ -11,9 +11,11 @@ import { api, errorMessage, unwrap } from "@/lib/api";
 import { resetSchema, validate, type FieldErrors } from "../forms";
 import { AuthHeading } from "./auth-frame";
 import { useShake } from "./use-shake";
+import { Link, useRouter } from "@/i18n/navigation";
 
 export function ResetForm() {
   const { token } = useParams<{ token: string }>();
+  const t = useTranslations("auth");
   const router = useRouter();
   const [values, setValues] = useState({ password: "", confirm: "" });
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -23,7 +25,7 @@ export function ResetForm() {
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    const { data, errors } = validate(resetSchema, values);
+    const { data, errors } = validate(resetSchema, values, t);
     setErrors(errors);
     if (!data) return shake();
     setPending(true);
@@ -40,29 +42,29 @@ export function ResetForm() {
 
   return (
     <Reveal>
-      <AuthHeading title="Nouveau mot de passe" subtitle="Tous vos appareils seront déconnectés : reconnectez-vous ensuite." />
+      <AuthHeading title={t("reset.title")} subtitle={t("reset.subtitle")} />
       <form ref={ref} onSubmit={submit} noValidate className="space-y-4">
         {formError && (
           <Alert>
             {formError}{" "}
             <Link href="/forgot-password" className="font-medium underline">
-              Demander un nouveau lien
+              {t("reset.requestNew")}
             </Link>
           </Alert>
         )}
         <div data-reveal className="gsap-hidden">
           <PasswordField
-            label="Nouveau mot de passe"
+            label={t("reset.newPassword")}
             autoComplete="new-password"
             value={values.password}
             onChange={(e) => setValues({ ...values, password: e.target.value })}
             error={errors.password}
-            hint="Au moins 10 caractères, avec des lettres et des chiffres ou symboles."
+            hint={t("passwordHint")}
           />
         </div>
         <div data-reveal className="gsap-hidden">
           <PasswordField
-            label="Confirmer le mot de passe"
+            label={t("reset.confirm")}
             autoComplete="new-password"
             value={values.confirm}
             onChange={(e) => setValues({ ...values, confirm: e.target.value })}
@@ -71,7 +73,7 @@ export function ResetForm() {
         </div>
         <div data-reveal className="gsap-hidden pt-2">
           <Button type="submit" loading={pending} className="w-full">
-            Enregistrer le mot de passe
+            {t("reset.submit")}
           </Button>
         </div>
       </form>

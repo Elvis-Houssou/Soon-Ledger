@@ -1,8 +1,7 @@
 "use client";
 
 import { ArrowLeft, CalendarDays, CheckCircle2, ChevronRight, CircleCheck, ExternalLink, History, Info, Layers, ListChecks, MessageCircle, MessageCircleQuestion, Undo2 } from "lucide-react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { useWorkspace } from "@/components/layout/workspace";
 import { gsap, prefersReducedMotion, useGSAP } from "@/components/motion/gsap";
@@ -14,14 +13,16 @@ import { useProofs, useReviewBoard, type Proofs } from "@/features/proofs/querie
 import { FieldError } from "@/features/tasks/components/create-task-panel";
 import { Avatar, StatusBadge, usePeople } from "@/features/tasks/components/bits";
 import { formatDateTime, formatDay, relativeDay, useReview, useTask, type Task } from "@/features/tasks/queries";
+import { Link, useRouter } from "@/i18n/navigation";
 
 type Outcome = "validated" | "changes_requested" | "question";
 type People = ReturnType<typeof usePeople>;
 
-const OPTIONS: { value: Outcome; title: string; detail: string; icon: typeof CircleCheck; tone: string; field?: { label: string; required: boolean } }[] = [
-  { value: "validated", title: "Valider la tâche", detail: "La tâche est conforme et peut être clôturée.", icon: CircleCheck, tone: "success", field: { label: "Commentaire (facultatif)", required: false } },
-  { value: "changes_requested", title: "Demander une correction", detail: "La tâche est partiellement conforme et doit être ajustée.", icon: Undo2, tone: "warning", field: { label: "Que faut-il corriger ?", required: true } },
-  { value: "question", title: "Poser une question", detail: "Demander un complément d'information à l'assigné.", icon: MessageCircleQuestion, tone: "info", field: { label: "Votre question", required: true } },
+// Textes : messages review.opt.<value>.{title,detail,field}.
+const OPTIONS: { value: Outcome; icon: typeof CircleCheck; tone: string; required: boolean }[] = [
+  { value: "validated", icon: CircleCheck, tone: "success", required: false },
+  { value: "changes_requested", icon: Undo2, tone: "warning", required: true },
+  { value: "question", icon: MessageCircleQuestion, tone: "info", required: true },
 ];
 // Vert, ambre, bleu : jamais de rouge pour une correction (spec 14, § 8.3).
 const TONES: Record<string, { on: string; icon: string; dot: string }> = {
@@ -29,10 +30,11 @@ const TONES: Record<string, { on: string; icon: string; dot: string }> = {
   warning: { on: "border-[#F59E0B] bg-[#FFFBEB]", icon: "bg-[#FEF3C7] text-warning", dot: "border-[#F59E0B] after:bg-[#F59E0B]" },
   info: { on: "border-brand bg-[#EFF6FF]", icon: "bg-[#DBEAFE] text-brand", dot: "border-brand after:bg-brand" },
 };
-const OUTCOME_TEXT: Record<Outcome, string> = { validated: "Validée", changes_requested: "Correction demandée", question: "Question posée" };
 
 /** Écran 14 : critères, preuves version par version, message de l'assigné, décision tracée. */
 export function TaskReview({ taskId }: { taskId: string }) {
+  const tv = useTranslations("review");
+  const td = useTranslations("detail");
   const { orgId, slug, me, membership } = useWorkspace();
   const task = useTask(orgId, taskId);
   const proofs = useProofs(orgId, taskId);
@@ -75,10 +77,10 @@ export function TaskReview({ taskId }: { taskId: string }) {
   if ((task.isError && !t) || proofs.isError) {
     return (
       <div className="mx-auto max-w-md py-24 text-center">
-        <p className="text-[17px] font-semibold text-ink">Revue indisponible</p>
+        <p className="text-[17px] font-semibold text-ink">{tv("unavailable")}</p>
         <p className="mt-1 text-[14px] text-ink-2">{errorMessage(task.error ?? proofs.error)}</p>
         <Link href={`/${slug}/reviews`} className="mt-5 inline-flex text-[14px] font-medium text-brand hover:underline">
-          Retour aux revues
+          {tv("backToReviews")}
         </Link>
       </div>
     );
@@ -93,13 +95,13 @@ export function TaskReview({ taskId }: { taskId: string }) {
 
   return (
     <div ref={root} className="pb-10">
-      <nav aria-label="Fil d'Ariane" className="v-crumb flex items-center gap-3 text-[14px] text-ink-2">
+      <nav aria-label={td("breadcrumb")} className="v-crumb flex items-center gap-3 text-[14px] text-ink-2">
         <Link href={`/${slug}/reviews`} className="inline-flex h-9 items-center gap-2 rounded-button border border-line bg-surface px-3 font-medium text-ink transition-colors hover:bg-surface-2">
           <ArrowLeft className="size-4" aria-hidden />
-          Retour
+          {tv("back")}
         </Link>
         <Link href={`/${slug}/reviews`} className="hover:text-brand">
-          Revues
+          {tv("reviews")}
         </Link>
         <ChevronRight className="size-3.5 text-ink-3" aria-hidden />
         <span aria-current="page" className="truncate text-ink">
@@ -109,21 +111,21 @@ export function TaskReview({ taskId }: { taskId: string }) {
 
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <h1 className="v-title text-[28px] font-bold tracking-[-0.02em] text-ink">{t.title}</h1>
-        <span className="v-badge">{t.status === "submitted" ? <span className="inline-flex h-7 items-center rounded-full bg-[#F3E8FF] px-3 text-[14px] font-medium text-[#7E22CE]">Soumise pour validation</span> : <StatusBadge status={t.status} />}</span>
+        <span className="v-badge">{t.status === "submitted" ? <span className="inline-flex h-7 items-center rounded-full bg-[#F3E8FF] px-3 text-[14px] font-medium text-[#7E22CE]">{tv("submittedForApproval")}</span> : <StatusBadge status={t.status} />}</span>
       </div>
       <div className="v-meta mt-3 flex flex-wrap items-center gap-x-6 gap-y-3">
         {current && (
           <span className="flex items-center gap-2.5">
             <Avatar name={people.name(current.submitted_by)} size={36} />
             <span className="text-[14px] leading-tight text-ink-2">
-              Soumise par <strong className="font-semibold text-ink">{people.name(current.submitted_by)}</strong>
-              <span className="block">le {formatDateTime(current.created_at)}</span>
+              {tv.rich("submittedBy", { name: people.name(current.submitted_by), b: (chunks) => <strong className="font-semibold text-ink">{chunks}</strong> })}
+              <span className="block">{tv("on", { date: formatDateTime(current.created_at) })}</span>
             </span>
           </span>
         )}
         <span className="flex items-center gap-2 text-[14px] text-ink-2">
           <CalendarDays className="size-4" aria-hidden />
-          Échéance :
+          {tv("due")}
           <span className={`rounded-md px-2 py-0.5 font-medium ${t.is_overdue ? "bg-[#FEF3C7] text-[#92400E]" : "bg-[#EFF6FF] text-ink"}`}>
             {formatDay(t.due_date)} — {relativeDay(t.due_date)}
           </span>
@@ -131,27 +133,27 @@ export function TaskReview({ taskId }: { taskId: string }) {
         {submissions.length > 1 && <VersionPicker versions={submissions.map((s) => s.version)} value={current!.version} onChange={setVersion} />}
         <Link href={`/${slug}/tasks/${t.id}`} className="ml-auto inline-flex items-center gap-1.5 text-[14px] font-medium text-brand hover:underline">
           <ExternalLink className="size-4" aria-hidden />
-          Voir la tâche
+          {tv("viewTask")}
         </Link>
       </div>
 
       <div className="mt-5 grid items-start gap-5 min-[1200px]:grid-cols-[260px_minmax(0,1fr)_340px]">
         <div className="v-left space-y-5">
           <Criteria criteria={t.criteria} />
-          <Card icon={MessageCircle} title={assignee === "—" ? "Message de l'assigné" : `Message de ${assignee}`}>
+          <Card icon={MessageCircle} title={assignee === "—" ? tv("assigneeMessage") : tv("messageFrom", { name: assignee })}>
             <Swap k={current?.version ?? 0}>
-              <p className="rounded-input bg-surface-2 px-3.5 py-3 text-[14px] whitespace-pre-line text-ink">{current?.message || "Aucun message joint à cette soumission."}</p>
+              <p className="rounded-input bg-surface-2 px-3.5 py-3 text-[14px] whitespace-pre-line text-ink">{current?.message || tv("noMessage")}</p>
             </Swap>
           </Card>
         </div>
 
         <section className="v-center rounded-card border border-line bg-surface p-5">
-          <h2 className="text-[18px] font-semibold text-ink">Preuves attendues et soumises</h2>
-          <p className="mt-0.5 mb-4 text-[13.5px] text-ink-2">Consultez les preuves fournies et vérifiez qu&apos;elles répondent aux exigences.</p>
+          <h2 className="text-[18px] font-semibold text-ink">{tv("proofsTitle")}</h2>
+          <p className="mt-0.5 mb-4 text-[13.5px] text-ink-2">{tv("proofsHint")}</p>
           {!isLatest && (
             <p className="v-prev mb-3 inline-flex items-center gap-2 rounded-md bg-surface-2 px-2.5 py-1 text-[13px] text-ink-2">
               <Layers className="size-3.5" aria-hidden />
-              Version précédente (v{current!.version})
+              {tv("previous", { version: current!.version })}
             </p>
           )}
           <Swap k={current?.version ?? 0}>
@@ -163,13 +165,9 @@ export function TaskReview({ taskId }: { taskId: string }) {
           {canReview && (t.status === "submitted" || decided) ? (
             <Decision task={t} onDecided={() => setDecided(true)} />
           ) : (
-            <Card icon={Info} title="Votre décision">
+            <Card icon={Info} title={tv("yourDecision")}>
               <p className="text-[14px] text-ink-2">
-                {isAssignee
-                  ? "Vous ne pouvez pas décider d'un dossier qui vous concerne."
-                  : t.status !== "submitted"
-                    ? "Cette tâche n'est pas en attente de revue."
-                    : "Seul le créateur de la tâche, son reviewer ou un décideur peut trancher."}
+                {tv(isAssignee ? "selfReview" : t.status !== "submitted" ? "notPending" : "notAllowed")}
               </p>
             </Card>
           )}
@@ -207,16 +205,17 @@ function Swap({ k, children }: { k: number; children: ReactNode }) {
 }
 
 function VersionPicker({ versions, value, onChange }: { versions: number[]; value: number; onChange: (v: number) => void }) {
+  const tv = useTranslations("review");
   const toast = useToast();
   return (
-    <div role="radiogroup" aria-label="Version de la soumission" className="inline-flex rounded-button border border-line bg-surface p-0.5">
+    <div role="radiogroup" aria-label={tv("versionLabel")} className="inline-flex rounded-button border border-line bg-surface p-0.5">
       {versions.map((v) => (
         <button
           key={v}
           type="button"
           role="radio"
           aria-checked={v === value}
-          onClick={() => v !== value && (onChange(v), toast(`Version v${v} affichée.`, "info"))}
+          onClick={() => v !== value && (onChange(v), toast(tv("versionShown", { version: v }), "info"))}
           className={`h-8 rounded-[7px] px-3 text-[13.5px] font-medium transition-colors duration-200 ${v === value ? "bg-[#EFF6FF] text-[#1E3A8A]" : "text-ink-2 hover:text-ink"}`}
         >
           v{v}
@@ -227,6 +226,7 @@ function VersionPicker({ versions, value, onChange }: { versions: number[]; valu
 }
 
 function Criteria({ criteria }: { criteria: string[] }) {
+  const tv = useTranslations("review");
   const root = useRef<HTMLElement>(null);
   const [checked, setChecked] = useState<Set<number>>(new Set());
   const toggle = (i: number, el: HTMLElement) => {
@@ -245,11 +245,11 @@ function Criteria({ criteria }: { criteria: string[] }) {
     <section ref={root} className="rounded-card border border-line bg-surface p-5">
       <h2 className="flex items-center gap-2 text-[17px] font-semibold text-ink">
         <ListChecks className="size-5 text-ink-2" aria-hidden />
-        Critères de réussite
+        {tv("criteria")}
       </h2>
       {criteria.length ? (
         <>
-          <p className="mt-1 text-[13.5px] text-ink-2">Vérifiez si les critères ci-dessous sont respectés pour cette tâche.</p>
+          <p className="mt-1 text-[13.5px] text-ink-2">{tv("criteriaHint")}</p>
           <ul className="mt-3 space-y-2">
             {criteria.map((c, i) => {
               const on = checked.has(i);
@@ -265,19 +265,22 @@ function Criteria({ criteria }: { criteria: string[] }) {
           </ul>
           <p className="mt-3 text-center">
             <span className="c-count inline-block rounded-full bg-[#EFF6FF] px-3 py-1 text-[13.5px] font-medium text-[#1E3A8A]">
-              {checked.size} sur {criteria.length} vérifié{checked.size > 1 ? "s" : ""}
+              {tv("checked", { done: checked.size, total: criteria.length })}
             </span>
           </p>
-          <p className="mt-2 text-center text-[12px] text-ink-3">Aide à la revue, non enregistrée.</p>
+          <p className="mt-2 text-center text-[12px] text-ink-3">{tv("notSaved")}</p>
         </>
       ) : (
-        <p className="mt-2 text-[14px] text-ink-2">Aucun critère défini pour cette tâche.</p>
+        <p className="mt-2 text-[14px] text-ink-2">{tv("noCriteria")}</p>
       )}
     </section>
   );
 }
 
 function Decision({ task, onDecided }: { task: Task; onDecided: () => void }) {
+  const tv = useTranslations("review");
+  const tl = useTranslations("labels");
+  const tc = useTranslations("common");
   const { orgId, slug } = useWorkspace();
   const router = useRouter();
   const toast = useToast();
@@ -290,7 +293,7 @@ function Decision({ task, onDecided }: { task: Task; onDecided: () => void }) {
   const [done, setDone] = useState<Outcome | null>(null);
   const option = OPTIONS.find((o) => o.value === outcome)!;
   const reason = reasons[outcome].trim();
-  const missing = option.field?.required && !reason ? (outcome === "question" ? "Écrivez votre question." : "Indiquez ce qu'il faut corriger.") : undefined;
+  const missing = option.required && !reason ? tv(outcome === "question" ? "errQuestion" : "errFix") : undefined;
   // Tâche suivante : déterminée par la file actualisée, jamais supposée.
   const next = board.data?.to_review.find((i) => i.task_id !== task.id);
 
@@ -332,7 +335,7 @@ function Decision({ task, onDecided }: { task: Task; onDecided: () => void }) {
       { task: task.id, outcome, reason: reason || undefined },
       {
         onSuccess: () => {
-          toast("Décision enregistrée avec succès.");
+          toast(tv("saved"));
           setDone(outcome);
         },
         onError: (e) => toast(errorMessage(e), "error"),
@@ -344,24 +347,24 @@ function Decision({ task, onDecided }: { task: Task; onDecided: () => void }) {
     return (
       <section ref={root} className="k-done rounded-card border border-line bg-surface p-6 text-center" aria-live="polite">
         <CheckCircle2 className="k-done-icon mx-auto size-12 text-success" aria-hidden />
-        <p className="k-done-text mt-3 text-[17px] font-semibold text-ink">Décision enregistrée</p>
+        <p className="k-done-text mt-3 text-[17px] font-semibold text-ink">{tv("doneTitle")}</p>
         <p className="k-done-text mt-1 text-[14px] text-ink-2">
-          {OUTCOME_TEXT[done]}. La décision et son motif restent dans l&apos;historique de la tâche.
+          {tv("doneBody", { outcome: tl(`outcome.${done}`) })}
         </p>
         <div className="k-done-cta mt-5 flex flex-wrap justify-center gap-2">
           <Button variant="secondary" onClick={() => router.push(`/${slug}/reviews`)}>
-            Retour à la file
+            {tv("backToQueue")}
           </Button>
-          {next && <Button onClick={() => router.push(`/${slug}/reviews/${next.task_id}`)}>Tâche suivante</Button>}
+          {next && <Button onClick={() => router.push(`/${slug}/reviews/${next.task_id}`)}>{tv("nextTask")}</Button>}
         </div>
       </section>
     );
 
   return (
     <section ref={root} className="rounded-card border border-line bg-surface p-5">
-      <h2 className="text-[18px] font-semibold text-ink">Votre décision</h2>
-      <p className="mt-0.5 text-[13.5px] text-ink-2">Choisissez la décision à appliquer à cette tâche.</p>
-      <div role="radiogroup" aria-label="Décision" className="mt-4 space-y-3">
+      <h2 className="text-[18px] font-semibold text-ink">{tv("yourDecision")}</h2>
+      <p className="mt-0.5 text-[13.5px] text-ink-2">{tv("chooseDecision")}</p>
+      <div role="radiogroup" aria-label={tv("decision")} className="mt-4 space-y-3">
         {OPTIONS.map((o) => {
           const on = o.value === outcome;
           const tone = TONES[o.tone];
@@ -376,15 +379,15 @@ function Decision({ task, onDecided }: { task: Task; onDecided: () => void }) {
                   <o.icon className="size-[18px]" aria-hidden />
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-[15px] font-semibold text-ink">{o.title}</span>
-                  <span className="block text-[13px] text-ink-2">{o.detail}</span>
+                  <span className="block text-[15px] font-semibold text-ink">{tv(`opt.${o.value}.title`)}</span>
+                  <span className="block text-[13px] text-ink-2">{tv(`opt.${o.value}.detail`)}</span>
                 </span>
               </button>
-              {on && o.field && (
+              {on && (
                 <div className="k-field overflow-hidden px-3.5 pb-3.5">
                   <label htmlFor={`k-${o.value}`} className="block text-[13.5px] font-semibold text-ink">
-                    {o.field.label}
-                    {o.field.required && <span className="text-danger-text"> *</span>}
+                    {tv(`opt.${o.value}.field`)}
+                    {o.required && <span className="text-danger-text"> *</span>}
                   </label>
                   <textarea
                     id={`k-${o.value}`}
@@ -404,42 +407,46 @@ function Decision({ task, onDecided }: { task: Task; onDecided: () => void }) {
         })}
       </div>
       <Button className="mt-4 h-12 w-full text-[16px] active:scale-[0.98]" onClick={send} loading={review.isPending}>
-        {review.isPending ? "Envoi…" : "Envoyer la décision"}
+        {review.isPending ? tc("sending") : tv("send")}
       </Button>
       <p className="mt-3 flex items-center gap-1.5 text-[12.5px] text-ink-2">
         <Info className="size-3.5 shrink-0" aria-hidden />
-        La décision et son motif restent dans l&apos;historique de la tâche.
+        {tv("historyNote")}
       </p>
     </section>
   );
 }
 
 function PastReviews({ proofs, people }: { proofs: Proofs; people: People }) {
+  const tv = useTranslations("review");
+  const tl = useTranslations("labels");
+  const td = useTranslations("detail");
   const reviews = [...proofs.reviews].sort((a, b) => b.created_at.localeCompare(a.created_at));
   return (
-    <Card icon={History} title="Revues précédentes">
+    <Card icon={History} title={tv("past")}>
       {reviews.length ? (
         <ol className="space-y-3">
           {reviews.map((r) => (
             <li key={r.id} className="flex gap-2.5 text-[14px]">
               <span className="mt-2 size-2 shrink-0 rounded-full bg-[#94A3B8]" aria-hidden />
               <span className="text-ink">
-                <strong className="font-semibold">{formatDay(r.created_at.slice(0, 10))}</strong> — {OUTCOME_TEXT[r.outcome]} (v{r.version}) par <strong className="font-semibold">{people.name(r.reviewer_id)}</strong>
-                {r.reason && <span className="mt-0.5 block text-ink-2">« {r.reason} »</span>}
+                {tv.rich("pastLine", { date: formatDay(r.created_at.slice(0, 10)), outcome: tl(`outcome.${r.outcome}`), version: r.version, name: people.name(r.reviewer_id), b: (chunks) => <strong className="font-semibold">{chunks}</strong> })}
+                {r.reason && <span className="mt-0.5 block text-ink-2">{td("quoted", { text: r.reason })}</span>}
               </span>
             </li>
           ))}
         </ol>
       ) : (
-        <p className="text-[14px] text-ink-2">Première revue de cette tâche.</p>
+        <p className="text-[14px] text-ink-2">{tv("firstReview")}</p>
       )}
     </Card>
   );
 }
 
 function ReviewSkeleton() {
+  const tv = useTranslations("review");
   return (
-    <div aria-busy="true" aria-label="Chargement de la revue">
+    <div aria-busy="true" aria-label={tv("loading")}>
       <span className="sl-shimmer block h-9 w-56 rounded" />
       <span className="sl-shimmer mt-4 block h-8 w-[50%] rounded" />
       <span className="sl-shimmer mt-3 block h-10 w-[40%] rounded" />

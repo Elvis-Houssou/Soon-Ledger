@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { gsap, prefersReducedMotion, useGSAP } from "@/components/motion/gsap";
 import { Button } from "@/components/ui/button";
@@ -28,6 +29,8 @@ export function useReasonPrompt() {
 }
 
 function ReasonDialog({ title, label, cta, side = false, onDone }: Ask & { onDone: (reason: string | null) => void }) {
+  const t = useTranslations("tasks");
+  const tc = useTranslations("common");
   const root = useRef<HTMLDivElement>(null);
   const [reason, setReason] = useState("");
   const tooShort = reason.trim().length < 3;
@@ -83,10 +86,10 @@ function ReasonDialog({ title, label, cta, side = false, onDone }: Ask & { onDon
           maxLength={2000}
           className="mt-1.5 w-full resize-none rounded-input border border-line bg-surface px-3 py-2 text-[14.5px] text-ink outline-none transition-[border-color,box-shadow] duration-200 focus:border-brand focus:shadow-[0_0_0_3px_rgb(37_99_235/0.15)]"
         />
-        <p className="mt-1 text-[12.5px] text-ink-2">Ce motif reste dans l&apos;historique de la tâche.</p>
+        <p className="mt-1 text-[12.5px] text-ink-2">{t("reasonHistory")}</p>
         <div className="mt-5 flex justify-end gap-2">
           <Button type="button" variant="secondary" onClick={() => close(null)}>
-            Retour
+            {tc("back")}
           </Button>
           <Button type="submit" disabled={tooShort}>
             {cta}

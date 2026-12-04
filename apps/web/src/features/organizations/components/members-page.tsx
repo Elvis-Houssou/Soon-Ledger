@@ -1,6 +1,7 @@
 "use client";
 
 import { MailPlus, UserRoundCheck, UserRoundX, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useRef, useState, type FormEvent } from "react";
 import { gsap, prefersReducedMotion, useGSAP } from "@/components/motion/gsap";
 import { Reveal } from "@/components/motion/reveal";
@@ -13,7 +14,6 @@ import { useShake } from "@/features/auth/components/use-shake";
 import { errorMessage } from "@/lib/api";
 import { z } from "zod";
 import {
-  ROLE_LABELS,
   ROLES,
   useInvitations,
   useInvite,
@@ -25,16 +25,11 @@ import {
   type Role,
 } from "../queries";
 
-const ROLE_HELP: Record<Role, string> = {
-  admin: "Gère l'organisation, les membres et les règles.",
-  decider: "Tranche les manquements.",
-  manager: "Revoit et valide le travail de l'équipe.",
-  member: "Reçoit et livre des tâches.",
-};
-
 type Feedback = { tone: "error" | "success"; text: string } | null;
 
 export function MembersPage() {
+  const t = useTranslations("members");
+  const tc = useTranslations("common");
   const { orgId, isAdmin, me } = useWorkspace();
   const members = useMembers(orgId);
   const invitations = useInvitations(orgId, isAdmin);
@@ -47,15 +42,15 @@ export function MembersPage() {
     <Reveal>
       <div data-reveal className="gsap-hidden mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-[28px] leading-tight font-semibold tracking-[-0.02em] text-ink">Membres</h1>
+          <h1 className="text-[28px] leading-tight font-semibold tracking-[-0.02em] text-ink">{t("title")}</h1>
           <p className="mt-1 text-[15px] text-ink-2">
-            {isAdmin ? "Invitez votre équipe et attribuez les rôles. Un changement de rôle s'applique immédiatement." : "Les personnes de votre organisation et leurs rôles."}
+            {t(isAdmin ? "subtitleAdmin" : "subtitle")}
           </p>
         </div>
         {isAdmin && !inviting && (
           <Button onClick={() => setInviting(true)}>
             <MailPlus className="size-4" aria-hidden />
-            Inviter un membre
+            {t("invite")}
           </Button>
         )}
       </div>
@@ -68,7 +63,7 @@ export function MembersPage() {
           onClose={() => setInviting(false)}
           onInvited={(inv) => {
             setJustInvited(inv.id);
-            setFeedback({ tone: "success", text: `Invitation envoyée à ${inv.email}.` });
+            setFeedback({ tone: "success", text: t("invited", { email: inv.email }) });
           }}
         />
       )}
@@ -77,7 +72,7 @@ export function MembersPage() {
         // Pas de data-reveal : cette section peut apparaître après l'entrée de la page (première invitation).
         <section className="mb-6 rounded-card border border-line bg-surface shadow-card" aria-labelledby="pending-title">
           <h2 id="pending-title" className="border-b border-line px-5 py-4 text-[16px] font-semibold text-ink">
-            Invitations en attente <span className="ml-1 font-normal text-ink-2">{pending.length}</span>
+            {t("pending")} <span className="ml-1 font-normal text-ink-2">{pending.length}</span>
           </h2>
           <ul className="divide-y divide-line">
             {pending.map((inv) => (
@@ -89,17 +84,17 @@ export function MembersPage() {
 
       <section data-reveal className="gsap-hidden rounded-card border border-line bg-surface shadow-card" aria-labelledby="members-title">
         <h2 id="members-title" className="border-b border-line px-5 py-4 text-[16px] font-semibold text-ink">
-          Équipe {members.data && <span className="ml-1 font-normal text-ink-2">{members.data.length}</span>}
+          {t("team")} {members.data && <span className="ml-1 font-normal text-ink-2">{members.data.length}</span>}
         </h2>
         {members.isError ? (
           <div className="p-6 text-center">
             <p className="text-ink-2">{errorMessage(members.error)}</p>
             <Button variant="secondary" className="mt-3" onClick={() => members.refetch()}>
-              Réessayer
+              {tc("retry")}
             </Button>
           </div>
         ) : !members.data ? (
-          <ul aria-busy="true" aria-label="Chargement des membres" className="animate-pulse divide-y divide-line motion-reduce:animate-none">
+          <ul aria-busy="true" aria-label={t("loading")} className="animate-pulse divide-y divide-line motion-reduce:animate-none">
             {[0, 1, 2].map((i) => (
               <li key={i} className="flex items-center gap-3 px-5 py-4">
                 <span className="size-10 rounded-full bg-surface-2" />
@@ -120,6 +115,7 @@ export function MembersPage() {
 }
 
 function FeedbackBanner({ feedback, onClose }: { feedback: NonNullable<Feedback>; onClose: () => void }) {
+  const t = useTranslations("members");
   const root = useRef<HTMLDivElement>(null);
   useGSAP(
     () => {
@@ -130,7 +126,7 @@ function FeedbackBanner({ feedback, onClose }: { feedback: NonNullable<Feedback>
   return (
     <div ref={root} className="relative mb-6">
       <Alert tone={feedback.tone}>{feedback.text}</Alert>
-      <button type="button" onClick={onClose} aria-label="Fermer le message" className="absolute top-2 right-2 rounded p-1 text-ink-2 hover:text-ink">
+      <button type="button" onClick={onClose} aria-label={t("closeMessage")} className="absolute top-2 right-2 rounded p-1 text-ink-2 hover:text-ink">
         <X className="size-4" aria-hidden />
       </button>
     </div>
@@ -138,8 +134,10 @@ function FeedbackBanner({ feedback, onClose }: { feedback: NonNullable<Feedback>
 }
 
 function RoleChips({ value, onToggle, disabled }: { value: Role[]; onToggle: (role: Role) => void; disabled?: boolean }) {
+  const t = useTranslations("members");
+  const tl = useTranslations("labels");
   return (
-    <div className="flex flex-wrap gap-1.5" role="group" aria-label="Rôles">
+    <div className="flex flex-wrap gap-1.5" role="group" aria-label={t("roles")}>
       {ROLES.map((role) => {
         const on = value.includes(role);
         return (
@@ -148,13 +146,13 @@ function RoleChips({ value, onToggle, disabled }: { value: Role[]; onToggle: (ro
             type="button"
             disabled={disabled}
             aria-pressed={on}
-            title={ROLE_HELP[role]}
+            title={t(`roleHelp.${role}`)}
             onClick={() => onToggle(role)}
             className={`h-8 rounded-full border px-3 text-[13px] font-medium transition-[background-color,border-color,color,transform] duration-200 ease-sl active:scale-95 disabled:cursor-default ${
               on ? "border-brand bg-[#EFF6FF] text-[#1D4ED8]" : "border-line text-ink-2 enabled:hover:border-ink-3 enabled:hover:text-ink"
             }`}
           >
-            {ROLE_LABELS[role]}
+            {tl(`role.${role}`)}
           </button>
         );
       })}
@@ -162,9 +160,11 @@ function RoleChips({ value, onToggle, disabled }: { value: Role[]; onToggle: (ro
   );
 }
 
-const inviteSchema = z.object({ email: z.email("Adresse e-mail invalide.") });
+const inviteSchema = z.object({ email: z.email() });
 
 function InvitePanel({ orgId, onClose, onInvited }: { orgId: string; onClose: () => void; onInvited: (inv: Invitation) => void }) {
+  const t = useTranslations("members");
+  const tc = useTranslations("common");
   const invite = useInvite(orgId);
   const [email, setEmail] = useState("");
   const [roles, setRoles] = useState<Role[]>(["member"]);
@@ -181,11 +181,11 @@ function InvitePanel({ orgId, onClose, onInvited }: { orgId: string; onClose: ()
     event.preventDefault();
     const parsed = inviteSchema.safeParse({ email });
     if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message);
+      setError(t("invalidEmail"));
       return shake();
     }
     if (roles.length === 0) {
-      setError("Choisissez au moins un rôle.");
+      setError(t("pickRole"));
       return shake();
     }
     setError(undefined);
@@ -205,26 +205,26 @@ function InvitePanel({ orgId, onClose, onInvited }: { orgId: string; onClose: ()
       <form ref={ref} onSubmit={submit} noValidate className="rounded-card border border-brand/30 bg-surface p-5 shadow-card">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h2 className="text-[16px] font-semibold text-ink">Inviter un membre</h2>
-            <p className="mt-0.5 text-[14px] text-ink-2">Un e-mail part avec un lien valable 7 jours.</p>
+            <h2 className="text-[16px] font-semibold text-ink">{t("invite")}</h2>
+            <p className="mt-0.5 text-[14px] text-ink-2">{t("inviteHint")}</p>
           </div>
-          <button type="button" onClick={onClose} aria-label="Fermer" className="rounded p-1 text-ink-2 hover:text-ink">
+          <button type="button" onClick={onClose} aria-label={tc("close")} className="rounded p-1 text-ink-2 hover:text-ink">
             <X className="size-4" aria-hidden />
           </button>
         </div>
         <div className="mt-4 grid gap-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-start">
-          <Field label="E-mail" type="email" autoComplete="off" value={email} onChange={(e) => setEmail(e.target.value)} error={error} />
+          <Field label={t("email")} type="email" autoComplete="off" value={email} onChange={(e) => setEmail(e.target.value)} error={error} />
           <div>
-            <span className="mb-1.5 block text-[13.5px] font-medium text-ink">Rôles</span>
+            <span className="mb-1.5 block text-[13.5px] font-medium text-ink">{t("roles")}</span>
             <RoleChips value={roles} onToggle={(r) => setRoles((rs) => (rs.includes(r) ? rs.filter((x) => x !== r) : [...rs, r]))} />
           </div>
         </div>
         <div className="mt-5 flex justify-end gap-3">
           <Button type="button" variant="ghost" onClick={onClose}>
-            Annuler
+            {tc("cancel")}
           </Button>
           <Button type="submit" loading={invite.isPending}>
-            Envoyer l&apos;invitation
+            {t("send")}
           </Button>
         </div>
       </form>
@@ -232,12 +232,14 @@ function InvitePanel({ orgId, onClose, onInvited }: { orgId: string; onClose: ()
   );
 }
 
-function daysLeft(iso: string): string {
+function daysLeft(iso: string, t: (key: string, values?: Record<string, number>) => string): string {
   const days = Math.ceil((new Date(iso).getTime() - Date.now()) / 86_400_000);
-  return days <= 1 ? "expire dans moins d'un jour" : `expire dans ${days} jours`;
+  return days <= 1 ? t("expiresSoon") : t("expiresIn", { days });
 }
 
 function InvitationRow({ orgId, invitation, highlight, onError }: { orgId: string; invitation: Invitation; highlight: boolean; onError: (text: string) => void }) {
+  const t = useTranslations("members");
+  const tl = useTranslations("labels");
   const revoke = useRevokeInvitation(orgId);
   const row = useRef<HTMLLIElement>(null);
 
@@ -258,7 +260,7 @@ function InvitationRow({ orgId, invitation, highlight, onError }: { orgId: strin
       <div className="min-w-0 flex-1">
         <p className="truncate text-[14.5px] font-medium text-ink">{invitation.email}</p>
         <p className="text-[13px] text-ink-2">
-          {invitation.roles.map((r) => ROLE_LABELS[r]).join(", ")}, {daysLeft(invitation.expires_at)}
+          {invitation.roles.map((r) => tl(`role.${r}`)).join(", ")}, {daysLeft(invitation.expires_at, t)}
         </p>
       </div>
       <Button
@@ -266,13 +268,15 @@ function InvitationRow({ orgId, invitation, highlight, onError }: { orgId: strin
         loading={revoke.isPending}
         onClick={() => revoke.mutate(invitation.id, { onError: (e) => onError(errorMessage(e)) })}
       >
-        Annuler l&apos;invitation
+        {t("revoke")}
       </Button>
     </li>
   );
 }
 
 function MemberRow({ orgId, member, editable, isMe, onError }: { orgId: string; member: Member; editable: boolean; isMe: boolean; onError: (text: string) => void }) {
+  const t = useTranslations("members");
+  const tl = useTranslations("labels");
   const update = useUpdateMember(orgId);
   const deactivated = member.status === "deactivated";
   const mutate = (patch: { roles?: Role[]; status?: Member["status"] }) =>
@@ -280,7 +284,7 @@ function MemberRow({ orgId, member, editable, isMe, onError }: { orgId: string; 
 
   function toggle(role: Role) {
     const roles = member.roles.includes(role) ? member.roles.filter((r) => r !== role) : [...member.roles, role];
-    if (roles.length === 0) return onError("Un membre garde au moins un rôle.");
+    if (roles.length === 0) return onError(t("keepOneRole"));
     mutate({ roles });
   }
 
@@ -293,8 +297,8 @@ function MemberRow({ orgId, member, editable, isMe, onError }: { orgId: string; 
         <div className="min-w-0">
           <p className="truncate text-[14.5px] font-medium text-ink">
             {member.full_name}
-            {isMe && <span className="ml-2 text-[13px] font-normal text-ink-2">(vous)</span>}
-            {deactivated && <span className="ml-2 rounded-full bg-surface-2 px-2 py-0.5 text-[12px] font-medium text-ink-2">Désactivé</span>}
+            {isMe && <span className="ml-2 text-[13px] font-normal text-ink-2">{t("you")}</span>}
+            {deactivated && <span className="ml-2 rounded-full bg-surface-2 px-2 py-0.5 text-[12px] font-medium text-ink-2">{t("deactivated")}</span>}
           </p>
           <p className="truncate text-[13px] text-ink-2">{member.email}</p>
         </div>
@@ -307,14 +311,14 @@ function MemberRow({ orgId, member, editable, isMe, onError }: { orgId: string; 
             variant={deactivated ? "secondary" : "danger"}
             className="h-8 px-3 text-[13px]"
             onClick={() => mutate({ status: deactivated ? "active" : "deactivated" })}
-            aria-label={`${deactivated ? "Réactiver" : "Désactiver"} ${member.full_name}`}
+            aria-label={t("toggleLabel", { action: t(deactivated ? "reactivate" : "deactivate"), name: member.full_name })}
           >
             {deactivated ? <UserRoundCheck className="size-4" aria-hidden /> : <UserRoundX className="size-4" aria-hidden />}
-            {deactivated ? "Réactiver" : "Désactiver"}
+            {t(deactivated ? "reactivate" : "deactivate")}
           </Button>}
         </div>
       ) : (
-        <p className="text-[13.5px] text-ink-2">{member.roles.map((r) => ROLE_LABELS[r]).join(", ")}</p>
+        <p className="text-[13.5px] text-ink-2">{member.roles.map((r) => tl(`role.${r}`)).join(", ")}</p>
       )}
     </li>
   );

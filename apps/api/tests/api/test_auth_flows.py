@@ -121,6 +121,12 @@ async def test_identifiant_ou_email_deja_pris(client: AsyncClient) -> None:
             json={**ctx["body"], "email": f"{unique('x')}@exemple.com"},
         )
         assert (r.status_code, code(r)) == (409, "SLUG_TAKEN")
+        # « en » est une langue du site (/en/…) : identifiant réservé.
+        r = await other.post(
+            "/api/v1/auth/signup",
+            json={**ctx["body"], "organization_slug": "en", "email": f"{unique('y')}@exemple.com"},
+        )
+        assert (r.status_code, code(r)) == (409, "SLUG_TAKEN")
         r = await other.post(
             "/api/v1/auth/signup", json={**ctx["body"], "organization_slug": unique("org")}
         )

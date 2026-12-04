@@ -1,8 +1,7 @@
 "use client";
 
 import { ArrowLeftRight, ChevronDown, ClipboardList, ExternalLink, Folder, MessageCircle, UserRoundCog, X } from "lucide-react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { useWorkspace } from "@/components/layout/workspace";
 import { CountUp } from "@/components/motion/count-up";
@@ -10,9 +9,10 @@ import { gsap, prefersReducedMotion, useGSAP } from "@/components/motion/gsap";
 import { Button } from "@/components/ui/button";
 import { Dropdown } from "@/components/ui/menu";
 import { useToast } from "@/components/ui/toast";
-import { DUE_GROUPS, MOVE_LABELS, NEXT_STATUSES, STATUS_LABELS, dueGroup, useProjects, useUpdateTask, type Task, type TaskStatus } from "../queries";
+import { DUE_GROUPS, NEXT_STATUSES, STATUSES, dueGroup, useProjects, useUpdateTask, type Task, type TaskStatus } from "../queries";
 import { DueDate, Person, PriorityBadge, ProofCount, StatusBadge, usePeople } from "./bits";
 import { useMove } from "./use-move";
+import { Link, useRouter } from "@/i18n/navigation";
 
 const COLS = "grid grid-cols-[44px_minmax(220px,2.3fr)_minmax(130px,1.2fr)_minmax(130px,1.2fr)_118px_92px_116px_72px_96px] items-center";
 const GROUP_TINT: Record<string, string> = {
@@ -33,6 +33,8 @@ export function TaskList({
   onCreate: () => void;
   onReset: () => void;
 }) {
+  const t = useTranslations("tasks");
+  const tl = useTranslations("labels");
   const { orgId } = useWorkspace();
   const root = useRef<HTMLDivElement>(null);
   const seen = useRef<Set<string> | null>(null);
@@ -40,7 +42,7 @@ export function TaskList({
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const { move, dialog } = useMove(orgId);
 
-  const groups = DUE_GROUPS.map((g) => ({ ...g, tasks: tasks.filter((t) => dueGroup(t) === g.key) })).filter((g) => g.tasks.length > 0);
+  const groups = DUE_GROUPS.map((key) => ({ key, label: tl(`due.${key}`), tasks: tasks.filter((x) => dueGroup(x) === key) })).filter((g) => g.tasks.length > 0);
   const ids = tasks.map((t) => t.id).join();
 
   // Entrée : en-tête, groupes (cascade 70 ms), lignes (cascade 35 ms). Ensuite, seules les nouvelles lignes s'animent.
@@ -108,19 +110,19 @@ export function TaskList({
 
   return (
     <div ref={root} className="pb-24">
-      <div role="table" aria-label="Tâches" className="overflow-x-auto rounded-card border border-line bg-surface shadow-card min-[1400px]:overflow-visible">
+      <div role="table" aria-label={t("title")} className="overflow-x-auto rounded-card border border-line bg-surface shadow-card min-[1400px]:overflow-visible">
         <div className="min-w-[1080px]">
           <div role="row" className={`e-head ${COLS} h-11 border-b border-line text-[13px] font-semibold text-ink-2`}>
             <span role="columnheader" className="flex justify-center">
               <Check
                 checked={allChecked}
-                label="Tout sélectionner"
+                label={t("selectAll")}
                 onChange={() => setSelected(allChecked ? new Set() : new Set(tasks.map((t) => t.id)))}
               />
             </span>
-            {["Tâche", "Assigné", "Assignée par", "Échéance", "Priorité", "Statut", "Preuves", "Commentaires"].map((h) => (
+            {["task", "assignee", "assignedBy", "due", "priority", "status", "proofs", "comments"].map((h) => (
               <span key={h} role="columnheader" className="px-3">
-                {h}
+                {t(`cols.${h}`)}
               </span>
             ))}
           </div>
@@ -156,6 +158,8 @@ export function TaskList({
 }
 
 function Row({ task, selected, onToggle, onMove }: { task: Task; selected: boolean; onToggle: () => void; onMove: (s: TaskStatus) => void }) {
+  const t = useTranslations("tasks");
+  const tl = useTranslations("labels");
   const { orgId, slug } = useWorkspace();
   const router = useRouter();
   const people = usePeople(orgId);
@@ -174,7 +178,7 @@ function Row({ task, selected, onToggle, onMove }: { task: Task; selected: boole
       }`}
     >
       <span role="cell" className="flex justify-center">
-        <Check checked={selected} label={`Sélectionner « ${task.title} »`} onChange={onToggle} />
+        <Check checked={selected} label={t("selectOne", { title: task.title })} onChange={onToggle} />
       </span>
       <span role="cell" className="min-w-0 px-3 py-2">
         <Link href={href} className="block truncate text-[14.5px] font-semibold text-ink transition-colors duration-150 group-hover:text-brand">
@@ -224,13 +228,13 @@ function Row({ task, selected, onToggle, onMove }: { task: Task; selected: boole
                   aria-haspopup="menu"
                   className="flex h-8 items-center gap-1.5 rounded-input border border-line bg-surface px-2.5 text-[13px] font-medium text-ink transition-colors duration-150 hover:bg-[#EFF6FF] active:scale-[0.97]"
                 >
-                  Changer le statut
+                  {t("changeStatus")}
                   <ChevronDown className="menu-chevron size-3.5" aria-hidden />
                 </button>
               )}
             >
               {(close) => (
-                <ul role="menu" aria-label="Nouveau statut">
+                <ul role="menu" aria-label={t("newStatus")}>
                   {next.map((s) => (
                     <li key={s}>
                       <button
@@ -243,7 +247,7 @@ function Row({ task, selected, onToggle, onMove }: { task: Task; selected: boole
                         className="flex w-full items-center gap-2 rounded-input px-2.5 py-2 text-left text-[13.5px] whitespace-nowrap text-ink transition-colors duration-150 hover:bg-[#EFF6FF]"
                       >
                         <StatusBadge status={s} className="h-5 px-2 text-[11.5px]" />
-                        {MOVE_LABELS[s]}
+                        {tl(`move.${s}`)}
                       </button>
                     </li>
                   ))}
@@ -256,7 +260,7 @@ function Row({ task, selected, onToggle, onMove }: { task: Task; selected: boole
             className="flex h-8 items-center gap-1.5 rounded-input border border-line bg-surface px-2.5 text-[13px] font-medium text-brand transition-colors duration-150 hover:bg-[#EFF6FF] active:scale-[0.97]"
           >
             <ExternalLink className="size-3.5" aria-hidden />
-            Ouvrir
+            {t("open")}
           </Link>
         </div>
       </div>
@@ -284,6 +288,9 @@ function Check({ checked, label, onChange }: { checked: boolean; label: string; 
 
 /** Barre d'actions flottante : apparaît à la première sélection, disparaît à la dernière. */
 function BulkBar({ tasks, onClear }: { tasks: Task[]; onClear: () => void }) {
+  const t = useTranslations("tasks");
+  const tl = useTranslations("labels");
+  const tc = useTranslations("common");
   const { orgId } = useWorkspace();
   const people = usePeople(orgId);
   const update = useUpdateTask(orgId);
@@ -318,30 +325,30 @@ function BulkBar({ tasks, onClear }: { tasks: Task[]; onClear: () => void }) {
   async function bulkStatus(status: TaskStatus) {
     setBusy(true);
     let done = 0;
-    for (const t of tasks) if (await move(t, status, { quiet: true })) done += 1;
+    for (const x of tasks) if (await move(x, status, { quiet: true })) done += 1;
     setBusy(false);
     const failed = tasks.length - done;
-    toast(failed === 0 ? `${done} tâche${done > 1 ? "s" : ""} mise${done > 1 ? "s" : ""} à jour.` : `${done} mise(s) à jour, ${failed} refusée(s) (droits ou statut).`, failed ? "error" : "success");
+    toast(failed === 0 ? t("bulk.updated", { count: done }) : t("bulk.partial", { done, failed }), failed ? "error" : "success");
     if (failed === 0) onClear();
   }
 
   async function bulkAssign(userId: string) {
     setBusy(true);
-    const results = await Promise.allSettled(tasks.map((t) => update.mutateAsync({ id: t.id, patch: { assignee_id: userId } })));
+    const results = await Promise.allSettled(tasks.map((x) => update.mutateAsync({ id: x.id, patch: { assignee_id: userId } })));
     setBusy(false);
     const failed = results.filter((r) => r.status === "rejected").length;
-    toast(failed === 0 ? `${tasks.length} tâche${tasks.length > 1 ? "s" : ""} réassignée${tasks.length > 1 ? "s" : ""}.` : `${failed} réassignation(s) refusée(s).`, failed ? "error" : "success");
+    toast(failed === 0 ? t("bulk.reassigned", { count: tasks.length }) : t("bulk.reassignFailed", { failed }), failed ? "error" : "success");
     if (failed === 0) onClear();
   }
 
-  const statuses = (Object.keys(STATUS_LABELS) as TaskStatus[]).filter((s) => tasks.some((t) => NEXT_STATUSES[t.status].includes(s)));
+  const statuses = STATUSES.filter((s) => tasks.some((x) => NEXT_STATUSES[x.status].includes(s)));
 
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-6 z-30 flex justify-center px-4 lg:pl-[260px]">
       <div
         ref={root}
         role="toolbar"
-        aria-label="Actions sur la sélection"
+        aria-label={t("bulk.label")}
         aria-busy={busy || undefined}
         className="pointer-events-auto flex items-center gap-2 rounded-[16px] bg-navy px-4 py-3 text-white shadow-[0_18px_40px_-14px_rgb(11_18_32/0.7)]"
       >
@@ -349,7 +356,7 @@ function BulkBar({ tasks, onClear }: { tasks: Task[]; onClear: () => void }) {
           <span className="bulk-count inline-block tabular-nums">
             <CountUp value={count} />
           </span>{" "}
-          sélectionnée{count > 1 ? "s" : ""}
+          {t("bulk.selected", { count })}
         </span>
         <span className="mx-1 h-6 w-px bg-white/20" aria-hidden />
         <Dropdown
@@ -357,13 +364,13 @@ function BulkBar({ tasks, onClear }: { tasks: Task[]; onClear: () => void }) {
           trigger={({ open, toggle }) => (
             <BarButton onClick={toggle} aria-expanded={open} disabled={busy || statuses.length === 0}>
               <ArrowLeftRight className="size-4" aria-hidden />
-              Changer le statut
+              {t("changeStatus")}
               <ChevronDown className="menu-chevron size-4" aria-hidden />
             </BarButton>
           )}
         >
           {(close) => (
-            <ul role="menu" aria-label="Nouveau statut">
+            <ul role="menu" aria-label={t("newStatus")}>
               {statuses.map((s) => (
                 <li key={s}>
                   <button
@@ -376,7 +383,7 @@ function BulkBar({ tasks, onClear }: { tasks: Task[]; onClear: () => void }) {
                     className="flex w-full items-center gap-2 rounded-input px-2.5 py-2 text-left text-[13.5px] whitespace-nowrap text-ink hover:bg-[#EFF6FF]"
                   >
                     <StatusBadge status={s} className="h-5 px-2 text-[11.5px]" />
-                    {MOVE_LABELS[s]}
+                    {tl(`move.${s}`)}
                   </button>
                 </li>
               ))}
@@ -388,12 +395,12 @@ function BulkBar({ tasks, onClear }: { tasks: Task[]; onClear: () => void }) {
           trigger={({ open, toggle }) => (
             <BarButton onClick={toggle} aria-expanded={open} disabled={busy}>
               <UserRoundCog className="size-4" aria-hidden />
-              Réassigner
+              {t("bulk.reassign")}
             </BarButton>
           )}
         >
           {(close) => (
-            <ul role="menu" aria-label="Réassigner à" className="max-h-64 overflow-auto">
+            <ul role="menu" aria-label={t("bulk.reassignTo")} className="max-h-64 overflow-auto">
               {people.members.map((m) => (
                 <li key={m.user_id}>
                   <button
@@ -415,11 +422,11 @@ function BulkBar({ tasks, onClear }: { tasks: Task[]; onClear: () => void }) {
         <BarButton
           onClick={() => {
             onClear();
-            toast("Sélection annulée.", "info");
+            toast(t("bulk.cleared"), "info");
           }}
         >
           <X className="size-4" aria-hidden />
-          Annuler
+          {tc("cancel")}
         </BarButton>
       </div>
       {dialog}
@@ -438,6 +445,7 @@ function BarButton(props: React.ButtonHTMLAttributes<HTMLButtonElement>) {
 }
 
 function EmptyState({ title, detail, reset, onCreate, onReset }: { title: string; detail: string; reset: boolean; onCreate: () => void; onReset: () => void }) {
+  const t = useTranslations("tasks");
   const root = useRef<HTMLDivElement>(null);
   useGSAP(
     () => {
@@ -462,10 +470,10 @@ function EmptyState({ title, detail, reset, onCreate, onReset }: { title: string
       <div className="empty-cta mt-5 flex gap-2">
         {reset ? (
           <Button variant="secondary" onClick={onReset}>
-            Réinitialiser les filtres
+            {t("resetFilters")}
           </Button>
         ) : (
-          <Button onClick={onCreate}>Nouvelle tâche</Button>
+          <Button onClick={onCreate}>{t("new")}</Button>
         )}
       </div>
     </div>

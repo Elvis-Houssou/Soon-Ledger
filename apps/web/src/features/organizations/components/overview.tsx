@@ -1,26 +1,29 @@
 "use client";
 
 import { Check, MailPlus, ShieldCheck, Users } from "lucide-react";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
+import { intlLocale } from "@/i18n/client-locale";
 import { CountUp } from "@/components/motion/count-up";
 import { Reveal } from "@/components/motion/reveal";
 import { useWorkspace } from "@/components/layout/workspace";
 import { initials } from "@/components/layout/user-menu";
 import { Button } from "@/components/ui/button";
 import { errorMessage } from "@/lib/api";
-import { ROLE_LABELS, useInvitations, useMembers, useOrganization, type Member } from "../queries";
+import { useInvitations, useMembers, useOrganization, type Member } from "../queries";
+import { Link } from "@/i18n/navigation";
 
-function greeting(timezone: string): string {
-  const hour = Number(new Intl.DateTimeFormat("fr-FR", { hour: "numeric", hour12: false, timeZone: timezone }).format(new Date()));
-  return hour < 18 ? "Bonjour" : "Bonsoir";
+function isMorning(timezone: string): boolean {
+  return Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hour12: false, timeZone: timezone }).format(new Date())) < 18;
 }
 
 function today(timezone: string): string {
-  return new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: timezone }).format(new Date());
+  return new Intl.DateTimeFormat(intlLocale(), { weekday: "long", day: "numeric", month: "long", timeZone: timezone }).format(new Date());
 }
 
 export function Overview() {
+  const t = useTranslations("overview");
+  const tc = useTranslations("common");
   const { me, orgId, slug, isAdmin } = useWorkspace();
   const org = useOrganization(orgId);
   const members = useMembers(orgId);
@@ -29,10 +32,10 @@ export function Overview() {
   if (org.isError || members.isError) {
     return (
       <div role="alert" className="rounded-card border border-line bg-surface p-8 text-center">
-        <p className="font-medium text-ink">Impossible de charger la vue d&apos;ensemble.</p>
+        <p className="font-medium text-ink">{t("loadFailed")}</p>
         <p className="mt-1 text-ink-2">{errorMessage(org.error ?? members.error)}</p>
         <Button className="mt-4" variant="secondary" onClick={() => (org.refetch(), members.refetch())}>
-          Réessayer
+          {tc("retry")}
         </Button>
       </div>
     );
@@ -49,18 +52,18 @@ export function Overview() {
       <div data-reveal className="gsap-hidden mb-8">
         <p className="text-[14px] text-ink-2 first-letter:uppercase">{today(org.data.timezone)}</p>
         <h1 className="mt-1 text-[32px] leading-tight font-semibold tracking-[-0.02em] text-ink">
-          {greeting(org.data.timezone)}, {firstName}
+          {t("greeting", { hello: t(isMorning(org.data.timezone) ? "morning" : "evening"), name: firstName })}
         </h1>
-        <p className="mt-1.5 text-[15px] text-ink-2">Voici où en est {org.data.name}.</p>
+        <p className="mt-1.5 text-[15px] text-ink-2">{t("status", { org: org.data.name })}</p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <Stat icon={<Users className="size-5" />} tint="blue" label="Membres actifs" value={active.length} />
-        <Stat icon={<ShieldCheck className="size-5" />} tint="green" label="Décideurs" value={deciders.length} />
+        <Stat icon={<Users className="size-5" />} tint="blue" label={t("activeMembers")} value={active.length} />
+        <Stat icon={<ShieldCheck className="size-5" />} tint="green" label={t("deciders")} value={deciders.length} />
         {isAdmin ? (
-          <Stat icon={<MailPlus className="size-5" />} tint="amber" label="Invitations en attente" value={pending.length} />
+          <Stat icon={<MailPlus className="size-5" />} tint="amber" label={t("pending")} value={pending.length} />
         ) : (
-          <Stat icon={<MailPlus className="size-5" />} tint="amber" label="Organisations" value={me.memberships.length} />
+          <Stat icon={<MailPlus className="size-5" />} tint="amber" label={t("organizations")} value={me.memberships.length} />
         )}
       </div>
 
@@ -69,16 +72,16 @@ export function Overview() {
           <SetupChecklist
             slug={slug}
             steps={[
-              { done: true, title: "Créer l'espace de l'organisation", detail: "Vous en êtes l'Admin." },
+              { done: true, title: t("steps.space.title"), detail: t("steps.space.detail") },
               {
                 done: active.length > 1 || pending.length > 0,
-                title: "Inviter votre équipe",
-                detail: "Chaque membre reçoit un lien valable 7 jours.",
+                title: t("steps.invite.title"),
+                detail: t("steps.invite.detail"),
               },
               {
                 done: deciders.length >= 1,
-                title: "Nommer les décideurs",
-                detail: "Ils tranchent les manquements, à un ou à deux selon votre politique.",
+                title: t("steps.deciders.title"),
+                detail: t("steps.deciders.detail"),
               },
             ]}
           />
@@ -110,15 +113,16 @@ function Stat({ icon, tint, label, value }: { icon: ReactNode; tint: keyof typeo
 }
 
 function SetupChecklist({ slug, steps }: { slug: string; steps: { done: boolean; title: string; detail: string }[] }) {
+  const t = useTranslations("overview");
   const done = steps.filter((s) => s.done).length;
   return (
     <section data-reveal className="gsap-hidden rounded-card border border-line bg-surface p-6 shadow-card" aria-labelledby="setup-title">
       <div className="flex items-baseline justify-between gap-4">
         <h2 id="setup-title" className="text-[18px] font-semibold text-ink">
-          Mise en place
+          {t("setup")}
         </h2>
         <span className="text-[13.5px] text-ink-2">
-          {done} sur {steps.length}
+          {t("progress", { done, total: steps.length })}
         </span>
       </div>
       <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-surface-2">
@@ -132,7 +136,7 @@ function SetupChecklist({ slug, steps }: { slug: string; steps: { done: boolean;
                 step.done ? "bg-success text-white" : "border border-line text-ink-2"
               }`}
             >
-              {step.done ? <Check className="size-3.5" aria-label="Fait" /> : i + 1}
+              {step.done ? <Check className="size-3.5" aria-label={t("done")} /> : i + 1}
             </span>
             <div className="min-w-0 flex-1">
               <p className={`text-[14.5px] font-medium ${step.done ? "text-ink-2 line-through decoration-ink-3" : "text-ink"}`}>{step.title}</p>
@@ -146,7 +150,7 @@ function SetupChecklist({ slug, steps }: { slug: string; steps: { done: boolean;
           href={`/${slug}/settings/members`}
           className="mt-4 inline-flex h-10 items-center rounded-button bg-brand px-4 text-[14.5px] font-medium text-white hover:bg-[#1D4FD8]"
         >
-          Gérer les membres
+          {t("manageMembers")}
         </Link>
       )}
     </section>
@@ -154,14 +158,16 @@ function SetupChecklist({ slug, steps }: { slug: string; steps: { done: boolean;
 }
 
 function TeamPreview({ members, slug, wide }: { members: Member[]; slug: string; wide: boolean }) {
+  const t = useTranslations("overview");
+  const tl = useTranslations("labels");
   return (
     <section data-reveal className={`gsap-hidden rounded-card border border-line bg-surface p-6 shadow-card ${wide ? "lg:col-span-2" : ""}`} aria-labelledby="team-title">
       <div className="flex items-baseline justify-between">
         <h2 id="team-title" className="text-[18px] font-semibold text-ink">
-          L&apos;équipe
+          {t("team")}
         </h2>
         <Link href={`/${slug}/settings/members`} className="text-[14px] font-medium text-brand hover:underline">
-          Voir tous les membres
+          {t("allMembers")}
         </Link>
       </div>
       <ul className="mt-4 divide-y divide-line">
@@ -172,19 +178,20 @@ function TeamPreview({ members, slug, wide }: { members: Member[]; slug: string;
             </span>
             <div className="min-w-0 flex-1">
               <p className="truncate text-[14.5px] font-medium text-ink">{m.full_name}</p>
-              <p className="truncate text-[13px] text-ink-2">{m.roles.map((r) => ROLE_LABELS[r]).join(", ")}</p>
+              <p className="truncate text-[13px] text-ink-2">{m.roles.map((r) => tl(`role.${r}`)).join(", ")}</p>
             </div>
           </li>
         ))}
       </ul>
-      {members.length === 1 && <p className="mt-2 text-[14px] text-ink-2">Vous êtes seul pour l&apos;instant : invitez vos collègues pour commencer.</p>}
+      {members.length === 1 && <p className="mt-2 text-[14px] text-ink-2">{t("alone")}</p>}
     </section>
   );
 }
 
 function OverviewSkeleton() {
+  const t = useTranslations("overview");
   return (
-    <div aria-busy="true" aria-label="Chargement de la vue d'ensemble" className="animate-pulse motion-reduce:animate-none">
+    <div aria-busy="true" aria-label={t("loading")} className="animate-pulse motion-reduce:animate-none">
       <div className="h-4 w-40 rounded bg-surface-2" />
       <div className="mt-3 h-9 w-72 rounded bg-surface-2" />
       <div className="mt-8 grid gap-4 sm:grid-cols-3">

@@ -1,28 +1,29 @@
 "use client";
 
 import { Building2, Check, ChevronsUpDown, ClipboardCheck, LayoutDashboard, SquareCheckBig, Folder, Users, X } from "lucide-react";
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { gsap, prefersReducedMotion, useGSAP } from "@/components/motion/gsap";
 import { useWorkspace } from "./workspace";
+import { Link, usePathname, useRouter } from "@/i18n/navigation";
 
 /** Seuls les modules livrés apparaissent ; les suivants s'ajoutent sprint après sprint. */
-function navItems(slug: string) {
+function navItems(slug: string, t: (key: string) => string) {
   return [
-    { href: `/${slug}`, label: "Vue d'ensemble", icon: LayoutDashboard },
-    { href: `/${slug}/tasks`, label: "Tâches", icon: SquareCheckBig },
-    { href: `/${slug}/projects`, label: "Projets", icon: Folder },
-    { href: `/${slug}/reviews`, label: "Revues", icon: ClipboardCheck },
-    { href: `/${slug}/settings/members`, label: "Membres", icon: Users },
+    { href: `/${slug}`, label: t("overview"), icon: LayoutDashboard },
+    { href: `/${slug}/tasks`, label: t("tasks"), icon: SquareCheckBig },
+    { href: `/${slug}/projects`, label: t("projects"), icon: Folder },
+    { href: `/${slug}/reviews`, label: t("reviews"), icon: ClipboardCheck },
+    { href: `/${slug}/settings/members`, label: t("members"), icon: Users },
   ];
 }
 
 export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { slug } = useWorkspace();
+  const t = useTranslations("nav");
   const pathname = usePathname();
   const root = useRef<HTMLDivElement>(null);
-  const items = navItems(slug);
+  const items = navItems(slug, t);
   const activeHref = items.findLast((i) => pathname === i.href || pathname.startsWith(`${i.href}/`))?.href;
 
   // Le repère bleu glisse vers l'entrée active : on voit d'où l'on vient et où l'on va.
@@ -85,15 +86,15 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
         aria-hidden
       />
       <nav
-        aria-label="Navigation principale"
+        aria-label={t("main")}
         className="panel fixed inset-y-0 left-0 z-40 flex w-[260px] flex-col bg-navy px-3 py-6 text-[#CBD5E1]"
       >
         <div className="mb-8 flex items-center justify-between px-3">
-          <Link href={`/${slug}`} aria-label="SOON LEDGER, vue d'ensemble">
+          <Link href={`/${slug}`} aria-label={t("homeLabel")}>
             {/* eslint-disable-next-line @next/next/no-img-element -- PNG du kit, déjà dimensionné */}
             <img src="/logo-inverse.png" alt="" width={1427} height={364} className="h-8 w-auto" />
           </Link>
-          <button type="button" onClick={onClose} className="rounded-md p-1.5 hover:bg-[#1A2333] lg:hidden" aria-label="Fermer la navigation">
+          <button type="button" onClick={onClose} className="rounded-md p-1.5 hover:bg-[#1A2333] lg:hidden" aria-label={t("close")}>
             <X className="size-5" aria-hidden />
           </button>
         </div>
@@ -127,6 +128,7 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
 
 function OrganizationSwitcher() {
   const { me, membership } = useWorkspace();
+  const t = useTranslations("nav");
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const menu = useRef<HTMLDivElement>(null);
@@ -156,7 +158,7 @@ function OrganizationSwitcher() {
               className="flex w-full items-center gap-2 rounded-input px-2.5 py-2 text-left text-[14px] hover:bg-[#1A2333]"
             >
               <span className="flex-1 truncate">{m.organization_name}</span>
-              {m.organization_id === membership.organization_id && <Check className="size-4 text-cyan" aria-label="Organisation active" />}
+              {m.organization_id === membership.organization_id && <Check className="size-4 text-cyan" aria-label={t("activeOrg")} />}
             </button>
           ))}
         </div>

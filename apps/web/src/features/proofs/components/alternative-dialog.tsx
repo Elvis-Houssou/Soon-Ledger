@@ -1,6 +1,7 @@
 "use client";
 
 import { Info, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useLayoutEffect, useRef, useState } from "react";
 import { gsap, prefersReducedMotion, useGSAP } from "@/components/motion/gsap";
 import { Button } from "@/components/ui/button";
@@ -8,13 +9,14 @@ import { useWorkspace } from "@/components/layout/workspace";
 import { useToast } from "@/components/ui/toast";
 import { errorMessage } from "@/lib/api";
 import { DiscardDialog, FieldError, inputClass, Label } from "@/features/tasks/components/create-task-panel";
-import { KIND_LABELS, KINDS, useProposeAlternative, type ProofGroup, type ProofKind, type Requirement } from "../queries";
+import { KINDS, useProposeAlternative, type ProofGroup, type ProofKind, type Requirement } from "../queries";
 import { KIND_ICONS } from "./proof-groups-editor";
-
-const LOGIC_LABELS = { all: "Toutes requises", any: "Au moins une" } as const;
 
 /** Écran 15 : l'assigné propose une autre preuve ; l'exigence d'origine reste attendue jusqu'à la décision. */
 export function AlternativeDialog({ taskId, requirement: r, group, reviewer, onClose }: { taskId: string; requirement: Requirement; group: ProofGroup; reviewer: string; onClose: () => void }) {
+  const t = useTranslations("alt");
+  const tl = useTranslations("labels");
+  const tc = useTranslations("common");
   const { orgId } = useWorkspace();
   const toast = useToast();
   const propose = useProposeAlternative(orgId, taskId);
@@ -29,9 +31,9 @@ export function AlternativeDialog({ taskId, requirement: r, group, reviewer, onC
 
   const itemList = items.split(",").map((i) => i.trim()).filter(Boolean);
   const errors = {
-    label: label.trim() ? undefined : "Donnez un intitulé à la preuve proposée.",
-    items: kind === "checklist" && !itemList.length ? "Ajoutez au moins un élément (séparés par des virgules)." : undefined,
-    justification: justification.trim() ? undefined : "Expliquez pourquoi cette alternative est pertinente.",
+    label: label.trim() ? undefined : t("errLabel"),
+    items: kind === "checklist" && !itemList.length ? t("errItems") : undefined,
+    justification: justification.trim() ? undefined : t("errWhy"),
   };
   const invalid = Object.values(errors).some(Boolean);
   const dirty = Boolean(label.trim() || items.trim() || justification.trim());
@@ -94,7 +96,7 @@ export function AlternativeDialog({ taskId, requirement: r, group, reviewer, onC
       { requirement: r.id, body: { kind, label: label.trim(), instructions: "", items: kind === "checklist" ? itemList : [], justification: justification.trim() } },
       {
         onSuccess: () => {
-          toast(`Proposition envoyée à ${reviewer}.`);
+          toast(t("sent", { name: reviewer }));
           close();
         },
         onError: (e) => toast(errorMessage(e), "error"),
@@ -115,9 +117,9 @@ export function AlternativeDialog({ taskId, requirement: r, group, reviewer, onC
       >
         <div className="a-sec flex items-start justify-between gap-4">
           <h2 id="alt-title" className="text-[22px] font-semibold text-ink">
-            Proposer une preuve alternative
+            {t("title")}
           </h2>
-          <button type="button" onClick={requestClose} aria-label="Fermer" className="rounded p-1 text-ink-2 transition-[color,transform] duration-150 hover:rotate-90 hover:text-ink">
+          <button type="button" onClick={requestClose} aria-label={tc("close")} className="rounded p-1 text-ink-2 transition-[color,transform] duration-150 hover:rotate-90 hover:text-ink">
             <X className="size-5" aria-hidden />
           </button>
         </div>
@@ -126,15 +128,15 @@ export function AlternativeDialog({ taskId, requirement: r, group, reviewer, onC
           <OriginIcon className="a-origin-icon mt-0.5 size-5 shrink-0 text-ink-2" aria-hidden />
           <div className="min-w-0">
             <p className="text-[15px] text-ink">
-              <strong className="font-semibold">{r.label}</strong> <span className="text-ink-2">— Groupe</span>{" "}
-              <span className="a-origin-badge inline-block rounded-full bg-surface px-2 py-0.5 text-[12.5px] text-ink-2">{group.optional ? "Facultative" : LOGIC_LABELS[group.logic]}</span>
+              <strong className="font-semibold">{r.label}</strong> <span className="text-ink-2">{t("group")}</span>{" "}
+              <span className="a-origin-badge inline-block rounded-full bg-surface px-2 py-0.5 text-[12.5px] text-ink-2">{tl(`mode.${group.optional ? "optional" : group.logic}`)}</span>
             </p>
             {r.instructions && <p className="mt-1 text-[14px] text-ink-2">{r.instructions}</p>}
           </div>
         </div>
 
         <fieldset className="mt-5">
-          <legend className="a-sec mb-2 text-[14.5px] font-semibold text-ink">Type de preuve proposée</legend>
+          <legend className="a-sec mb-2 text-[14.5px] font-semibold text-ink">{t("kind")}</legend>
           <div className="a-sec relative grid grid-cols-2 gap-2 sm:grid-cols-4" role="radiogroup">
             <span className="a-indicator pointer-events-none absolute top-0 left-0 hidden h-full rounded-input border border-brand bg-[#EFF6FF] sm:block" aria-hidden />
             {KINDS.map((k) => {
@@ -153,7 +155,7 @@ export function AlternativeDialog({ taskId, requirement: r, group, reviewer, onC
                   }`}
                 >
                   <Icon className="size-[18px]" aria-hidden />
-                  {KIND_LABELS[k]}
+                  {tl(`kind.${k}`)}
                 </button>
               );
             })}
@@ -162,14 +164,14 @@ export function AlternativeDialog({ taskId, requirement: r, group, reviewer, onC
 
         <div className="a-sec mt-5">
           <Label htmlFor="alt-label" required>
-            Intitulé
+            {t("label")}
           </Label>
           <input
             id="alt-label"
             value={label}
             onChange={(e) => setLabel(e.target.value)}
             maxLength={200}
-            placeholder="Ex. Présentation Google Slides partagée"
+            placeholder={t("labelPlaceholder")}
             aria-invalid={tried && !!errors.label}
             className={inputClass(tried && !!errors.label)}
           />
@@ -179,13 +181,13 @@ export function AlternativeDialog({ taskId, requirement: r, group, reviewer, onC
         {kind === "checklist" && (
           <div className="mt-4">
             <Label htmlFor="alt-items" required>
-              Éléments à cocher
+              {t("items")}
             </Label>
             <input
               id="alt-items"
               value={items}
               onChange={(e) => setItems(e.target.value)}
-              placeholder="Séparés par des virgules"
+              placeholder={t("itemsPlaceholder")}
               aria-invalid={tried && !!errors.items}
               className={inputClass(tried && !!errors.items)}
             />
@@ -195,7 +197,7 @@ export function AlternativeDialog({ taskId, requirement: r, group, reviewer, onC
 
         <div className="a-sec mt-5">
           <Label htmlFor="alt-why" required>
-            Pourquoi cette alternative ?
+            {t("why")}
           </Label>
           <div className="relative">
             <textarea
@@ -218,20 +220,20 @@ export function AlternativeDialog({ taskId, requirement: r, group, reviewer, onC
         <p className="a-sec mt-5 flex gap-3 rounded-card bg-[#EFF6FF] px-4 py-3.5 text-[14.5px] text-ink">
           <Info className="mt-0.5 size-5 shrink-0 text-brand" aria-hidden />
           <span>
-            <strong className="font-semibold">{reviewer}</strong>, qui vous a assigné cette tâche, devra accepter cette alternative. En attendant, l&apos;exigence d&apos;origine reste attendue.
+            {t.rich("note", { name: reviewer, b: (chunks) => <strong className="font-semibold">{chunks}</strong> })}
           </span>
         </p>
 
         <div className="a-sec mt-6 flex justify-end gap-2.5">
           <Button type="button" variant="secondary" onClick={requestClose} disabled={propose.isPending}>
-            Annuler
+            {tc("cancel")}
           </Button>
           <Button type="submit" loading={propose.isPending}>
-            {propose.isPending ? "Envoi…" : "Envoyer la proposition"}
+            {propose.isPending ? tc("sending") : t("send")}
           </Button>
         </div>
       </form>
-      {confirmDiscard && <DiscardDialog title="Abandonner cette proposition ?" onKeep={() => setConfirmDiscard(false)} onDiscard={close} />}
+      {confirmDiscard && <DiscardDialog title={t("discard")} onKeep={() => setConfirmDiscard(false)} onDiscard={close} />}
     </div>
   );
 }

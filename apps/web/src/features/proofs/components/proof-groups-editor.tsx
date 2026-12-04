@@ -1,17 +1,18 @@
 "use client";
 
 import { CheckSquare, ChevronDown, File, Layers, Link2, Plus, Trash2, Type } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useRef, type Dispatch, type SetStateAction } from "react";
 import { Flip, gsap, prefersReducedMotion } from "@/components/motion/gsap";
 import { Dropdown, SelectMenu } from "@/components/ui/menu";
-import { KIND_LABELS, KINDS, type ProofKind, type ProofsIn } from "../queries";
+import { KINDS, type ProofKind, type ProofsIn } from "../queries";
 
 export type Mode = "all" | "any" | "optional";
 export type DraftRequirement = { key: number; kind: ProofKind; label: string; items: string };
 export type DraftGroup = { key: number; mode: Mode; requirements: DraftRequirement[] };
 
 export const KIND_ICONS: Record<ProofKind, typeof Link2> = { link: Link2, file: File, text: Type, checklist: CheckSquare };
-const MODE_LABELS: Record<Mode, string> = { all: "Toutes requises", any: "Au moins une", optional: "Facultative" };
+const MODES: Mode[] = ["all", "any", "optional"];
 // Teinte par règle : bleu (ET), violet (OU), gris (facultative).
 const MODE_TINT: Record<Mode, string> = { all: "#EFF6FF", any: "#F5F3FF", optional: "#F8FAFC" };
 const MODE_ICON: Record<Mode, string> = { all: "text-brand", any: "text-[#7C3AED]", optional: "text-ink-2" };
@@ -37,12 +38,14 @@ export function toProofsIn(groups: DraftGroup[]): ProofsIn {
 }
 
 /** Message d'erreur si une checklist n'a aucun élément, sinon null. */
-export function draftProblem(groups: DraftGroup[]): string | null {
+export function draftProblem(groups: DraftGroup[], t: (key: string) => string): string | null {
   const empty = groups.some((g) => g.requirements.some((r) => r.kind === "checklist" && r.label.trim() && !r.items.split(",").some((i) => i.trim())));
-  return empty ? "Une checklist contient au moins un élément (séparés par des virgules)." : null;
+  return empty ? t("proofs.checklistEmpty") : null;
 }
 
 export function ProofGroupsEditor({ groups, onChange, error }: { groups: DraftGroup[]; onChange: Dispatch<SetStateAction<DraftGroup[]>>; error?: string | null }) {
+  const t = useTranslations("proofs");
+  const tl = useTranslations("labels");
   const root = useRef<HTMLDivElement>(null);
   const nextKey = useRef(1000);
 
@@ -93,28 +96,28 @@ export function ProofGroupsEditor({ groups, onChange, error }: { groups: DraftGr
     <div ref={root} className="mt-3 space-y-3">
       {!groups.length && (
         <p className="pg-empty rounded-card border border-dashed border-line bg-bg px-4 py-3 text-[13.5px] text-ink-2">
-          Aucune preuve demandée : la tâche pourra être soumise sans preuve.
+          {t("noneRequested")}
         </p>
       )}
       {groups.map((g) => (
         <div key={g.key} data-group={g.key} className="pg-card overflow-hidden rounded-card border border-line bg-surface">
           <div className="pg-head flex items-center gap-2 px-3 py-2" style={{ backgroundColor: MODE_TINT[g.mode] }}>
             <Layers className={`size-[18px] ${MODE_ICON[g.mode]}`} aria-hidden />
-            <span className="flex-1 text-[14.5px] font-semibold text-ink">{MODE_LABELS[g.mode]}</span>
+            <span className="flex-1 text-[14.5px] font-semibold text-ink">{tl(`mode.${g.mode}`)}</span>
             <SelectMenu
-              label="Règle du groupe"
+              label={t("groupRule")}
               value={g.mode}
               align="right"
-              options={(Object.keys(MODE_LABELS) as Mode[]).map((m) => ({ value: m, label: MODE_LABELS[m] }))}
+              options={MODES.map((m) => ({ value: m, label: tl(`mode.${m}`) }))}
               onChange={(m) => setMode(g.key, m)}
               buttonClassName="h-8 bg-surface text-[13px]"
             />
-            <button type="button" onClick={() => removeGroup(g.key)} className="rounded p-1.5 text-ink-3 transition-colors hover:text-danger-text" aria-label={`Supprimer le groupe ${MODE_LABELS[g.mode]}`}>
+            <button type="button" onClick={() => removeGroup(g.key)} className="rounded p-1.5 text-ink-3 transition-colors hover:text-danger-text" aria-label={t("removeGroup", { mode: tl(`mode.${g.mode}`) })}>
               <Trash2 className="size-4" aria-hidden />
             </button>
           </div>
           <ul className="px-3 py-1">
-            {!g.requirements.length && <li className="py-2 text-[13px] text-ink-2">Aucune preuve ajoutée.</li>}
+            {!g.requirements.length && <li className="py-2 text-[13px] text-ink-2">{t("noneAdded")}</li>}
             {g.requirements.map((r, i) => {
               const Icon = KIND_ICONS[r.kind];
               return (
@@ -122,7 +125,7 @@ export function ProofGroupsEditor({ groups, onChange, error }: { groups: DraftGr
                   <div className="flex items-center gap-2">
                     <Dropdown
                       trigger={({ open, toggle }) => (
-                        <button type="button" onClick={toggle} aria-expanded={open} aria-label={`Type de la preuve ${i + 1} : ${KIND_LABELS[r.kind]}`} className="flex items-center gap-0.5 rounded-md p-1 text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink">
+                        <button type="button" onClick={toggle} aria-expanded={open} aria-label={t("kindOf", { n: i + 1, kind: tl(`kind.${r.kind}`) })} className="flex items-center gap-0.5 rounded-md p-1 text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink">
                           <Icon className="size-4" aria-hidden />
                           <ChevronDown className="menu-chevron size-3" aria-hidden />
                         </button>
@@ -135,7 +138,7 @@ export function ProofGroupsEditor({ groups, onChange, error }: { groups: DraftGr
                             return (
                               <button key={k} type="button" role="menuitem" onClick={() => (patch(g.key, r.key, { kind: k }), close())} className={`flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-[14px] hover:bg-surface-2 ${k === r.kind ? "font-semibold text-brand" : "text-ink"}`}>
                                 <KIcon className="size-4" aria-hidden />
-                                {KIND_LABELS[k]}
+                                {tl(`kind.${k}`)}
                               </button>
                             );
                           })}
@@ -152,8 +155,8 @@ export function ProofGroupsEditor({ groups, onChange, error }: { groups: DraftGr
                         }
                       }}
                       maxLength={200}
-                      placeholder="Ex. Lien de la démo enregistrée"
-                      aria-label={`Preuve ${i + 1}`}
+                      placeholder={t("labelPlaceholder")}
+                      aria-label={t("proofN", { n: i + 1 })}
                       className="h-8 min-w-0 flex-1 rounded-md border border-transparent bg-transparent px-2 text-[14px] text-ink outline-none transition-[border-color,background-color] duration-150 placeholder:text-ink-3 hover:bg-surface-2 focus:border-brand focus:bg-surface"
                     />
                     <button
@@ -163,7 +166,7 @@ export function ProofGroupsEditor({ groups, onChange, error }: { groups: DraftGr
                         removeRequirement(g.key, r.key);
                       }}
                       className="rounded p-1.5 text-ink-3 opacity-60 transition-[opacity,color] duration-150 group-hover:opacity-100 hover:text-danger-text"
-                      aria-label={`Supprimer la preuve ${i + 1}`}
+                      aria-label={t("removeProof", { n: i + 1 })}
                     >
                       <Trash2 className="size-4" aria-hidden />
                     </button>
@@ -172,8 +175,8 @@ export function ProofGroupsEditor({ groups, onChange, error }: { groups: DraftGr
                     <input
                       value={r.items}
                       onChange={(e) => patch(g.key, r.key, { items: e.target.value })}
-                      placeholder="Éléments à cocher, séparés par des virgules"
-                      aria-label={`Éléments de la checklist ${i + 1}`}
+                      placeholder={t("itemsPlaceholder")}
+                      aria-label={t("itemsOf", { n: i + 1 })}
                       className="mt-1 ml-9 h-8 w-[calc(100%-4.5rem)] rounded-md border border-line bg-surface px-2 text-[13px] text-ink outline-none placeholder:text-ink-3 focus:border-brand"
                     />
                   )}
@@ -183,7 +186,7 @@ export function ProofGroupsEditor({ groups, onChange, error }: { groups: DraftGr
           </ul>
           <button type="button" onClick={() => addRequirement(g.key)} className="mx-3 mb-2 inline-flex items-center gap-1.5 rounded px-1 py-1 text-[14px] font-medium text-brand transition-transform duration-150 hover:text-[#1D4ED8] active:scale-[0.98]">
             <Plus className="size-4" aria-hidden />
-            Ajouter une preuve
+            {t("addProof")}
           </button>
         </div>
       ))}
@@ -194,7 +197,7 @@ export function ProofGroupsEditor({ groups, onChange, error }: { groups: DraftGr
       )}
       <button type="button" onClick={addGroup} className="inline-flex items-center gap-1.5 rounded-button border border-brand px-3.5 py-2 text-[14px] font-medium text-brand transition-[transform,background-color] duration-150 hover:bg-[#EFF6FF] active:scale-[0.98]">
         <Plus className="size-4" aria-hidden />
-        Ajouter un groupe
+        {t("addGroup")}
       </button>
     </div>
   );

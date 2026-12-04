@@ -1517,5 +1517,82 @@
       "alreadySet": "Déjà dans le journal",
       "hint": "L'excédent en attente passe par le plafond du mois en cours (ex. {example} en attente)."
     }
+  },
+  "notifications": {
+    "bell": "Notifications",
+    "bellUnread": "Notifications, {n} non lue(s)",
+    "title": "Notifications",
+    "markAll": "Tout marquer comme lu",
+    "all": "Toutes",
+    "unreadTab": "Non lues ({n})",
+    "unread": "Non lue",
+    "someone": "Quelqu'un",
+    "groups": {
+      "today": "Aujourd'hui",
+      "earlier": "Plus tôt"
+    },
+    "emptyTitle": "Vous êtes à jour",
+    "emptyText": "Aucune nouvelle notification pour le moment.",
+    "emailNote": "Vous recevez aussi ces notifications par e-mail.",
+    "kind": {
+      "task_assigned": "{actor} vous a confié « {title} »",
+      "task_due_soon": "« {title} » est à rendre demain",
+      "proof_submitted": "{actor} a soumis « {title} » à validation",
+      "changes_requested": "{actor} demande des corrections sur « {title} »",
+      "task_validated": "{actor} a validé « {title} »",
+      "breach_reported": "Un manquement vous concerne : « {title} »",
+      "breach_decided": "Décision rendue sur « {title} »"
+    }
+  },
+  "dashboard": {
+    "loading": "Chargement du tableau de bord",
+    "myWork": "Mon travail",
+    "kpi": {
+      "open": "Tâches ouvertes",
+      "overdue": "En retard",
+      "myBreaches": "Dossiers en cours",
+      "engagement": "Respect des délais",
+      "engagementHint": "Tâches validées avant l'échéance",
+      "noValidated": "Pas encore de tâche validée",
+      "teamOpen": "Tâches ouvertes de l'équipe",
+      "toReview": "À valider",
+      "openBreaches": "Dossiers ouverts",
+      "onTime": "Respect des délais"
+    },
+    "myTasks": "Mes tâches",
+    "allTasks": "Toutes les tâches",
+    "tabs": {
+      "todo": "À faire ({n})",
+      "overdue": "En retard ({n})",
+      "review": "En validation ({n})"
+    },
+    "emptyTasks": "Rien à traiter ici.",
+    "corrections": "Corrections demandées",
+    "emptyCorrections": "Aucune correction demandée.",
+    "myCases": "Dossiers me concernant",
+    "allCases": "Tous les dossiers",
+    "emptyCases": "Aucun dossier en cours.",
+    "emptyCasesTeam": "Aucun dossier à examiner.",
+    "upcoming": "Prochaines échéances",
+    "dueCount": "{n, plural, =0 {aucune tâche} one {# tâche} other {# tâches}} à rendre",
+    "blocked": "Bloquée : {reason}",
+    "justifyBy": "Justification attendue {when}",
+    "justifications": "{n, plural, =0 {Aucune justification} one {# justification} other {# justifications}}",
+    "pendingReviews": "Validations en attente",
+    "allReviews": "Toutes les revues",
+    "emptyReviews": "Aucune validation en attente.",
+    "blockers": "Blocages signalés",
+    "emptyBlockers": "Aucun blocage signalé.",
+    "casesToReview": "Dossiers à examiner",
+    "onTimeTitle": "Respect des délais, 8 dernières semaines",
+    "onTimeHint": "Part des tâches validées avant l'échéance, par semaine de validation.",
+    "weekRate": "Semaine du {week} : {rate}",
+    "finance": "Finance du mois",
+    "openFinance": "Ouvrir la finance",
+    "financeKpi": {
+      "booked": "Amendes comptabilisées",
+      "recovered": "Récupéré",
+      "debt": "Dette en fin de mois"
+    }
   }
 }

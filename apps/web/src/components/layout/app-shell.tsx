@@ -9,6 +9,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { useMe, useSwitchOrganization } from "@/features/auth/queries";
 import { errorMessage } from "@/lib/api";
 import { Sidebar } from "./sidebar";
+import { NotificationBell } from "@/features/notifications/components/notification-bell";
 import { UserMenu } from "./user-menu";
 import { WorkspaceContext, type Workspace } from "./workspace";
 import { useRouter } from "@/i18n/navigation";
@@ -74,6 +75,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Menu className="size-5" aria-hidden />
           </button>
           <div className="flex-1" />
+          <NotificationBell />
           <UserMenu />
         </header>
         <main className="mx-auto w-full max-w-[1320px] px-4 py-8 sm:px-8">{children}</main>

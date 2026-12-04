@@ -21,6 +21,8 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
     title: { default: "SOON LEDGER", template: "%s · SOON LEDGER" },
     description: t("description"),
     applicationName: "SOON LEDGER",
+    // Installation sur iPhone : plein écran et barre d'état sombre comme la barre latérale.
+    appleWebApp: { capable: true, title: "Soon Ledger", statusBarStyle: "black-translucent" },
   };
 }
 

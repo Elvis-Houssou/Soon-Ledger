@@ -1517,5 +1517,82 @@
       "alreadySet": "Already in the journal",
       "hint": "Pending excess goes through the current month's cap (e.g. {example} pending)."
     }
+  },
+  "notifications": {
+    "bell": "Notifications",
+    "bellUnread": "Notifications, {n} unread",
+    "title": "Notifications",
+    "markAll": "Mark all as read",
+    "all": "All",
+    "unreadTab": "Unread ({n})",
+    "unread": "Unread",
+    "someone": "Someone",
+    "groups": {
+      "today": "Today",
+      "earlier": "Earlier"
+    },
+    "emptyTitle": "You're all caught up",
+    "emptyText": "No new notifications for now.",
+    "emailNote": "You also receive these notifications by email.",
+    "kind": {
+      "task_assigned": "{actor} assigned you “{title}”",
+      "task_due_soon": "“{title}” is due tomorrow",
+      "proof_submitted": "{actor} submitted “{title}” for review",
+      "changes_requested": "{actor} requested changes on “{title}”",
+      "task_validated": "{actor} approved “{title}”",
+      "breach_reported": "A breach concerns you: “{title}”",
+      "breach_decided": "Decision made on “{title}”"
+    }
+  },
+  "dashboard": {
+    "loading": "Loading the dashboard",
+    "myWork": "My work",
+    "kpi": {
+      "open": "Open tasks",
+      "overdue": "Overdue",
+      "myBreaches": "Open cases",
+      "engagement": "On-time delivery",
+      "engagementHint": "Tasks approved by their due date",
+      "noValidated": "No approved task yet",
+      "teamOpen": "Team open tasks",
+      "toReview": "To review",
+      "openBreaches": "Open cases",
+      "onTime": "On-time delivery"
+    },
+    "myTasks": "My tasks",
+    "allTasks": "All tasks",
+    "tabs": {
+      "todo": "To do ({n})",
+      "overdue": "Overdue ({n})",
+      "review": "In review ({n})"
+    },
+    "emptyTasks": "Nothing to handle here.",
+    "corrections": "Changes requested",
+    "emptyCorrections": "No changes requested.",
+    "myCases": "Cases about me",
+    "allCases": "All cases",
+    "emptyCases": "No open case.",
+    "emptyCasesTeam": "No case to examine.",
+    "upcoming": "Upcoming deadlines",
+    "dueCount": "{n, plural, =0 {no task} one {# task} other {# tasks}} due",
+    "blocked": "Blocked: {reason}",
+    "justifyBy": "Justification due {when}",
+    "justifications": "{n, plural, =0 {No justification} one {# justification} other {# justifications}}",
+    "pendingReviews": "Pending reviews",
+    "allReviews": "All reviews",
+    "emptyReviews": "No pending review.",
+    "blockers": "Reported blockers",
+    "emptyBlockers": "No blocker reported.",
+    "casesToReview": "Cases to examine",
+    "onTimeTitle": "On-time delivery, last 8 weeks",
+    "onTimeHint": "Share of tasks approved by their due date, by week of approval.",
+    "weekRate": "Week of {week}: {rate}",
+    "finance": "This month's finance",
+    "openFinance": "Open finance",
+    "financeKpi": {
+      "booked": "Fines booked",
+      "recovered": "Recovered",
+      "debt": "Month-end debt"
+    }
   }
 }

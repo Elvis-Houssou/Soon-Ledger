@@ -1,16 +1,14 @@
 "use client";
 
-import { Check, MailPlus, ShieldCheck, Users } from "lucide-react";
+import { Check } from "lucide-react";
 import { useTranslations } from "next-intl";
-import type { ReactNode } from "react";
 import { intlLocale } from "@/i18n/client-locale";
-import { CountUp } from "@/components/motion/count-up";
 import { Reveal } from "@/components/motion/reveal";
 import { useWorkspace } from "@/components/layout/workspace";
-import { initials } from "@/components/layout/user-menu";
 import { Button } from "@/components/ui/button";
 import { errorMessage } from "@/lib/api";
-import { useInvitations, useMembers, useOrganization, type Member } from "../queries";
+import { useInvitations, useMembers, useOrganization } from "../queries";
+import { Dashboard } from "./dashboard";
 import { Link } from "@/i18n/navigation";
 
 function isMorning(timezone: string): boolean {
@@ -47,68 +45,32 @@ export function Overview() {
   const deciders = active.filter((m) => m.roles.includes("decider"));
   const firstName = me.full_name.split(/\s+/)[0];
 
+  const steps = [
+    { done: true, title: t("steps.space.title"), detail: t("steps.space.detail") },
+    { done: active.length > 1 || pending.length > 0, title: t("steps.invite.title"), detail: t("steps.invite.detail") },
+    { done: deciders.length >= 1, title: t("steps.deciders.title"), detail: t("steps.deciders.detail") },
+  ];
+
   return (
-    <Reveal>
-      <div data-reveal className="gsap-hidden mb-8">
-        <p className="text-[14px] text-ink-2 first-letter:uppercase">{today(org.data.timezone)}</p>
-        <h1 className="mt-1 text-[32px] leading-tight font-semibold tracking-[-0.02em] text-ink">
-          {t("greeting", { hello: t(isMorning(org.data.timezone) ? "morning" : "evening"), name: firstName })}
-        </h1>
-        <p className="mt-1.5 text-[15px] text-ink-2">{t("status", { org: org.data.name })}</p>
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-3">
-        <Stat icon={<Users className="size-5" />} tint="blue" label={t("activeMembers")} value={active.length} />
-        <Stat icon={<ShieldCheck className="size-5" />} tint="green" label={t("deciders")} value={deciders.length} />
-        {isAdmin ? (
-          <Stat icon={<MailPlus className="size-5" />} tint="amber" label={t("pending")} value={pending.length} />
-        ) : (
-          <Stat icon={<MailPlus className="size-5" />} tint="amber" label={t("organizations")} value={me.memberships.length} />
-        )}
-      </div>
-
-      <div className="mt-6 grid gap-6 lg:grid-cols-[1.2fr_1fr]">
-        {isAdmin && (
-          <SetupChecklist
-            slug={slug}
-            steps={[
-              { done: true, title: t("steps.space.title"), detail: t("steps.space.detail") },
-              {
-                done: active.length > 1 || pending.length > 0,
-                title: t("steps.invite.title"),
-                detail: t("steps.invite.detail"),
-              },
-              {
-                done: deciders.length >= 1,
-                title: t("steps.deciders.title"),
-                detail: t("steps.deciders.detail"),
-              },
-            ]}
-          />
-        )}
-        <TeamPreview members={active} slug={slug} wide={!isAdmin} />
-      </div>
-    </Reveal>
-  );
-}
-
-const tints = {
-  blue: "bg-[#EFF6FF] text-brand",
-  green: "bg-[#ECFDF5] text-success-text",
-  amber: "bg-[#FFFBEB] text-warning-text",
-};
-
-function Stat({ icon, tint, label, value }: { icon: ReactNode; tint: keyof typeof tints; label: string; value: number }) {
-  return (
-    <div data-reveal className="gsap-hidden rounded-card border border-line bg-surface p-5 shadow-card">
-      <div className="flex items-center gap-3">
-        <span className={`flex size-10 items-center justify-center rounded-input ${tints[tint]}`} aria-hidden>
-          {icon}
-        </span>
-        <span className="text-[14px] font-medium text-ink-2">{label}</span>
-      </div>
-      <CountUp value={value} className="mt-4 block text-[36px] leading-none font-semibold tracking-[-0.02em] text-ink" />
-    </div>
+    <Dashboard
+      header={
+        <Reveal>
+          <div data-reveal className="gsap-hidden">
+            <p className="text-[14px] text-ink-2 first-letter:uppercase">{today(org.data.timezone)}</p>
+            <h1 className="mt-1 text-[32px] leading-tight font-semibold tracking-[-0.02em] text-ink">
+              {t("greeting", { hello: t(isMorning(org.data.timezone) ? "morning" : "evening"), name: firstName })}
+            </h1>
+            <p className="mt-1.5 text-[15px] text-ink-2">{t("status", { org: org.data.name })}</p>
+          </div>
+          {/* La mise en place reste visible pour l'Admin tant qu'elle n'est pas terminée. */}
+          {isAdmin && steps.some((s) => !s.done) && (
+            <div className="mt-6">
+              <SetupChecklist slug={slug} steps={steps} />
+            </div>
+          )}
+        </Reveal>
+      }
+    />
   );
 }
 
@@ -153,37 +115,6 @@ function SetupChecklist({ slug, steps }: { slug: string; steps: { done: boolean;
           {t("manageMembers")}
         </Link>
       )}
-    </section>
-  );
-}
-
-function TeamPreview({ members, slug, wide }: { members: Member[]; slug: string; wide: boolean }) {
-  const t = useTranslations("overview");
-  const tl = useTranslations("labels");
-  return (
-    <section data-reveal className={`gsap-hidden rounded-card border border-line bg-surface p-6 shadow-card ${wide ? "lg:col-span-2" : ""}`} aria-labelledby="team-title">
-      <div className="flex items-baseline justify-between">
-        <h2 id="team-title" className="text-[18px] font-semibold text-ink">
-          {t("team")}
-        </h2>
-        <Link href={`/${slug}/settings/members`} className="text-[14px] font-medium text-brand hover:underline">
-          {t("allMembers")}
-        </Link>
-      </div>
-      <ul className="mt-4 divide-y divide-line">
-        {members.slice(0, 6).map((m) => (
-          <li key={m.membership_id} className="flex items-center gap-3 py-3">
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-2 text-[13px] font-semibold text-ink-2">
-              {initials(m.full_name)}
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-[14.5px] font-medium text-ink">{m.full_name}</p>
-              <p className="truncate text-[13px] text-ink-2">{m.roles.map((r) => tl(`role.${r}`)).join(", ")}</p>
-            </div>
-          </li>
-        ))}
-      </ul>
-      {members.length === 1 && <p className="mt-2 text-[14px] text-ink-2">{t("alone")}</p>}
     </section>
   );
 }

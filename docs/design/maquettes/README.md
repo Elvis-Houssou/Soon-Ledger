@@ -98,6 +98,25 @@ Prompts : [../branding/prompts_maquettes.md](../branding/prompts_maquettes.md). 
 | 23 | Coquilles « engagement financiers », « n'éxécute » | « engagements financiers », « n'exécute » |
 | 23 | Import Notion complet (tâches, historique) | Limité aux soldes d'ouverture ; l'import des tâches attend l'export Notion réel |
 
+## Sprint 5 (générées le 4 décembre 2026)
+
+Prompts : [../branding/prompts_maquettes.md](../branding/prompts_maquettes.md). Les trois écrans sont codés (`apps/web/src/features/organizations/components/dashboard.tsx`, `apps/web/src/features/notifications/`). Les spécifications motion ont été rédigées par Claude d'après les maquettes : la session ChatGPT anonyme qui les générait a été perdue à la fermeture du navigateur.
+
+| # | Maquette | Spécification motion | Écran |
+|---|---|---|---|
+| 24 | `24_dashboard_collaborateur.png` | `motion/24_dashboard_collaborateur_motion.md` | Vue d'ensemble d'un collaborateur : indicateurs, anneau de respect des délais, mes tâches, corrections, dossiers, 7 prochains jours |
+| 25 | `25_dashboard_manager.png` | `motion/25_dashboard_manager_motion.md` | Vue d'ensemble manager / décideur / admin : indicateurs d'équipe, validations, blocages, dossiers, barres sur 8 semaines, finance du mois |
+| 26 | `26_notifications.png` | `motion/26_notifications_motion.md` | Cloche de l'en-tête et centre de notifications (Toutes / Non lues, Aujourd'hui / Plus tôt) |
+
+### Écarts relevés sur 24 à 26
+| Écran | Écart | Choix au développement |
+|---|---|---|
+| 24, 25 | Recherche globale et sélecteur de période | Non implémentés au MVP |
+| 25 | Vue manager séparée de la vue personnelle | Les managers voient la vue 25 puis « Mon travail » (blocs de la 24) en dessous |
+| 25 | Carte finance pour tous les managers | Réservée aux trésoriers (Admin, Décideur), finance activée |
+| 24, 25 | API dédiée au tableau de bord | Composé côté client à partir des listes existantes (tâches, revues, dossiers, mois financier) |
+| 26 | E-mails dans la langue de chaque personne | E-mails en français pour l'instant (pas encore de langue par utilisateur) |
+
 ## Ce qui est réussi
 - Identité respectée partout : sidebar navy, symbole S, Inter, Lucide, bleu #2563EB, ton neutre.
 - Les parcours clés du MVP sont lisibles : preuves ET/OU, revue côte à côte, chronologie du dossier, mention « Vous ne pouvez pas décider d'un dossier qui vous concerne », journal financier non modifiable.

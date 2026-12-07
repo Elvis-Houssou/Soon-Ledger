@@ -9,6 +9,8 @@ import pytest
 # Base dédiée aux tests, avant tout import de soon_ledger (le moteur lit la config à l'import).
 TEST_DB = "localhost:5433/soon_ledger_test"
 os.environ["ENVIRONMENT"] = "test"
+# Les tests de parcours n'activent pas la 2FA ; test_two_factor la réactive explicitement.
+os.environ["REQUIRE_ADMIN_2FA"] = "false"
 os.environ["DATABASE_URL"] = f"postgresql+asyncpg://soon_app:soon_app@{TEST_DB}"
 OWNER_URL = f"postgresql+psycopg://postgres:postgres@{TEST_DB}"
 

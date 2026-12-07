@@ -7,6 +7,7 @@ from uuid import UUID
 from fastapi import Depends, Request
 from sqlalchemy import text
 
+from soon_ledger.core.config import get_settings
 from soon_ledger.core.db import DbSession, set_request_context
 from soon_ledger.core.errors import Forbidden, NotFound, Unauthorized
 from soon_ledger.core.security import AccessClaims, InvalidAccessToken, decode_access_token
@@ -61,8 +62,10 @@ async def get_context(claims: Claims, session: DbSession) -> RequestContext:
     row = (
         await session.execute(
             text(
-                "SELECT roles::text[] AS roles, status::text AS status, authz_version "
-                "FROM membership WHERE id = :mid AND user_id = :uid"
+                "SELECT m.roles::text[] AS roles, m.status::text AS status, m.authz_version, "
+                "u.totp_enabled_at IS NOT NULL AS mfa "
+                "FROM membership m JOIN user_account u ON u.id = m.user_id "
+                "WHERE m.id = :mid AND m.user_id = :uid"
             ),
             {"mid": claims.membership_id, "uid": claims.user_id},
         )
@@ -70,6 +73,9 @@ async def get_context(claims: Claims, session: DbSession) -> RequestContext:
     if row is None or row.status != "active" or row.authz_version != claims.authz_version:
         # Le front renouvelle alors le JWT via /auth/refresh.
         raise Unauthorized("TOKEN_STALE", "Vos droits ont changé : reconnexion automatique.")
+    if "admin" in row.roles and not row.mfa and get_settings().require_admin_2fa:
+        # Le front envoie alors la personne configurer sa double vérification.
+        raise Forbidden("MFA_SETUP_REQUIRED", "Activez la double vérification pour continuer.")
     return RequestContext(
         user_id=claims.user_id,
         organization_id=claims.organization_id,

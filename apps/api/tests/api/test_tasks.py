@@ -69,26 +69,30 @@ async def test_cycle_de_vie_complet(client: AsyncClient, outbox: list[dict[str, 
         r = await awa.post(f"{url}/blocker", json={"reason": "En attente du client"})
         assert r.json()["status"] == "blocked"
         assert r.json()["open_blocker"]["reason"] == "En attente du client"
-        r = await awa.post(f"{url}/status", json={"status": "submitted"})
+        r = await awa.post(f"{url}/status", json={"status": "todo"})
         assert code(r) == "USE_BLOCKER"
         r = await awa.post(f"{url}/blocker/lift")
         assert r.json()["status"] == "in_progress"
         assert r.json()["open_blocker"] is None
 
-        await awa.post(f"{url}/status", json={"status": "submitted"})
+        # Soumission et revue passent par les preuves.
+        r = await awa.post(f"{url}/status", json={"status": "submitted"})
+        assert code(r) == "USE_PROOFS"
+        r = await awa.post(f"{url}/submit", json={})
+        assert r.json()["status"] == "submitted", r.text
         # Personne ne valide son propre travail.
-        r = await awa.post(f"{url}/status", json={"status": "validated"})
+        r = await awa.post(f"{url}/reviews", json={"outcome": "validated"})
         assert r.status_code == 403
         # À corriger : motif obligatoire.
-        r = await manager.post(f"{url}/status", json={"status": "changes_requested"})
+        r = await manager.post(f"{url}/reviews", json={"outcome": "changes_requested"})
         assert code(r) == "REASON_REQUIRED"
         r = await manager.post(
-            f"{url}/status", json={"status": "changes_requested", "reason": "PDF illisible"}
+            f"{url}/reviews", json={"outcome": "changes_requested", "reason": "PDF illisible"}
         )
         assert r.json()["status"] == "changes_requested"
         await awa.post(f"{url}/status", json={"status": "in_progress"})
-        await awa.post(f"{url}/status", json={"status": "submitted"})
-        r = await manager.post(f"{url}/status", json={"status": "validated"})
+        await awa.post(f"{url}/submit", json={"message": "Corrigé"})
+        r = await manager.post(f"{url}/reviews", json={"outcome": "validated"})
         assert r.json()["validated_by"] == t["ids"]["manager"]
 
         # Une tâche validée est clôturée.

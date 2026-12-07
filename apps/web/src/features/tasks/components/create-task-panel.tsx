@@ -1,6 +1,7 @@
 "use client";
 
 import { AlertCircle, CalendarDays, ChevronDown, FileText, Folder, GripVertical, LayoutGrid, Paperclip, Plus, Settings, Target, Trash2, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { useWorkspace } from "@/components/layout/workspace";
 import { Flip, gsap, prefersReducedMotion, useGSAP } from "@/components/motion/gsap";
@@ -8,7 +9,9 @@ import { Button } from "@/components/ui/button";
 import { SelectMenu } from "@/components/ui/menu";
 import { useToast } from "@/components/ui/toast";
 import { errorMessage } from "@/lib/api";
-import { PRIORITIES, PRIORITY_LABELS, useCreateTask, useCreateWorkArea, useProjects, useWorkAreas, type Priority } from "../queries";
+import { ProofGroupsEditor, draftProblem, toProofsIn, type DraftGroup } from "@/features/proofs/components/proof-groups-editor";
+import { useSetProofs } from "@/features/proofs/queries";
+import { PRIORITIES, useCreateTask, useCreateWorkArea, useProjects, useWorkAreas, type Priority } from "../queries";
 import { Avatar, usePeople } from "./bits";
 import { useReasonPrompt } from "./reason-dialog";
 
@@ -17,12 +20,16 @@ type Errors = Partial<Record<"title" | "assignee" | "due", string>>;
 const NEW_AREA = "__new__";
 
 export function CreateTaskPanel({ onClose }: { onClose: () => void }) {
+  const t = useTranslations("create");
+  const tc = useTranslations("common");
+  const tAll = useTranslations();
   const { orgId, me, membership } = useWorkspace();
   const people = usePeople(orgId);
   const projects = useProjects(orgId);
   const areas = useWorkAreas(orgId);
   const create = useCreateTask(orgId);
   const createArea = useCreateWorkArea(orgId);
+  const setProofs = useSetProofs(orgId);
   const toast = useToast();
   const areaPrompt = useReasonPrompt();
   const root = useRef<HTMLDivElement>(null);
@@ -36,6 +43,8 @@ export function CreateTaskPanel({ onClose }: { onClose: () => void }) {
   const [project, setProject] = useState<string>("none");
   const [area, setArea] = useState<string>("none");
   const [criteria, setCriteria] = useState<Criterion[]>([{ key: 0, text: "" }]);
+  const [proofGroups, setProofGroups] = useState<DraftGroup[]>([]);
+  const [proofError, setProofError] = useState<string | null>(null);
   const [advanced, setAdvanced] = useState(false);
   const [description, setDescription] = useState("");
   const [reviewer, setReviewer] = useState<string>("none");
@@ -44,7 +53,7 @@ export function CreateTaskPanel({ onClose }: { onClose: () => void }) {
   const [confirming, setConfirming] = useState(false);
   const canManage = membership.roles.some((r) => r === "admin" || r === "decider" || r === "manager");
 
-  const dirty = !!(title || assignee || due || description || criteria.some((c) => c.text) || project !== "none" || area !== "none");
+  const dirty = !!(title || assignee || due || description || criteria.some((c) => c.text) || proofGroups.length > 0 || project !== "none" || area !== "none");
 
   // Ouverture : fond assombri et flouté, panneau qui glisse depuis la droite, puis en-tête, formulaire, pied.
   useGSAP(
@@ -63,6 +72,7 @@ export function CreateTaskPanel({ onClose }: { onClose: () => void }) {
           .from(".p-close", { scale: 0.85, autoAlpha: 0, duration: 0.25 }, 0.2)
           .from(".p-field", { y: 12, autoAlpha: 0, duration: 0.35, stagger: 0.04, clearProps: "transform" }, 0.22)
           .from(".p-crit", { y: 8, autoAlpha: 0, duration: 0.25, stagger: 0.045, clearProps: "transform" }, 0.42)
+          .from(".p-proof-icon", { scale: 0.85, autoAlpha: 0, duration: 0.22, ease: "back.out(1.2)" }, 0.5)
           .from(".p-foot", { y: 12, autoAlpha: 0, duration: 0.3 }, 0.3);
       }
       // Le panneau part invisible (autoAlpha) : le focus attend qu'il soit affiché.
@@ -165,18 +175,21 @@ export function CreateTaskPanel({ onClose }: { onClose: () => void }) {
   // --- Envoi --------------------------------------------------------------------------------
   const submit = (async () => {
     const found: Errors = {};
-    if (!title.trim()) found.title = "Donnez un titre à la tâche.";
-    if (!assignee) found.assignee = "Choisissez la personne assignée.";
-    if (!due) found.due = "Choisissez une échéance.";
+    if (!title.trim()) found.title = t("errTitle");
+    if (!assignee) found.assignee = t("errAssignee");
+    if (!due) found.due = t("errDue");
+    const proofProblem = draftProblem(proofGroups, tAll);
     setErrors(found);
+    setProofError(proofProblem);
     setApiError(null);
-    if (Object.keys(found).length) {
+    if (Object.keys(found).length || proofProblem) {
       if (!prefersReducedMotion()) gsap.fromTo(".p-submit", { x: 0 }, { keyframes: { x: [0, -3, 3, 0] }, duration: 0.25, ease: "power1.inOut" });
       root.current?.querySelector<HTMLElement>("[aria-invalid=true]")?.focus();
       return;
     }
+    let created;
     try {
-      await create.mutateAsync({
+      created = await create.mutateAsync({
         title: title.trim(),
         assignee_id: assignee!,
         due_date: due,
@@ -187,19 +200,30 @@ export function CreateTaskPanel({ onClose }: { onClose: () => void }) {
         description,
         reviewer_id: reviewer === "none" ? null : reviewer,
       });
-      toast("La tâche a été créée.");
-      close();
     } catch (error) {
       setApiError(errorMessage(error));
       requestAnimationFrame(() => !prefersReducedMotion() && gsap.from(".p-api-error", { autoAlpha: 0, y: -6, height: 0, duration: 0.25 }));
+      return;
     }
+    const body = toProofsIn(proofGroups);
+    if (body.groups.length) {
+      try {
+        await setProofs.mutateAsync({ task: created.id, body });
+      } catch (error) {
+        // La tâche existe déjà : on ferme pour éviter un doublon, les preuves se complètent depuis le détail.
+        toast(t("proofsFailed", { error: errorMessage(error) }), "error");
+        return close();
+      }
+    }
+    toast(t("created"));
+    close();
   });
 
-  const memberOptions = people.members.map((m) => ({ value: m.user_id, label: m.user_id === me.user_id ? `${m.full_name} (moi)` : m.full_name, icon: <Avatar name={m.full_name} size={22} /> }));
+  const memberOptions = people.members.map((m) => ({ value: m.user_id, label: m.user_id === me.user_id ? t("me", { name: m.full_name }) : m.full_name, icon: <Avatar name={m.full_name} size={22} /> }));
   const areaOptions = [
-    { value: "none", label: "Aucun domaine" },
+    { value: "none", label: t("noArea") },
     ...(areas.data ?? []).map((a) => ({ value: a.id, label: a.name })),
-    ...(canManage ? [{ value: NEW_AREA, label: "Nouveau domaine…", icon: <Plus className="size-4 text-brand" aria-hidden /> }] : []),
+    ...(canManage ? [{ value: NEW_AREA, label: t("newAreaOption"), icon: <Plus className="size-4 text-brand" aria-hidden /> }] : []),
   ];
 
   return (
@@ -227,11 +251,11 @@ export function CreateTaskPanel({ onClose }: { onClose: () => void }) {
           </span>
           <div className="flex-1">
             <h2 id="panel-title" className="p-title text-[22px] font-bold tracking-[-0.01em] text-ink">
-              Nouvelle tâche
+              {t("title")}
             </h2>
-            <p className="p-sub text-[14px] text-ink-2">Assignée par vous — {me.full_name}</p>
+            <p className="p-sub text-[14px] text-ink-2">{t("byYou", { name: me.full_name })}</p>
           </div>
-          <button type="button" onClick={requestClose} className="p-close rounded-button border border-line p-2 text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink" aria-label="Fermer">
+          <button type="button" onClick={requestClose} className="p-close rounded-button border border-line p-2 text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink" aria-label={tc("close")}>
             <X className="size-5" aria-hidden />
           </button>
         </header>
@@ -246,7 +270,7 @@ export function CreateTaskPanel({ onClose }: { onClose: () => void }) {
 
           <div className="p-field">
             <Label htmlFor="task-title" required>
-              Titre
+              {t("fieldTitle")}
             </Label>
             <input
               id="task-title"
@@ -258,23 +282,23 @@ export function CreateTaskPanel({ onClose }: { onClose: () => void }) {
               maxLength={200}
               aria-invalid={errors.title ? true : undefined}
               className={inputClass(!!errors.title)}
-              placeholder="Ex. Préparer la démo client"
+              placeholder={t("titlePlaceholder")}
             />
             <FieldError message={errors.title} />
           </div>
 
           <div className="p-field grid gap-4 sm:grid-cols-[1.2fr_1fr]">
             <div>
-              <Label required>Assigné</Label>
-              <SelectMenu label="Assigné" value={assignee} options={memberOptions} onChange={(v) => {
+              <Label required>{t("assignee")}</Label>
+              <SelectMenu label={t("assignee")} value={assignee} options={memberOptions} onChange={(v) => {
                   setAssignee(v);
                   setErrors((er) => ({ ...er, assignee: undefined }));
-                }} placeholder="Choisir une personne" buttonClassName={errors.assignee ? "border-danger!" : ""} />
+                }} placeholder={t("pickPerson")} buttonClassName={errors.assignee ? "border-danger!" : ""} />
               <FieldError message={errors.assignee} />
             </div>
             <div>
               <Label htmlFor="task-due" required>
-                Échéance
+                {t("due")}
               </Label>
               <div className="relative">
                 <CalendarDays className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-2" aria-hidden />
@@ -288,31 +312,31 @@ export function CreateTaskPanel({ onClose }: { onClose: () => void }) {
           </div>
 
           <div className="p-field">
-            <Label required>Priorité</Label>
+            <Label required>{t("priority")}</Label>
             <PrioritySegment value={priority} onChange={setPriority} />
           </div>
 
           <div className="p-field grid gap-4 sm:grid-cols-2">
             <div>
-              <Label>Projet</Label>
+              <Label>{t("project")}</Label>
               <SelectMenu
-                label="Projet"
+                label={t("project")}
                 value={project}
                 icon={<Folder className="size-4 text-ink-2" aria-hidden />}
-                options={[{ value: "none", label: "Aucun projet" }, ...(projects.data ?? []).map((p) => ({ value: p.id, label: p.name }))]}
+                options={[{ value: "none", label: t("noProject") }, ...(projects.data ?? []).map((p) => ({ value: p.id, label: p.name }))]}
                 onChange={setProject}
               />
             </div>
             <div>
-              <Label>Domaine</Label>
+              <Label>{t("area")}</Label>
               <SelectMenu
-                label="Domaine"
+                label={t("area")}
                 value={area}
                 icon={<LayoutGrid className="size-4 text-ink-2" aria-hidden />}
                 options={areaOptions}
                 onChange={async (v) => {
                   if (v !== NEW_AREA) return setArea(v);
-                  const name = await areaPrompt.ask({ title: "Nouveau domaine", label: "Nom du domaine (ex. Commercial, Dev…)", cta: "Créer le domaine" });
+                  const name = await areaPrompt.ask({ title: t("newArea.title"), label: t("newArea.label"), cta: t("newArea.cta") });
                   if (!name) return;
                   try {
                     setArea((await createArea.mutateAsync(name)).id);
@@ -327,7 +351,7 @@ export function CreateTaskPanel({ onClose }: { onClose: () => void }) {
           <section className="p-field border-t border-line pt-4" aria-labelledby="crit-title">
             <h3 id="crit-title" className="flex items-center gap-2 text-[16px] font-semibold text-ink">
               <Target className="size-5 text-ink-2" aria-hidden />
-              Critères de réussite
+              {t("criteria")}
             </h3>
             <ol className="mt-3 space-y-2">
               {criteria.map((c, i) => (
@@ -336,7 +360,7 @@ export function CreateTaskPanel({ onClose }: { onClose: () => void }) {
                     type="button"
                     onPointerDown={(e) => startReorder(e, c.key)}
                     className="cursor-grab touch-none rounded p-1 text-ink-3 opacity-50 transition-[opacity,transform,color] duration-150 group-hover:scale-[1.08] group-hover:opacity-100 active:cursor-grabbing active:text-brand"
-                    aria-label={`Déplacer le critère ${i + 1}`}
+                    aria-label={t("moveCriterion", { n: i + 1 })}
                   >
                     <GripVertical className="size-4" aria-hidden />
                   </button>
@@ -350,8 +374,8 @@ export function CreateTaskPanel({ onClose }: { onClose: () => void }) {
                         addCriterion();
                       }
                     }}
-                    placeholder="Ex. Démo fonctionnelle et stable"
-                    aria-label={`Critère ${i + 1}`}
+                    placeholder={t("criterionPlaceholder")}
+                    aria-label={t("criterion", { n: i + 1 })}
                     className={`${inputClass(false)} h-9`}
                   />
                   <button
@@ -361,7 +385,7 @@ export function CreateTaskPanel({ onClose }: { onClose: () => void }) {
                       removeCriterion(c.key);
                     }}
                     className="rounded p-1.5 text-ink-3 opacity-60 transition-[opacity,color] duration-150 group-hover:opacity-100 hover:text-ink"
-                    aria-label={`Supprimer le critère ${i + 1}`}
+                    aria-label={t("removeCriterion", { n: i + 1 })}
                   >
                     <Trash2 className="size-4" aria-hidden />
                   </button>
@@ -370,41 +394,42 @@ export function CreateTaskPanel({ onClose }: { onClose: () => void }) {
             </ol>
             <button type="button" onClick={addCriterion} className="mt-2 inline-flex items-center gap-1.5 rounded px-1 py-1 text-[14px] font-medium text-brand transition-transform duration-150 hover:text-[#1D4ED8] active:scale-[0.98]">
               <Plus className="size-4" aria-hidden />
-              Ajouter un critère
+              {t("addCriterion")}
             </button>
           </section>
 
           <section className="p-field border-t border-line pt-4" aria-labelledby="proof-title">
             <h3 id="proof-title" className="flex items-center gap-2 text-[16px] font-semibold text-ink">
-              <Paperclip className="size-5 text-ink-2" aria-hidden />
-              Preuves attendues
+              <Paperclip className="p-proof-icon size-5 text-ink-2" aria-hidden />
+              {t("proofs")}
             </h3>
-            <p className="mt-3 rounded-card border border-dashed border-line bg-bg px-4 py-3 text-[13.5px] text-ink-2">
-              Les groupes de preuves (« Toutes requises », « Au moins une ») arrivent au prochain sprint. La tâche peut déjà être créée sans preuve.
-            </p>
+            <ProofGroupsEditor groups={proofGroups} onChange={(v) => {
+              setProofGroups(v);
+              setProofError(null);
+            }} error={proofError} />
           </section>
 
           <section className="p-field overflow-hidden rounded-card border border-line">
             <button type="button" onClick={toggleAdvanced} aria-expanded={advanced} className="flex w-full items-center gap-2 px-4 py-3 text-left text-[15px] transition-colors duration-150 hover:bg-surface-2">
               <Settings className="size-[18px] text-ink-2" aria-hidden />
-              <span className="font-semibold text-ink">Options avancées</span>
-              <span className="text-ink-2">(description, reviewer)</span>
+              <span className="font-semibold text-ink">{t("advanced")}</span>
+              <span className="text-ink-2">{t("advancedHint")}</span>
               <span className="flex-1" />
               <ChevronDown className="p-adv-chevron size-4 text-ink-2" aria-hidden />
             </button>
             {advanced && (
               <div className="p-adv space-y-4 border-t border-line px-4 py-4">
                 <div>
-                  <Label htmlFor="task-desc">Description</Label>
+                  <Label htmlFor="task-desc">{t("description")}</Label>
                   <textarea id="task-desc" value={description} onChange={(e) => setDescription(e.target.value)} rows={4} maxLength={10000} className={`${inputClass(false)} h-auto resize-y py-2`} />
                 </div>
                 <div>
-                  <Label>Reviewer</Label>
+                  <Label>{t("reviewer")}</Label>
                   <SelectMenu
-                    label="Reviewer"
+                    label={t("reviewer")}
                     value={reviewer}
                     up
-                    options={[{ value: "none", label: "Par défaut (Admin, Décideur, Manager)" }, ...memberOptions.filter((m) => m.value !== assignee)]}
+                    options={[{ value: "none", label: t("defaultReviewer") }, ...memberOptions.filter((m) => m.value !== assignee)]}
                     onChange={setReviewer}
                   />
                 </div>
@@ -414,12 +439,12 @@ export function CreateTaskPanel({ onClose }: { onClose: () => void }) {
         </div>
 
         <footer className="p-foot flex items-center justify-between gap-3 border-t border-line px-6 py-4">
-          <Button type="button" variant="secondary" onClick={requestClose} disabled={create.isPending} className="h-11 px-6 active:scale-[0.98]">
-            Annuler
+          <Button type="button" variant="secondary" onClick={requestClose} disabled={create.isPending || setProofs.isPending} className="h-11 px-6 active:scale-[0.98]">
+            {tc("cancel")}
           </Button>
-          <Button type="submit" loading={create.isPending} className="p-submit h-11 min-w-[210px] px-6 hover:-translate-y-px active:scale-[0.98]">
-            {create.isPending ? "Création…" : "Créer la tâche"}
-            {!create.isPending && <kbd className="rounded-md border border-white/40 px-1.5 py-0.5 text-[12px] font-medium">Ctrl + Entrée</kbd>}
+          <Button type="submit" loading={create.isPending || setProofs.isPending} className="p-submit h-11 min-w-[210px] px-6 hover:-translate-y-px active:scale-[0.98]">
+            {create.isPending ? t("creating") : t("submit")}
+            {!create.isPending && <kbd className="rounded-md border border-white/40 px-1.5 py-0.5 text-[12px] font-medium">{t("shortcut")}</kbd>}
           </Button>
         </footer>
       </form>
@@ -431,6 +456,8 @@ export function CreateTaskPanel({ onClose }: { onClose: () => void }) {
 }
 
 function PrioritySegment({ value, onChange }: { value: Priority; onChange: (p: Priority) => void }) {
+  const tc = useTranslations("create");
+  const tl = useTranslations("labels");
   const box = useRef<HTMLDivElement>(null);
   const placed = useRef(false);
   useGSAP(
@@ -444,7 +471,7 @@ function PrioritySegment({ value, onChange }: { value: Priority; onChange: (p: P
     { scope: box, dependencies: [value] },
   );
   return (
-    <div ref={box} role="radiogroup" aria-label="Priorité" className="relative grid grid-cols-3 rounded-input border border-line bg-surface p-0.5">
+    <div ref={box} role="radiogroup" aria-label={tc("priority")} className="relative grid grid-cols-3 rounded-input border border-line bg-surface p-0.5">
       <span aria-hidden className="prio-pill absolute top-0.5 bottom-0.5 left-0 rounded-[7px] bg-brand" />
       {PRIORITIES.map((p) => (
         <button
@@ -459,14 +486,15 @@ function PrioritySegment({ value, onChange }: { value: Priority; onChange: (p: P
           }}
           className={`relative z-10 h-9 rounded-[7px] text-[14px] transition-colors duration-200 ${p === value ? "font-semibold text-white" : "text-[#334155] hover:bg-surface-2"}`}
         >
-          {PRIORITY_LABELS[p]}
+          {tl(`priority.${p}`)}
         </button>
       ))}
     </div>
   );
 }
 
-export function DiscardDialog({ onKeep, onDiscard, title = "Abandonner cette tâche ?" }: { onKeep: () => void; onDiscard: () => void; title?: string }) {
+export function DiscardDialog({ onKeep, onDiscard, title }: { onKeep: () => void; onDiscard: () => void; title?: string }) {
+  const t = useTranslations("create.discard");
   const root = useRef<HTMLDivElement>(null);
   useGSAP(
     () => {
@@ -482,15 +510,15 @@ export function DiscardDialog({ onKeep, onDiscard, title = "Abandonner cette tâ
       <div className="d-scrim absolute inset-0 bg-[rgb(11_18_32/0.3)]" onClick={onKeep} aria-hidden />
       <div role="alertdialog" aria-modal="true" aria-labelledby="discard-title" className="d-box relative w-full max-w-[420px] rounded-card border border-line bg-surface p-5 shadow-xl">
         <h2 id="discard-title" className="text-[17px] font-semibold text-ink">
-          {title}
+          {title ?? t("title")}
         </h2>
-        <p className="mt-1.5 text-[14px] text-ink-2">Ce que vous avez saisi sera perdu.</p>
+        <p className="mt-1.5 text-[14px] text-ink-2">{t("body")}</p>
         <div className="mt-5 flex justify-end gap-2">
           <Button variant="secondary" onClick={onDiscard}>
-            Abandonner
+            {t("discard")}
           </Button>
           <Button className="d-keep" onClick={onKeep}>
-            Continuer l&apos;édition
+            {t("keep")}
           </Button>
         </div>
       </div>

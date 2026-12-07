@@ -79,7 +79,7 @@ async def update_task(
 async def change_status(
     task_id: UUID, body: StatusChange, ctx: OrgContext, session: DbSession
 ) -> TaskOut:
-    return await service.change_status(session, ctx, task_id, body.status, body.reason)
+    return await service.change_status_direct(session, ctx, task_id, body.status, body.reason)
 
 
 @router.post("/tasks/{task_id}/blocker")

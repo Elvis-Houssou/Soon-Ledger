@@ -1,23 +1,24 @@
 "use client";
 
-import { CalendarDays, Check, Download, Folder, Info, MessageCircle, MoreVertical, Paperclip, Plus } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { CalendarDays, Check, Download, Folder, Info, MessageCircle, MoreVertical, Plus } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { useWorkspace } from "@/components/layout/workspace";
 import { CountUp } from "@/components/motion/count-up";
 import { gsap, prefersReducedMotion, useGSAP } from "@/components/motion/gsap";
 import { Dropdown } from "@/components/ui/menu";
-import { MOVE_LABELS, NEXT_STATUSES, formatDay, useProjects, type Task, type TaskStatus } from "../queries";
-import { OverdueBadge, Person, PriorityBadge, StatusBadge, usePeople } from "./bits";
+import { NEXT_STATUSES, formatDay, useProjects, type Task, type TaskStatus } from "../queries";
+import { OverdueBadge, Person, PriorityBadge, ProofCount, StatusBadge, usePeople } from "./bits";
 import { useMove } from "./use-move";
+import { useRouter } from "@/i18n/navigation";
 
-type Column = { status: TaskStatus; label: string; tint: string };
+type Column = { status: TaskStatus; tint: string };
 const COLUMNS: Column[] = [
-  { status: "todo", label: "À faire", tint: "text-ink" },
-  { status: "in_progress", label: "En cours", tint: "text-[#1D4ED8]" },
-  { status: "blocked", label: "Bloquée", tint: "text-ink" },
-  { status: "submitted", label: "Soumise pour validation", tint: "text-[#6D28D9]" },
-  { status: "validated", label: "Validée", tint: "text-success-text" },
+  { status: "todo", tint: "text-ink" },
+  { status: "in_progress", tint: "text-[#1D4ED8]" },
+  { status: "blocked", tint: "text-ink" },
+  { status: "submitted", tint: "text-[#6D28D9]" },
+  { status: "validated", tint: "text-success-text" },
 ];
 // « À corriger » se travaille dans « En cours » (badge dédié sur la carte).
 const columnOf = (s: TaskStatus): TaskStatus => (s === "changes_requested" ? "in_progress" : s);
@@ -28,6 +29,7 @@ let suppressClick = false;
 type Drag = { task: Task; clone: HTMLElement; dx: number; dy: number; origin: DOMRect; over: TaskStatus | null };
 
 export function TaskKanban({ tasks, onCreate }: { tasks: Task[]; onCreate: (status: TaskStatus) => void }) {
+  const t = useTranslations("tasks");
   const { orgId } = useWorkspace();
   const root = useRef<HTMLDivElement>(null);
   const drag = useRef<Drag | null>(null);
@@ -173,19 +175,20 @@ export function TaskKanban({ tasks, onCreate }: { tasks: Task[]; onCreate: (stat
     <div ref={root} className="overflow-x-auto pb-4">
       <div className="grid min-w-[1180px] grid-cols-5 gap-3">
         {COLUMNS.map((col) => {
+          const label = t(`columns.${col.status}`);
           const cards = tasks.filter((t) => columnOf(t.status) === col.status);
           const isOver = dragging?.over === col.status && columnOf(tasks.find((t) => t.id === dragging.id)?.status ?? "todo") !== col.status;
           return (
             <section
               key={col.status}
               data-column={col.status}
-              aria-label={col.label}
+              aria-label={label}
               className={`k-col flex min-h-[420px] flex-col rounded-card border p-2.5 transition-[background-color,border-color] duration-200 ${
                 isOver ? "border-brand bg-[#EFF6FF]" : "border-line bg-surface-2/60"
               }`}
             >
               <header className="k-head mb-2.5 flex items-center gap-2 px-1.5 pt-1">
-                <h2 className={`text-[16px] font-bold tracking-[-0.01em] ${col.tint}`}>{col.label}</h2>
+                <h2 className={`text-[16px] font-bold tracking-[-0.01em] ${col.tint}`}>{label}</h2>
                 <span className="grid h-6 min-w-6 place-items-center rounded-full bg-[#E2E8F0] px-1.5 text-[12.5px] font-semibold text-ink">
                   <CountUp value={cards.length} />
                 </span>
@@ -197,7 +200,7 @@ export function TaskKanban({ tasks, onCreate }: { tasks: Task[]; onCreate: (stat
                     onCreate(col.status);
                   }}
                   className="grid size-7 place-items-center rounded-md text-brand transition-[transform,background-color] duration-150 hover:scale-[1.12] hover:bg-[#DBEAFE]"
-                  aria-label={`Nouvelle tâche (${col.label})`}
+                  aria-label={t("newIn", { column: label })}
                 >
                   <Plus className="size-[18px]" aria-hidden />
                 </button>
@@ -207,7 +210,7 @@ export function TaskKanban({ tasks, onCreate }: { tasks: Task[]; onCreate: (stat
                 {cards.map((t) => (
                   <Card key={t.id} task={t} ghost={dragging?.id === t.id} onPointerDown={(e) => start(e, t)} onMove={(s) => move(t, s)} />
                 ))}
-                {cards.length === 0 && !isOver && <p className="px-2 py-6 text-center text-[13px] text-ink-2">Aucune tâche</p>}
+                {cards.length === 0 && !isOver && <p className="px-2 py-6 text-center text-[13px] text-ink-2">{t("noTask")}</p>}
                 {isOver && <DropSlot height={dragging.height} />}
               </div>
             </section>
@@ -221,6 +224,7 @@ export function TaskKanban({ tasks, onCreate }: { tasks: Task[]; onCreate: (stat
 
 /** Emplacement en pointillés « Déposer la tâche ici » : il s'ouvre en hauteur, le texte arrive ensuite. */
 function DropSlot({ height }: { height: number }) {
+  const t = useTranslations("tasks");
   const el = useRef<HTMLDivElement>(null);
   useGSAP(() => {
     if (prefersReducedMotion()) return;
@@ -235,13 +239,15 @@ function DropSlot({ height }: { height: number }) {
     >
       <span className="k-slot-text flex flex-col items-center gap-1.5 text-[14px] font-medium">
         <Download className="size-5" aria-hidden />
-        Déposer la tâche ici
+        {t("dropHere")}
       </span>
     </div>
   );
 }
 
 function Card({ task, ghost, onPointerDown, onMove }: { task: Task; ghost: boolean; onPointerDown: (e: ReactPointerEvent<HTMLElement>) => void; onMove: (s: TaskStatus) => void }) {
+  const t = useTranslations("tasks");
+  const tl = useTranslations("labels");
   const { orgId, slug } = useWorkspace();
   const router = useRouter();
   const people = usePeople(orgId);
@@ -271,7 +277,7 @@ function Card({ task, ghost, onPointerDown, onMove }: { task: Task; ghost: boole
                 onClick={toggle}
                 aria-expanded={open}
                 aria-haspopup="menu"
-                aria-label={`Actions pour « ${task.title} »`}
+                aria-label={t("actionsFor", { title: task.title })}
                 className="-mt-0.5 -mr-1.5 rounded-md p-1 text-ink-2 transition-colors duration-150 hover:bg-surface-2 hover:text-ink"
               >
                 <MoreVertical className="size-4" aria-hidden />
@@ -279,7 +285,7 @@ function Card({ task, ghost, onPointerDown, onMove }: { task: Task; ghost: boole
             )}
           >
             {(close) => (
-              <ul role="menu" aria-label="Changer le statut">
+              <ul role="menu" aria-label={t("changeStatus")}>
                 {next.map((s) => (
                   <li key={s}>
                     <button
@@ -292,7 +298,7 @@ function Card({ task, ghost, onPointerDown, onMove }: { task: Task; ghost: boole
                       className="flex w-full items-center gap-2 rounded-input px-2.5 py-2 text-left text-[13.5px] whitespace-nowrap text-ink hover:bg-[#EFF6FF]"
                     >
                       <StatusBadge status={s} className="h-5 px-2 text-[11.5px]" />
-                      {MOVE_LABELS[s]}
+                      {tl(`move.${s}`)}
                     </button>
                   </li>
                 ))}
@@ -313,7 +319,7 @@ function Card({ task, ghost, onPointerDown, onMove }: { task: Task; ghost: boole
       {task.status === "validated" && (
         <p className="k-validated mt-2.5 inline-flex items-center gap-1.5 rounded-md bg-[#DCFCE7] px-2 py-1 text-[12.5px] font-medium text-success-text">
           <Check className="size-3.5" aria-hidden />
-          Validée par {validator[0]} {validator[1]?.[0] ? `${validator[1][0]}.` : ""}
+          {t("validatedBy", { name: `${validator[0]}${validator[1]?.[0] ? ` ${validator[1][0]}.` : ""}` })}
         </p>
       )}
       <div className="mt-2.5 flex flex-wrap items-center gap-2">
@@ -330,15 +336,13 @@ function Card({ task, ghost, onPointerDown, onMove }: { task: Task; ghost: boole
         <div className="k-blocker mt-2.5 flex gap-2 overflow-hidden rounded-input bg-[#FFFBEB] p-2.5 text-[12.5px]">
           <Info className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
           <div className="min-w-0">
-            <p className="font-medium text-warning-text">Bloquée : {blocker.reason}</p>
-            <p className="mt-0.5 text-ink-2">Signalée par {people.name(blocker.raised_by)}</p>
+            <p className="font-medium text-warning-text">{t("blockedReason", { reason: blocker.reason })}</p>
+            <p className="mt-0.5 text-ink-2">{t("raisedBy", { name: people.name(blocker.raised_by) })}</p>
           </div>
         </div>
       )}
       <div className="mt-3 flex items-center gap-4 text-[13px] text-ink-2">
-        <span className="flex items-center gap-1.5" title="Les preuves arrivent au prochain sprint">
-          <Paperclip className="size-4 transition-transform duration-150 group-hover:-rotate-8" aria-hidden />—
-        </span>
+        <ProofCount orgId={orgId} taskId={task.id} />
         <span className="flex items-center gap-1.5">
           <MessageCircle className="size-4" aria-hidden />
           <CountUp value={task.comments_count} />

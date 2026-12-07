@@ -14,10 +14,13 @@ import {
   Home,
   Info,
   Layers,
+  MessageCircleQuestion,
   MessageSquare,
+  Paperclip,
   PencilLine,
   Play,
   Plus,
+  Repeat,
   RotateCcw,
   Send,
   Target,
@@ -28,7 +31,7 @@ import {
   XCircle,
   type LucideIcon,
 } from "lucide-react";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useRef, useState, type ReactNode } from "react";
 import { useWorkspace } from "@/components/layout/workspace";
 import { CountUp } from "@/components/motion/count-up";
@@ -37,8 +40,9 @@ import { Button } from "@/components/ui/button";
 import { Segmented } from "@/components/ui/segmented";
 import { Spinner } from "@/components/ui/spinner";
 import { errorMessage } from "@/lib/api";
+import { TaskProofs } from "@/features/proofs/components/task-proofs";
+import { proofProgress, useProofs } from "@/features/proofs/queries";
 import {
-  STATUS_LABELS,
   formatDateTime,
   formatDay,
   relativeDay,
@@ -56,12 +60,17 @@ import {
 } from "../queries";
 import { Avatar, PriorityBadge, StatusBadge, usePeople } from "./bits";
 import { useMove } from "./use-move";
+import { Link } from "@/i18n/navigation";
 
 type People = ReturnType<typeof usePeople>;
+type T = (key: string, values?: Record<string, string | number>) => string;
 
 export function TaskDetail({ taskId }: { taskId: string }) {
+  const td = useTranslations("detail");
+  const tt = useTranslations("tasks");
   const { orgId, slug, me, membership } = useWorkspace();
   const task = useTask(orgId, taskId);
+  const proofs = useProofs(orgId, taskId);
   const people = usePeople(orgId);
   const projects = useProjects(orgId);
   const areas = useWorkAreas(orgId);
@@ -98,10 +107,10 @@ export function TaskDetail({ taskId }: { taskId: string }) {
   if (task.isError && !t) {
     return (
       <div className="mx-auto max-w-md py-24 text-center">
-        <p className="text-[17px] font-semibold text-ink">Tâche introuvable</p>
+        <p className="text-[17px] font-semibold text-ink">{td("notFound")}</p>
         <p className="mt-1 text-[14px] text-ink-2">{errorMessage(task.error)}</p>
         <Link href={`/${slug}/tasks`} className="mt-5 inline-flex text-[14px] font-medium text-brand hover:underline">
-          Retour aux tâches
+          {td("backToTasks")}
         </Link>
       </div>
     );
@@ -119,13 +128,13 @@ export function TaskDetail({ taskId }: { taskId: string }) {
 
   return (
     <div ref={root} className="pb-10">
-      <nav aria-label="Fil d'Ariane" className="d-crumb flex items-center gap-2 text-[13.5px] text-ink-2">
-        <Link href={`/${slug}`} aria-label="Accueil" className="underline-offset-4 transition-colors duration-150 hover:text-brand hover:underline">
+      <nav aria-label={td("breadcrumb")} className="d-crumb flex items-center gap-2 text-[13.5px] text-ink-2">
+        <Link href={`/${slug}`} aria-label={td("home")} className="underline-offset-4 transition-colors duration-150 hover:text-brand hover:underline">
           <Home className="size-4" aria-hidden />
         </Link>
         <ChevronRight className="size-3.5 text-ink-3" aria-hidden />
         <Link href={`/${slug}/tasks`} className="underline-offset-4 transition-colors duration-150 hover:text-brand hover:underline">
-          Tâches
+          {tt("title")}
         </Link>
         {project && (
           <>
@@ -139,7 +148,7 @@ export function TaskDetail({ taskId }: { taskId: string }) {
         </span>
       </nav>
 
-      <Header task={t} isAssignee={isAssignee} canReview={canReview} />
+      <Header task={t} isAssignee={isAssignee} canReview={canReview} missing={proofs.data ? (({ done, total }) => total - done)(proofProgress(proofs.data)) : 0} />
 
       <div className="mt-5 grid items-start gap-5 min-[1100px]:grid-cols-[minmax(0,1fr)_400px]">
         <div className="d-main flex min-w-0 flex-col gap-4">
@@ -147,9 +156,9 @@ export function TaskDetail({ taskId }: { taskId: string }) {
             <div role="status" className="flex items-start gap-3 rounded-card border border-[#FDE68A] bg-[#FFFBEB] p-4">
               <AlertTriangle className="mt-0.5 size-5 shrink-0 text-warning-text" aria-hidden />
               <div className="text-[14px]">
-                <p className="font-semibold text-[#92400E]">Bloquée : {t.open_blocker.reason}</p>
+                <p className="font-semibold text-[#92400E]">{tt("blockedReason", { reason: t.open_blocker.reason })}</p>
                 <p className="mt-0.5 text-[13px] text-[#92400E]/80">
-                  Signalé par {people.name(t.open_blocker.raised_by)}, {relativeTime(t.open_blocker.raised_at)}
+                  {td("blockerBy", { name: people.name(t.open_blocker.raised_by), when: relativeTime(t.open_blocker.raised_at) })}
                 </p>
               </div>
             </div>
@@ -158,21 +167,21 @@ export function TaskDetail({ taskId }: { taskId: string }) {
             <div role="status" className="flex items-start gap-3 rounded-card border border-line bg-surface-2 p-4 text-[14px] text-ink-2">
               <XCircle className="mt-0.5 size-5 shrink-0 text-ink-3" aria-hidden />
               <p>
-                <span className="font-semibold text-ink">Tâche annulée : </span>
+                <span className="font-semibold text-ink">{td("cancelled")}</span>
                 {t.cancel_reason}
               </p>
             </div>
           )}
 
-          <Card icon={FileText} title="Description">
+          <Card icon={FileText} title={td("description")}>
             {t.description ? (
               <p className="text-[14.5px] leading-relaxed whitespace-pre-line text-ink">{t.description}</p>
             ) : (
-              <p className="text-[14px] text-ink-3">Aucune description.</p>
+              <p className="text-[14px] text-ink-3">{td("noDescription")}</p>
             )}
           </Card>
 
-          <Card icon={Target} title="Critères de réussite">
+          <Card icon={Target} title={td("criteria")}>
             {t.criteria.length ? (
               <ol className="flex flex-col gap-1">
                 {t.criteria.map((c, i) => (
@@ -185,15 +194,12 @@ export function TaskDetail({ taskId }: { taskId: string }) {
                 ))}
               </ol>
             ) : (
-              <p className="text-[14px] text-ink-3">Aucun critère défini.</p>
+              <p className="text-[14px] text-ink-3">{td("noCriteria")}</p>
             )}
           </Card>
 
-          <Card icon={Layers} title="Preuves attendues">
-            <div className="flex items-center gap-3 rounded-input border border-dashed border-line bg-bg px-4 py-3.5 text-[14px] text-ink-2">
-              <Clock3 className="size-4 shrink-0 text-ink-3" aria-hidden />
-              Le dépôt et la vérification des preuves arrivent avec le module Preuves (sprint 2).
-            </div>
+          <Card icon={Layers} title={td("proofs")}>
+            <TaskProofs task={t} proofs={proofs.data} people={people} isAssignee={isAssignee} />
           </Card>
 
           <Conversation task={t} people={people} events={events.data ?? []} />
@@ -203,28 +209,28 @@ export function TaskDetail({ taskId }: { taskId: string }) {
           <section className="rounded-card border border-line bg-surface p-5">
             <h2 className="flex items-center gap-2.5 text-[16.5px] font-semibold text-ink">
               <Info className="size-5 text-ink-2" aria-hidden />
-              Détails
+              {td("details")}
             </h2>
             <dl className="mt-3">
-              <Row icon={UserRound} label="Assignée à">
+              <Row icon={UserRound} label={td("assignedTo")}>
                 <PersonValue name={people.name(t.assignee_id)} />
               </Row>
-              <Row icon={UserRoundCheck} label="Assignée par">
-                <PersonValue name={people.name(t.assigned_by)} sub={`le ${formatDateTime(t.assigned_at)}`} />
+              <Row icon={UserRoundCheck} label={td("assignedBy")}>
+                <PersonValue name={people.name(t.assigned_by)} sub={td("on", { date: formatDateTime(t.assigned_at) })} />
               </Row>
-              <Row icon={Users} label="Reviewer">
-                {t.reviewer_id ? <PersonValue name={people.name(t.reviewer_id)} /> : <span className="text-ink-3">Non désigné</span>}
+              <Row icon={Users} label={td("reviewer")}>
+                {t.reviewer_id ? <PersonValue name={people.name(t.reviewer_id)} /> : <span className="text-ink-3">{td("notSet")}</span>}
               </Row>
-              <Row icon={Folder} label="Projet">
-                {project?.name ?? <span className="text-ink-3">Aucun</span>}
+              <Row icon={Folder} label={td("project")}>
+                {project?.name ?? <span className="text-ink-3">{td("none")}</span>}
               </Row>
-              <Row icon={Grid2x2} label="Domaine">
-                {area?.name ?? <span className="text-ink-3">Aucun</span>}
+              <Row icon={Grid2x2} label={td("area")}>
+                {area?.name ?? <span className="text-ink-3">{td("none")}</span>}
               </Row>
-              <Row icon={CalendarDays} label="Créée le">
+              <Row icon={CalendarDays} label={td("createdAt")}>
                 {formatDateTime(t.created_at)}
               </Row>
-              <Row icon={PencilLine} label="Dernière modification">
+              <Row icon={PencilLine} label={td("updatedAt")}>
                 <Swap value={formatDateTime(t.updated_at)} />
               </Row>
             </dl>
@@ -233,7 +239,7 @@ export function TaskDetail({ taskId }: { taskId: string }) {
           <section className="rounded-card border border-line bg-surface p-5">
             <h2 className="flex items-center gap-2.5 text-[16.5px] font-semibold text-ink">
               <Clock3 className="size-5 text-ink-2" aria-hidden />
-              Historique récent
+              {td("recent")}
             </h2>
             <Timeline events={(events.data ?? []).slice(0, 3)} people={people} className="mt-4" />
           </section>
@@ -245,7 +251,8 @@ export function TaskDetail({ taskId }: { taskId: string }) {
 
 // --- En-tête ------------------------------------------------------------------------
 
-function Header({ task, isAssignee, canReview }: { task: Task; isAssignee: boolean; canReview: boolean }) {
+function Header({ task, isAssignee, canReview, missing }: { task: Task; isAssignee: boolean; canReview: boolean; missing: number }) {
+  const td = useTranslations("detail");
   const { orgId, slug } = useWorkspace();
   const { move, dialog, pending } = useMove(orgId);
   const head = useRef<HTMLDivElement>(null);
@@ -280,7 +287,7 @@ function Header({ task, isAssignee, canReview }: { task: Task; isAssignee: boole
     actions.push(
       <Button key="block" variant="secondary" onClick={(e) => go("blocked", e.currentTarget)} disabled={pending}>
         <AlertTriangle className="size-4" aria-hidden />
-        Signaler un blocage
+        {td("raiseBlocker")}
       </Button>,
     );
   }
@@ -288,7 +295,7 @@ function Header({ task, isAssignee, canReview }: { task: Task; isAssignee: boole
     actions.push(
       <Button key="lift" variant="secondary" onClick={(e) => go("in_progress", e.currentTarget)} loading={busy === "in_progress"}>
         {busy !== "in_progress" && <Unlock className="size-4" aria-hidden />}
-        Lever le blocage
+        {td("liftBlocker")}
       </Button>,
     );
   }
@@ -296,24 +303,34 @@ function Header({ task, isAssignee, canReview }: { task: Task; isAssignee: boole
     actions.push(
       <Button key="start" onClick={(e) => go("in_progress", e.currentTarget)} loading={busy === "in_progress"}>
         {busy !== "in_progress" && <Play className="size-4" aria-hidden />}
-        Passer en cours
+        {td("start")}
       </Button>,
     );
   }
-  if (isAssignee && (task.status === "in_progress" || task.status === "changes_requested")) {
+  if (isAssignee && (task.status === "in_progress" || task.status === "changes_requested") && missing > 0) {
+    actions.push(
+      <Tip key="submit-off" text={td("missingProofs", { count: missing })}>
+        <Button disabled aria-disabled>
+          <Send className="size-4" aria-hidden />
+          {td("submit")}
+          <Info className="size-4 opacity-80" aria-hidden />
+        </Button>
+      </Tip>,
+    );
+  } else if (isAssignee && (task.status === "in_progress" || task.status === "changes_requested")) {
     actions.push(
       <Button key="submit" onClick={(e) => go("submitted", e.currentTarget)} loading={busy === "submitted"}>
         {busy !== "submitted" && <Send className="size-4" aria-hidden />}
-        Soumettre pour validation
+        {td("submit")}
       </Button>,
     );
   }
   if (isAssignee && task.status === "blocked") {
     actions.push(
-      <Tip key="submit-off" text="Levez d'abord le blocage pour soumettre la tâche.">
+      <Tip key="submit-off" text={td("liftFirst")}>
         <Button disabled aria-disabled>
           <Send className="size-4" aria-hidden />
-          Soumettre pour validation
+          {td("submit")}
           <Info className="size-4 opacity-80" aria-hidden />
         </Button>
       </Tip>,
@@ -323,7 +340,7 @@ function Header({ task, isAssignee, canReview }: { task: Task; isAssignee: boole
     actions.push(
       <span key="sent" role="status" className="inline-flex h-10 items-center gap-2 rounded-button bg-[#EDE9FE] px-4 text-[14.5px] font-medium text-[#6D28D9]">
         <Check className="d-done-check size-4" aria-hidden />
-        Soumise pour validation
+        {td("submitted")}
       </span>,
     );
   }
@@ -331,11 +348,11 @@ function Header({ task, isAssignee, canReview }: { task: Task; isAssignee: boole
     actions.push(
       <Button key="fix" variant="secondary" onClick={(e) => go("changes_requested", e.currentTarget)} disabled={pending}>
         <RotateCcw className="size-4" aria-hidden />
-        Demander une correction
+        {td("requestChanges")}
       </Button>,
       <Button key="ok" onClick={(e) => go("validated", e.currentTarget)} loading={busy === "validated"}>
         {busy !== "validated" && <CheckCircle2 className="size-4" aria-hidden />}
-        Valider
+        {td("validate")}
       </Button>,
     );
   }
@@ -345,7 +362,7 @@ function Header({ task, isAssignee, canReview }: { task: Task; isAssignee: boole
       <div className="flex min-w-0 flex-1 items-start gap-3">
         <Link
           href={`/${slug}/tasks`}
-          aria-label="Retour aux tâches"
+          aria-label={td("backToTasks")}
           className="mt-2 grid size-9 shrink-0 place-items-center rounded-input border border-line bg-surface text-ink-2 transition-colors duration-150 hover:border-[#CBD5E1] hover:text-ink"
         >
           <ArrowLeft className="size-4" aria-hidden />
@@ -362,7 +379,7 @@ function Header({ task, isAssignee, canReview }: { task: Task; isAssignee: boole
             <span className={`inline-flex items-center gap-2 text-[14.5px] ${task.is_overdue ? "font-medium text-[#92400E]" : "text-ink"}`}>
               <CalendarDays className="size-4 text-ink-2" aria-hidden />
               <Swap value={`${formatDay(task.due_date)} — ${relativeDay(task.due_date)}`} />
-              {task.is_overdue && <span className="rounded-md bg-[#FEF3C7] px-2 py-0.5 text-[12.5px]">En retard</span>}
+              {task.is_overdue && <span className="rounded-md bg-[#FEF3C7] px-2 py-0.5 text-[12.5px]">{td("overdue")}</span>}
             </span>
           </div>
         </div>
@@ -454,58 +471,66 @@ function PersonValue({ name, sub }: { name: string; sub?: string }) {
 
 // --- Historique -----------------------------------------------------------------------
 
-const UPDATED_FIELDS: Record<string, string> = {
-  title: "titre",
-  description: "description",
-  priority: "priorité",
-  project_id: "projet",
-  work_area_id: "domaine",
-  reviewer_id: "reviewer",
+const UPDATED_FIELDS = new Set(["title", "description", "priority", "project_id", "work_area_id", "reviewer_id"]);
+const STATUS_EVENTS: Partial<Record<TaskStatus, LucideIcon>> = {
+  in_progress: Play,
+  todo: RotateCcw,
+  submitted: Send,
+  validated: CheckCircle2,
+  changes_requested: RotateCcw,
+  cancelled: XCircle,
 };
 
-function describe(e: TaskEvent, name: People["name"]): { icon: LucideIcon; title: string; detail?: string } {
+function describe(e: TaskEvent, name: People["name"], t: T, tl: T): { icon: LucideIcon; title: string; detail?: string } {
   const d = e.data as Record<string, unknown>;
   const str = (v: unknown) => (typeof v === "string" ? v : "");
   const short = (iso: string) => formatDay(iso).replace(/ \d{4}$/, "");
   switch (e.kind) {
     case "created":
-      return { icon: Plus, title: `Tâche créée pour ${name(str(d.assignee_id))}` };
+      return { icon: Plus, title: t("ev.created", { name: name(str(d.assignee_id)) }) };
     case "assigned":
-      return { icon: UserRound, title: `Tâche assignée à ${name(str(d.to))}` };
+      return { icon: UserRound, title: t("ev.assigned", { name: name(str(d.to)) }) };
     case "due_date_changed":
-      return { icon: CalendarDays, title: `Échéance modifiée du ${short(str(d.from))} au ${short(str(d.to))}` };
+      return { icon: CalendarDays, title: t("ev.dueChanged", { from: short(str(d.from)), to: short(str(d.to)) }) };
     case "criteria_changed": {
       const diff = (Array.isArray(d.to) ? d.to.length : 0) - (Array.isArray(d.from) ? d.from.length : 0);
-      return { icon: Target, title: diff > 0 ? "Critère ajouté" : diff < 0 ? "Critère retiré" : "Critères modifiés" };
+      return { icon: Target, title: t(diff > 0 ? "ev.criterionAdded" : diff < 0 ? "ev.criterionRemoved" : "ev.criteriaChanged") };
     }
     case "updated": {
-      const fields = Array.isArray(d.fields) ? d.fields.map((f) => UPDATED_FIELDS[String(f)] ?? String(f)) : [];
-      return { icon: PencilLine, title: "Tâche modifiée", detail: fields.join(", ") || undefined };
+      const fields = Array.isArray(d.fields) ? d.fields.map((f) => (UPDATED_FIELDS.has(String(f)) ? t(`fields.${String(f)}`) : String(f))) : [];
+      return { icon: PencilLine, title: t("ev.updated"), detail: fields.join(", ") || undefined };
     }
     case "blocker_raised":
-      return { icon: AlertTriangle, title: "Blocage signalé", detail: str(d.reason) };
+      return { icon: AlertTriangle, title: t("ev.blockerRaised"), detail: str(d.reason) };
     case "blocker_lifted":
-      return { icon: Unlock, title: "Blocage levé" };
+      return { icon: Unlock, title: t("ev.blockerLifted") };
     case "status_changed": {
       const to = str(d.to) as TaskStatus;
-      const titles: Partial<Record<TaskStatus, [LucideIcon, string]>> = {
-        in_progress: [Play, "Tâche passée en cours"],
-        todo: [RotateCcw, "Tâche remise à faire"],
-        submitted: [Send, "Tâche soumise pour validation"],
-        validated: [CheckCircle2, "Tâche validée"],
-        changes_requested: [RotateCcw, "Correction demandée"],
-        cancelled: [XCircle, "Tâche annulée"],
-      };
-      const [icon, title] = titles[to] ?? [Clock3, `Statut : ${STATUS_LABELS[to] ?? to}`];
-      return { icon, title, detail: str(d.reason) || undefined };
+      const icon = STATUS_EVENTS[to];
+      const title = icon ? t(`ev.to.${to}`) : t("ev.status", { status: tl(`status.${to}`) });
+      return { icon: icon ?? Clock3, title, detail: str(d.reason) || undefined };
     }
+    case "proofs_changed":
+      return { icon: Layers, title: t("ev.proofsChanged") };
+    case "proof_added":
+      return { icon: Paperclip, title: t("ev.proofAdded"), detail: str(d.requirement) };
+    case "alternative_proposed":
+      return { icon: Repeat, title: t("ev.altProposed"), detail: `${str(d.requirement)} → ${str(d.alternative)}` };
+    case "alternative_accepted":
+      return { icon: CheckCircle2, title: t("ev.altAccepted"), detail: str(d.alternative) };
+    case "alternative_refused":
+      return { icon: XCircle, title: t("ev.altRefused"), detail: str(d.reason) || undefined };
+    case "review_question":
+      return { icon: MessageCircleQuestion, title: t("ev.reviewQuestion"), detail: str(d.reason) };
     default:
-      return { icon: Clock3, title: e.kind };
+      return { icon: Clock3, title: t("ev.other") };
   }
 }
 
 /** Frise verticale : un événement nouveau s'insère en haut et pousse doucement les autres. */
 function Timeline({ events, people, className = "" }: { events: TaskEvent[]; people: People; className?: string }) {
+  const td = useTranslations("detail");
+  const tl = useTranslations("labels");
   const root = useRef<HTMLOListElement>(null);
   const seen = useRef<Set<string> | null>(null);
 
@@ -534,12 +559,12 @@ function Timeline({ events, people, className = "" }: { events: TaskEvent[]; peo
     { scope: root, dependencies: [events.map((e) => e.id).join()], revertOnUpdate: false },
   );
 
-  if (!events.length) return <p className={`text-[14px] text-ink-3 ${className}`}>Aucun événement pour le moment.</p>;
+  if (!events.length) return <p className={`text-[14px] text-ink-3 ${className}`}>{td("noEvents")}</p>;
   return (
     <ol ref={root} className={`relative ${className}`}>
       <span className="tl-line absolute top-3 bottom-3 left-[7px] w-0.5 bg-[#BFDBFE]" aria-hidden />
       {events.map((e, i) => {
-        const { icon: Icon, title, detail } = describe(e, people.name);
+        const { icon: Icon, title, detail } = describe(e, people.name, td, tl);
         return (
           <li key={e.id} data-id={e.id} className="relative overflow-hidden">
             <div className="flex gap-3 border-b border-line py-3 pl-7 last:border-0">
@@ -552,8 +577,8 @@ function Timeline({ events, people, className = "" }: { events: TaskEvent[]; peo
               </span>
               <div className="tl-text min-w-0">
                 <p className="text-[14px] font-semibold text-ink">{title}</p>
-                <p className="text-[13px] text-ink-2">par {people.name(e.actor_id)}</p>
-                {detail && <p className="mt-0.5 line-clamp-2 text-[13px] text-ink-2">« {detail} »</p>}
+                <p className="text-[13px] text-ink-2">{td("by", { name: people.name(e.actor_id) })}</p>
+                {detail && <p className="mt-0.5 line-clamp-2 text-[13px] text-ink-2">{td("quoted", { text: detail })}</p>}
                 <p className="mt-0.5 text-[12.5px] text-ink-3">{formatDateTime(e.occurred_at)}</p>
               </div>
             </div>
@@ -569,6 +594,7 @@ function Timeline({ events, people, className = "" }: { events: TaskEvent[]; peo
 type Pending = { key: string; body: string; state: "sending" | "failed" };
 
 function Conversation({ task, people, events }: { task: Task; people: People; events: TaskEvent[] }) {
+  const td = useTranslations("detail");
   const { orgId, me } = useWorkspace();
   const comments = useComments(orgId, task.id);
   const add = useAddComment(orgId, task.id);
@@ -618,7 +644,7 @@ function Conversation({ task, people, events }: { task: Task; people: People; ev
   return (
     <section className="rounded-card border border-line bg-surface p-3">
       <Segmented
-        label="Commentaires et historique"
+        label={td("convLabel")}
         value={tab}
         onChange={(v) => {
           lastHeight.current = box.current?.offsetHeight ?? 0;
@@ -628,13 +654,13 @@ function Conversation({ task, people, events }: { task: Task; people: People; ev
         items={[
           {
             value: "comments",
-            label: "Commentaires",
+            label: td("comments"),
             icon: <MessageSquare className="size-4" aria-hidden />,
             badge: <CountUp value={count} className="ml-1.5 rounded-full bg-white/25 px-1.5 text-[12px]" />,
           },
           {
             value: "history",
-            label: "Historique",
+            label: td("history"),
             icon: <Clock3 className="size-4" aria-hidden />,
             badge: <CountUp value={events.length} className="ml-1.5 rounded-full bg-surface-2 px-1.5 text-[12px] text-ink" />,
           },
@@ -652,7 +678,7 @@ function Conversation({ task, people, events }: { task: Task; people: People; ev
               ))}
             </div>
           ) : list.length === 0 && pending.length === 0 ? (
-            <p className="px-3 py-6 text-center text-[14px] text-ink-3">Aucun commentaire. Lancez la discussion.</p>
+            <p className="px-3 py-6 text-center text-[14px] text-ink-3">{td("noComments")}</p>
           ) : (
             <ul className="flex flex-col py-1">
               {list.map((c, i) => (
@@ -678,8 +704,8 @@ function Conversation({ task, people, events }: { task: Task; people: People; ev
           >
             <MessageSquare className="mb-2.5 size-5 shrink-0 text-ink-3" aria-hidden />
             <textarea
-              aria-label="Écrire un commentaire"
-              placeholder="Écrire un commentaire…"
+              aria-label={td("writeComment")}
+              placeholder={td("writePlaceholder")}
               value={draft}
               rows={1}
               maxLength={5000}
@@ -698,7 +724,7 @@ function Conversation({ task, people, events }: { task: Task; people: People; ev
               className="min-h-10 flex-1 resize-none rounded-input border border-line bg-surface px-3 py-2 text-[14.5px] text-ink outline-none transition-[border-color,box-shadow,height] duration-200 placeholder:text-ink-3 focus:border-brand focus:shadow-[0_0_0_3px_rgb(37_99_235/0.15)] focus:placeholder:opacity-70"
             />
             <Button type="submit" disabled={!draft.trim()}>
-              Commenter
+              {td("comment")}
             </Button>
           </form>
         </div>
@@ -741,6 +767,8 @@ function CommentItem({ comment, name, delay }: { comment: Comment; name: string;
 }
 
 function PendingItem({ pending, name, onRetry, onDrop }: { pending: Pending; name: string; onRetry: () => void; onDrop: () => void }) {
+  const td = useTranslations("detail");
+  const tc = useTranslations("common");
   const el = useRef<HTMLLIElement>(null);
   const failed = pending.state === "failed";
   useGSAP(
@@ -765,19 +793,19 @@ function PendingItem({ pending, name, onRetry, onDrop }: { pending: Pending; nam
             <AlertTriangle className="size-3.5 text-warning-text" aria-hidden />
           ) : (
             <span className="inline-flex items-center gap-1 text-ink-3">
-              <Spinner className="size-3" /> Envoi…
+              <Spinner className="size-3" /> {tc("sending")}
             </span>
           )}
         </p>
         <p className="text-[14px] whitespace-pre-line text-ink">{pending.body}</p>
         {failed && (
           <p role="alert" className="c-error mt-1 flex items-center gap-3 text-[13px] text-warning-text">
-            Commentaire non envoyé.
+            {td("notSent")}
             <button type="button" onClick={onRetry} className="font-medium underline-offset-2 hover:underline">
-              Réessayer
+              {tc("retry")}
             </button>
             <button type="button" onClick={onDrop} className="text-ink-2 underline-offset-2 hover:underline">
-              Abandonner
+              {td("drop")}
             </button>
           </p>
         )}
@@ -787,8 +815,9 @@ function PendingItem({ pending, name, onRetry, onDrop }: { pending: Pending; nam
 }
 
 function DetailSkeleton() {
+  const td = useTranslations("detail");
   return (
-    <div aria-busy="true" aria-label="Chargement de la tâche">
+    <div aria-busy="true" aria-label={td("loading")}>
       <span className="sl-shimmer block h-4 w-72 rounded" />
       <div className="mt-5 flex items-center gap-3">
         <span className="sl-shimmer size-12 rounded-card" />

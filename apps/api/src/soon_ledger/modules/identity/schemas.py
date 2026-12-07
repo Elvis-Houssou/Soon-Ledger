@@ -74,6 +74,9 @@ class MeOut(BaseModel):
     email: str
     full_name: str
     has_password: bool
+    two_factor_enabled: bool
+    # Admin sans double vérification : l'application l'envoie la configurer.
+    two_factor_required: bool
     active_organization_id: UUID | None
     memberships: list[MembershipOut]
 
@@ -83,3 +86,26 @@ class InvitationPreviewOut(BaseModel):
     email: str
     status: Literal["pending", "accepted", "revoked", "expired"]
     account_exists: bool
+
+
+class MfaRequiredOut(BaseModel):
+    mfa_required: Literal[True] = True
+
+
+class CodeIn(BaseModel):
+    code: str = Field(min_length=6, max_length=20)
+
+
+class TwoFactorStatusOut(BaseModel):
+    enabled: bool
+    required: bool
+    recovery_codes_left: int
+
+
+class TwoFactorSetupOut(BaseModel):
+    secret: str
+    otpauth_uri: str
+
+
+class RecoveryCodesOut(BaseModel):
+    recovery_codes: list[str]

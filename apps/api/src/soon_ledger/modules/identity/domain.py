@@ -1,7 +1,13 @@
 """Règles pures de l'identité (aucune base, aucun réseau)."""
 
+import base64
+import hashlib
+import hmac
+import secrets
+import struct
 from datetime import datetime, timedelta
 from enum import StrEnum
+from urllib.parse import quote
 
 REFRESH_TTL_REMEMBER = timedelta(days=30)
 REFRESH_TTL_SESSION = timedelta(hours=12)
@@ -41,3 +47,61 @@ def password_problem(password: str) -> str | None:
     if password.isdigit() or password.isalpha():
         return "Mélangez lettres et chiffres ou symboles."
     return None
+
+
+# --- 2FA TOTP (RFC 6238 : HMAC-SHA1, 6 chiffres, pas de 30 s) -----------------------------
+
+TOTP_STEP_SECONDS = 30
+TOTP_DIGITS = 6
+TOTP_DRIFT_STEPS = 1  # tolère une horloge de téléphone décalée de ±30 s
+RECOVERY_CODE_COUNT = 10
+MFA_TICKET_TTL = timedelta(minutes=5)
+
+
+def totp_at(secret_b32: str, step: int) -> str:
+    key = base64.b32decode(secret_b32.upper() + "=" * (-len(secret_b32) % 8))
+    digest = hmac.new(key, struct.pack(">Q", step), hashlib.sha1).digest()
+    offset = digest[-1] & 0x0F
+    value = int.from_bytes(digest[offset : offset + 4], "big") & 0x7FFFFFFF
+    return str(value % 10**TOTP_DIGITS).zfill(TOTP_DIGITS)
+
+
+def totp_step(now: datetime) -> int:
+    return int(now.timestamp()) // TOTP_STEP_SECONDS
+
+
+def totp_match(secret_b32: str, code: str, now: datetime, last_step: int | None) -> int | None:
+    """Pas accepté pour ce code, ou None. Un pas déjà utilisé est refusé (pas de rejeu)."""
+    code = code.replace(" ", "")
+    if len(code) != TOTP_DIGITS or not code.isdigit():
+        return None
+    current = totp_step(now)
+    for step in range(current - TOTP_DRIFT_STEPS, current + TOTP_DRIFT_STEPS + 1):
+        if (last_step is None or step > last_step) and hmac.compare_digest(
+            totp_at(secret_b32, step), code
+        ):
+            return step
+    return None
+
+
+def new_totp_secret() -> str:
+    return base64.b32encode(secrets.token_bytes(20)).decode().rstrip("=")
+
+
+def otpauth_uri(secret_b32: str, email: str) -> str:
+    label = quote(f"SOON LEDGER:{email}")
+    return f"otpauth://totp/{label}?secret={secret_b32}&issuer=SOON%20LEDGER&digits=6&period=30"
+
+
+def new_recovery_codes() -> list[str]:
+    """10 codes « xxxxx-xxxxx » lisibles (sans 0/O ni 1/l)."""
+    alphabet = "23456789abcdefghjkmnpqrstuvwxyz"
+    return [
+        "-".join("".join(secrets.choice(alphabet) for _ in range(5)) for _ in range(2))
+        for _ in range(RECOVERY_CODE_COUNT)
+    ]
+
+
+def normalize_recovery_code(code: str) -> str:
+    raw = code.strip().lower().replace(" ", "").replace("-", "")
+    return f"{raw[:5]}-{raw[5:]}"

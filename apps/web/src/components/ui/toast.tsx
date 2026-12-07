@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, Info, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { createContext, use, useCallback, useRef, useState, type ReactNode } from "react";
 import { gsap, prefersReducedMotion, useGSAP } from "@/components/motion/gsap";
 
@@ -44,6 +45,7 @@ const TONES = {
 };
 
 function ToastItem({ toast, onDone }: { toast: Toast; onDone: () => void }) {
+  const t = useTranslations("common");
   const root = useRef<HTMLDivElement>(null);
   const Icon = ICONS[toast.tone];
   const close = useCallback(() => {
@@ -71,7 +73,7 @@ function ToastItem({ toast, onDone }: { toast: Toast; onDone: () => void }) {
         <Icon className="size-3.5" aria-hidden />
       </span>
       <p className="text flex-1 pt-0.5 text-[14px] text-ink">{toast.message}</p>
-      <button type="button" onClick={close} className="rounded-md p-1 text-ink-3 hover:bg-surface-2 hover:text-ink" aria-label="Fermer">
+      <button type="button" onClick={close} className="rounded-md p-1 text-ink-3 hover:bg-surface-2 hover:text-ink" aria-label={t("close")}>
         <X className="size-4" aria-hidden />
       </button>
     </div>

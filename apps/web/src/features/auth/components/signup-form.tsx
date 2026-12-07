@@ -1,8 +1,8 @@
 "use client";
 
 import { ArrowLeft } from "lucide-react";
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
 import { Reveal } from "@/components/motion/reveal";
 import { Alert } from "@/components/ui/alert";
@@ -17,8 +17,9 @@ import { accountSchema, googleError, organizationSchema, slugify, validate, type
 import { googleStartUrl, useEnterApp } from "../queries";
 import { AuthHeading } from "./auth-frame";
 import { useShake } from "./use-shake";
+import { Link } from "@/i18n/navigation";
 
-const STEPS = ["Organisation", "Votre compte"] as const;
+const STEPS = ["stepOrg", "stepAccount"] as const;
 
 function browserTimezone(): string {
   try {
@@ -29,6 +30,7 @@ function browserTimezone(): string {
 }
 
 export function SignupForm() {
+  const t = useTranslations("auth");
   const params = useSearchParams();
   const enterApp = useEnterApp();
   const [step, setStep] = useState<0 | 1>(0);
@@ -36,14 +38,14 @@ export function SignupForm() {
   const [org, setOrg] = useState({ organization_name: "", organization_slug: "" });
   const [account, setAccount] = useState({ full_name: "", email: "", password: "", remember_me: true });
   const [errors, setErrors] = useState<FieldErrors>({});
-  const [formError, setFormError] = useState<string | null>(googleError(params.get("error")));
+  const [formError, setFormError] = useState<string | null>(googleError(params.get("error"), t));
   const [pending, setPending] = useState(false);
   const { ref, shake } = useShake<HTMLFormElement>();
   const [timezone] = useState(browserTimezone);
 
   function next(event: FormEvent) {
     event.preventDefault();
-    const { data, errors } = validate(organizationSchema, org);
+    const { data, errors } = validate(organizationSchema, org, t);
     setErrors(errors);
     if (!data) return shake();
     setFormError(null);
@@ -52,7 +54,7 @@ export function SignupForm() {
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    const { data, errors } = validate(accountSchema, account);
+    const { data, errors } = validate(accountSchema, account, t);
     setErrors(errors);
     if (!data) return shake();
     setPending(true);
@@ -75,9 +77,9 @@ export function SignupForm() {
 
   return (
     <Reveal replayKey={step}>
-      <ol data-reveal className="gsap-hidden mb-8 flex gap-2" aria-label="Étapes de l'inscription">
-        {STEPS.map((label, i) => (
-          <li key={label} className="flex-1" aria-current={i === step ? "step" : undefined}>
+      <ol data-reveal className="gsap-hidden mb-8 flex gap-2" aria-label={t("signup.stepsLabel")}>
+        {STEPS.map((name, i) => (
+          <li key={name} className="flex-1" aria-current={i === step ? "step" : undefined}>
             <span className="block h-1 overflow-hidden rounded-full bg-line">
               <span
                 className="block h-full origin-left rounded-full bg-brand transition-transform duration-500 ease-sl"
@@ -85,7 +87,7 @@ export function SignupForm() {
               />
             </span>
             <span className={`mt-2 block text-[13px] ${i === step ? "font-medium text-ink" : "text-ink-2"}`}>
-              Étape {i + 1} sur 2 : {label}
+              {t("signup.stepOf", { n: i + 1, label: t(`signup.${name}`) })}
             </span>
           </li>
         ))}
@@ -94,13 +96,13 @@ export function SignupForm() {
       {step === 0 ? (
         <form ref={ref} onSubmit={next} noValidate className="space-y-4">
           <AuthHeading
-            title="Inscrire votre organisation"
-            subtitle="Vous en deviendrez l'Admin. Vos collègues rejoindront l'espace sur invitation."
+            title={t("signup.orgTitle")}
+            subtitle={t("signup.orgSubtitle")}
           />
           {formError && <Alert>{formError}</Alert>}
           <div data-reveal className="gsap-hidden">
             <Field
-              label="Nom de l'organisation"
+              label={t("signup.orgName")}
               autoComplete="organization"
               value={org.organization_name}
               onChange={(e) =>
@@ -114,38 +116,40 @@ export function SignupForm() {
           </div>
           <div data-reveal className="gsap-hidden">
             <Field
-              label="Identifiant"
+              label={t("signup.slug")}
               value={org.organization_slug}
               onChange={(e) => {
                 setSlugTouched(true);
                 setOrg({ ...org, organization_slug: e.target.value.toLowerCase() });
               }}
               error={errors.organization_slug}
-              hint={
-                <>
-                  Apparaît dans l&apos;adresse de votre espace : /<strong className="text-ink">{org.organization_slug || "…"}</strong>
-                </>
-              }
+              hint={t.rich("signup.slugHint", {
+                slug: org.organization_slug || "…",
+                b: (chunks) => <strong className="text-ink">{chunks}</strong>,
+              })}
             />
           </div>
           <div data-reveal className="gsap-hidden pt-2">
             <Button type="submit" className="w-full">
-              Continuer
+              {t("signup.continue")}
             </Button>
           </div>
           <p data-reveal className="gsap-hidden pt-4 text-center text-[14px] text-ink-2">
-            Déjà un compte ?{" "}
+            {t("signup.haveAccount")}{" "}
             <Link href="/login" className="font-medium text-brand hover:underline">
-              Se connecter
+              {t("signIn")}
             </Link>
           </p>
         </form>
       ) : (
         <form ref={ref} onSubmit={submit} noValidate className="space-y-4">
-          <AuthHeading title="Créer votre compte" subtitle={<>Admin de <strong className="text-ink">{org.organization_name}</strong>.</>} />
+          <AuthHeading
+            title={t("signup.accountTitle")}
+            subtitle={t.rich("signup.accountSubtitle", { org: org.organization_name, b: (chunks) => <strong className="text-ink">{chunks}</strong> })}
+          />
           <div data-reveal className="gsap-hidden">
             <GoogleButton
-              label="S'inscrire avec Google"
+              label={t("signup.google")}
               href={googleStartUrl({ intent: "signup", remember_me: account.remember_me, timezone, ...org })}
             />
           </div>
@@ -155,7 +159,7 @@ export function SignupForm() {
           {formError && <Alert>{formError}</Alert>}
           <div data-reveal className="gsap-hidden">
             <Field
-              label="Nom complet"
+              label={t("fullName")}
               autoComplete="name"
               value={account.full_name}
               onChange={(e) => setAccount({ ...account, full_name: e.target.value })}
@@ -164,7 +168,7 @@ export function SignupForm() {
           </div>
           <div data-reveal className="gsap-hidden">
             <Field
-              label="E-mail professionnel"
+              label={t("email")}
               type="email"
               autoComplete="email"
               value={account.email}
@@ -174,27 +178,27 @@ export function SignupForm() {
           </div>
           <div data-reveal className="gsap-hidden">
             <PasswordField
-              label="Mot de passe"
+              label={t("password")}
               autoComplete="new-password"
               value={account.password}
               onChange={(e) => setAccount({ ...account, password: e.target.value })}
               error={errors.password}
-              hint="Au moins 10 caractères, avec des lettres et des chiffres ou symboles."
+              hint={t("passwordHint")}
             />
           </div>
           <div data-reveal className="gsap-hidden">
             <Checkbox
-              label="Rester connecté"
+              label={t("remember")}
               checked={account.remember_me}
               onChange={(e) => setAccount({ ...account, remember_me: e.target.checked })}
             />
           </div>
           <div data-reveal className="gsap-hidden flex gap-3 pt-2">
-            <Button type="button" variant="secondary" onClick={() => setStep(0)} aria-label="Revenir à l'organisation">
+            <Button type="button" variant="secondary" onClick={() => setStep(0)} aria-label={t("signup.back")}>
               <ArrowLeft className="size-4" aria-hidden />
             </Button>
             <Button type="submit" loading={pending} className="flex-1">
-              Créer l&apos;espace
+              {t("signup.submit")}
             </Button>
           </div>
         </form>

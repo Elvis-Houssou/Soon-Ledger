@@ -1,11 +1,13 @@
 """Cas d'usage du travail : projets, domaines, tâches, blocages, commentaires, historique."""
 
 from collections.abc import Sequence
+from dataclasses import dataclass
 from datetime import date
 from typing import Any
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
+from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -13,12 +15,14 @@ from soon_ledger.core import clock
 from soon_ledger.core.errors import Conflict, DomainError, Forbidden, NotFound
 from soon_ledger.core.tenancy import RequestContext
 from soon_ledger.modules.audit import public as audit
+from soon_ledger.modules.notifications import public as notifications
 from soon_ledger.modules.organizations import public as organizations
 from soon_ledger.modules.work import repository as repo
 from soon_ledger.modules.work.domain import (
     REVIEWER_ROLES,
     TaskPeople,
     TaskStatus,
+    TaskView,
     can_edit,
     clean_criteria,
     is_overdue,
@@ -85,13 +89,48 @@ def _json(value: Any) -> Any:
 async def _event(
     session: AsyncSession, ctx: RequestContext, task: Task, kind: str, **data: Any
 ) -> None:
+    await record_event(session, ctx, task.id, kind, **data)
+    await _notify(session, ctx, task, kind, data)
+
+
+async def _notify(
+    session: AsyncSession, ctx: RequestContext, task: Task, kind: str, data: dict[str, Any]
+) -> None:
+    """Qui doit être prévenu d'un événement de tâche (l'auteur du geste ne l'est jamais)."""
+    target = data.get("to")
+    if kind in ("created", "assigned"):
+        n, recipients = notifications.Kind.TASK_ASSIGNED, [task.assignee_id]
+    elif kind == "status_changed" and target is TaskStatus.SUBMITTED:
+        reviewers = [task.reviewer_id] if task.reviewer_id else [task.assigned_by, task.created_by]
+        n, recipients = notifications.Kind.PROOF_SUBMITTED, reviewers
+    elif kind == "status_changed" and target is TaskStatus.CHANGES_REQUESTED:
+        n, recipients = notifications.Kind.CHANGES_REQUESTED, [task.assignee_id]
+    elif kind == "status_changed" and target is TaskStatus.VALIDATED:
+        n, recipients = notifications.Kind.TASK_VALIDATED, [task.assignee_id]
+    else:
+        return
+    await notifications.notify(
+        session,
+        org_id=ctx.organization_id,
+        recipients=recipients,
+        kind=n,
+        subject_type="task",
+        subject_id=task.id,
+        actor_id=ctx.user_id,
+        data={"title": task.title, "due": task.due_date, "reason": data.get("reason") or ""},
+    )
+
+
+async def record_event(
+    session: AsyncSession, ctx: RequestContext, task_id: UUID, kind: str, **data: Any
+) -> None:
     """Historique lisible de la tâche + événement d'audit chaîné."""
     data = {k: _json(v) for k, v in data.items()}
     now = clock.now()
     session.add(
         TaskEvent(
             organization_id=ctx.organization_id,
-            task_id=task.id,
+            task_id=task_id,
             actor_id=ctx.user_id,
             kind=kind,
             data=data,
@@ -104,9 +143,15 @@ async def _event(
         actor_user_id=ctx.user_id,
         action=f"task.{kind}",
         object_type="task",
-        object_id=task.id,
+        object_id=task_id,
         after=data,
     )
+
+
+async def task_view(session: AsyncSession, task_id: UUID, *, lock: bool = False) -> TaskView:
+    """Ce que les autres modules ont besoin de savoir d'une tâche (statut, personnes)."""
+    task = await _task(session, task_id, lock=lock)
+    return TaskView(task.id, task.status, _people(task))
 
 
 async def _task(session: AsyncSession, task_id: UUID, *, lock: bool = False) -> Task:
@@ -379,6 +424,24 @@ async def update_task(
     return (await _outs(session, ctx, [task]))[0]
 
 
+# Soumission et revue passent par le module proofs (preuves complètes, revue tracée).
+PROOF_GATED = frozenset({TaskStatus.SUBMITTED, TaskStatus.VALIDATED, TaskStatus.CHANGES_REQUESTED})
+
+
+async def change_status_direct(
+    session: AsyncSession,
+    ctx: RequestContext,
+    task_id: UUID,
+    target: TaskStatus,
+    reason: str | None,
+) -> TaskOut:
+    if target in PROOF_GATED:
+        raise Conflict(
+            "USE_PROOFS", "La soumission et la revue d'une tâche passent par les preuves."
+        )
+    return await change_status(session, ctx, task_id, target, reason)
+
+
 async def change_status(
     session: AsyncSession,
     ctx: RequestContext,
@@ -490,3 +553,22 @@ async def list_comments(session: AsyncSession, task_id: UUID) -> list[TaskCommen
 async def list_events(session: AsyncSession, task_id: UUID) -> list[TaskEvent]:
     await _task(session, task_id)
     return await repo.events(session, task_id)
+
+
+@dataclass(frozen=True)
+class TaskDue:
+    id: UUID
+    title: str
+    assignee_id: UUID
+    due_date: date
+
+
+async def open_tasks_due(session: AsyncSession, day: date) -> list[TaskDue]:
+    """Tâches non closes dont l'échéance tombe ce jour-là (rappel J-1, organisation courante)."""
+    rows = await session.scalars(
+        select(Task).where(
+            Task.due_date == day,
+            Task.status.not_in((TaskStatus.VALIDATED, TaskStatus.CANCELLED, TaskStatus.SUBMITTED)),
+        )
+    )
+    return [TaskDue(t.id, t.title, t.assignee_id, t.due_date) for t in rows]

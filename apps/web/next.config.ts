@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import createNextIntlPlugin from "next-intl/plugin";
 
 // ADR 003 : le navigateur n'appelle que /api/* sur l'origine du site ; Next.js relaie vers FastAPI.
 const apiOrigin = process.env.API_ORIGIN ?? "http://localhost:8000";
@@ -23,4 +24,4 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default createNextIntlPlugin("./src/i18n/request.ts")(nextConfig);

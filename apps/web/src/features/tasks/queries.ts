@@ -1,12 +1,14 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { currentLocale, intlLocale } from "@/i18n/client-locale";
 import { api, unwrap, type Schemas } from "@/lib/api";
 
 export type Task = Schemas["TaskOut"];
 export type TaskIn = Schemas["TaskIn"];
 export type TaskPatch = Schemas["TaskUpdate"];
 export type TaskStatus = Task["status"];
+export const STATUSES: TaskStatus[] = ["todo", "in_progress", "blocked", "submitted", "changes_requested", "validated", "cancelled"];
 export type Priority = Task["priority"];
 export type Project = Schemas["ProjectOut"];
 export type ProjectIn = Schemas["ProjectIn"];
@@ -16,17 +18,6 @@ export type WorkArea = Schemas["WorkAreaOut"];
 export type Comment = Schemas["CommentOut"];
 export type TaskEvent = Schemas["TaskEventOut"];
 
-export const STATUS_LABELS: Record<TaskStatus, string> = {
-  todo: "À faire",
-  in_progress: "En cours",
-  blocked: "Bloquée",
-  submitted: "Soumise",
-  changes_requested: "À corriger",
-  validated: "Validée",
-  cancelled: "Annulée",
-};
-
-export const PRIORITY_LABELS: Record<Priority, string> = { low: "Basse", normal: "Normale", high: "Haute" };
 export const PRIORITIES: Priority[] = ["low", "normal", "high"];
 
 const keys = {
@@ -58,7 +49,6 @@ export function useProjects(org: string) {
   return useQuery({ queryKey: keys.projects(org), queryFn: () => unwrap(api.GET("/api/v1/orgs/{org_id}/projects", orgPath(org))) });
 }
 
-export const PROJECT_STATUS_LABELS: Record<ProjectStatus, string> = { active: "Actif", on_hold: "En pause", done: "Terminé" };
 
 /** Un projet créé ou modifié remplace l'ancien dans la liste en cache. */
 function useStoreProject(org: string) {
@@ -115,7 +105,19 @@ function useStoreTask(org: string) {
     });
     queryClient.setQueryData(keys.task(org, task.id), task);
     queryClient.invalidateQueries({ queryKey: keys.events(org, task.id) });
+    queryClient.invalidateQueries({ queryKey: [...keys.task(org, task.id), "proofs"] });
+    queryClient.invalidateQueries({ queryKey: ["org", org, "reviews"] });
   };
+}
+
+/** Décision du reviewer (écran 14) : valider, demander une correction ou poser une question. */
+export function useReview(org: string) {
+  const store = useStoreTask(org);
+  return useMutation({
+    mutationFn: ({ task, outcome, reason }: { task: string; outcome: Schemas["ReviewOutcome"]; reason?: string }) =>
+      unwrap(api.POST("/api/v1/orgs/{org_id}/tasks/{task_id}/reviews", { ...taskPath(org, task), body: { outcome, reason } })),
+    onSuccess: store,
+  });
 }
 
 export function useCreateTask(org: string) {
@@ -151,6 +153,18 @@ export function useMoveTask(org: string) {
       }
       if (task.status === "blocked" && status === "in_progress") {
         return unwrap(api.POST("/api/v1/orgs/{org_id}/tasks/{task_id}/blocker/lift", taskPath(org, task.id)));
+      }
+      // Soumission et revue passent par les preuves (contrôle de complétude, revue tracée).
+      if (status === "submitted") {
+        return unwrap(api.POST("/api/v1/orgs/{org_id}/tasks/{task_id}/submit", { ...taskPath(org, task.id), body: { message: "" } }));
+      }
+      if (status === "validated" || status === "changes_requested") {
+        return unwrap(
+          api.POST("/api/v1/orgs/{org_id}/tasks/{task_id}/reviews", {
+            ...taskPath(org, task.id),
+            body: { outcome: status, reason },
+          }),
+        );
       }
       return unwrap(
         api.POST("/api/v1/orgs/{org_id}/tasks/{task_id}/status", { ...taskPath(org, task.id), body: { status, reason } }),
@@ -192,12 +206,7 @@ export function useCreateWorkArea(org: string) {
 // --- Règles d'affichage ----------------------------------------------------------
 
 export type DueGroup = "overdue" | "today" | "week" | "later";
-export const DUE_GROUPS: { key: DueGroup; label: string }[] = [
-  { key: "overdue", label: "En retard" },
-  { key: "today", label: "Aujourd'hui" },
-  { key: "week", label: "Cette semaine" },
-  { key: "later", label: "Plus tard" },
-];
+export const DUE_GROUPS: DueGroup[] = ["overdue", "today", "week", "later"];
 
 /** Date locale AAAA-MM-JJ (les échéances sont des dates sans heure). */
 export function isoDay(d: Date): string {
@@ -213,27 +222,29 @@ export function dueGroup(task: Task, today = new Date()): DueGroup {
   return task.due_date <= isoDay(sunday) ? "week" : "later";
 }
 
-const DATE_FMT = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", year: "numeric" });
-const TIME_FMT = new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit" });
+const dateFmt = () => new Intl.DateTimeFormat(intlLocale(), { day: "numeric", month: "short", year: "numeric" });
+const timeFmt = () => new Intl.DateTimeFormat(intlLocale(), { hour: "2-digit", minute: "2-digit" });
 
 export function formatDay(iso: string): string {
-  return DATE_FMT.format(new Date(`${iso}T00:00:00`));
+  return dateFmt().format(new Date(`${iso}T00:00:00`));
 }
 
+/** « 4 déc. 2026 à 11:19 » / « 4 Dec 2026 at 11:19 ». */
 export function formatDateTime(iso: string): string {
   const d = new Date(iso);
-  return `${DATE_FMT.format(d)} à ${TIME_FMT.format(d)}`;
+  return `${dateFmt().format(d)} ${currentLocale() === "en" ? "at" : "à"} ${timeFmt().format(d)}`;
 }
 
 /** « dans 3 jours », « demain », « il y a 2 jours ». */
 export function relativeDay(iso: string, today = new Date()): string {
   const days = Math.round((new Date(`${iso}T00:00:00`).getTime() - new Date(`${isoDay(today)}T00:00:00`).getTime()) / 86_400_000);
-  return new Intl.RelativeTimeFormat("fr-FR", { numeric: "auto" }).format(days, "day");
+  return new Intl.RelativeTimeFormat(intlLocale(), { numeric: "auto" }).format(days, "day");
 }
 
 export function relativeTime(iso: string, now = Date.now()): string {
   const minutes = Math.round((new Date(iso).getTime() - now) / 60_000);
-  const rtf = new Intl.RelativeTimeFormat("fr-FR", { numeric: "auto" });
+  const rtf = new Intl.RelativeTimeFormat(intlLocale(), { numeric: "auto" });
+  if (minutes === 0) return currentLocale() === "en" ? "just now" : "à l'instant"; // Intl dirait « cette minute-ci »
   if (Math.abs(minutes) < 60) return rtf.format(minutes, "minute");
   if (Math.abs(minutes) < 60 * 24) return rtf.format(Math.round(minutes / 60), "hour");
   return rtf.format(Math.round(minutes / 1440), "day");
@@ -250,20 +261,6 @@ export const NEXT_STATUSES: Record<TaskStatus, TaskStatus[]> = {
   cancelled: [],
 };
 
-/** Ces passages demandent un motif écrit. */
-export const NEEDS_REASON: Partial<Record<TaskStatus, { title: string; label: string; cta: string }>> = {
-  blocked: { title: "Signaler un blocage", label: "Qu'est-ce qui vous bloque ?", cta: "Signaler le blocage" },
-  changes_requested: { title: "Demander une correction", label: "Que faut-il corriger ?", cta: "Demander la correction" },
-  cancelled: { title: "Annuler la tâche", label: "Motif de l'annulation", cta: "Annuler la tâche" },
-};
+/** Ces passages demandent un motif écrit (textes : labels.reason.<statut>). */
+export const NEEDS_REASON = new Set<TaskStatus>(["blocked", "changes_requested", "cancelled"]);
 
-/** Libellé d'action pour aller vers un statut (menus « Changer le statut »). */
-export const MOVE_LABELS: Record<TaskStatus, string> = {
-  todo: "Remettre à faire",
-  in_progress: "Passer en cours",
-  blocked: "Signaler un blocage",
-  submitted: "Soumettre pour validation",
-  changes_requested: "Demander une correction",
-  validated: "Valider",
-  cancelled: "Annuler la tâche",
-};

@@ -1,9 +1,12 @@
 import createClient from "openapi-fetch";
 import type { components, paths } from "@soon-ledger/api-types";
+import { currentLocale } from "@/i18n/client-locale";
+import en from "../../messages/en.json";
+import fr from "../../messages/fr.json";
 
 export type Schemas = components["schemas"];
 
-/** Erreur RFC 9457 renvoyée par l'API ; `detail` est déjà rédigé en français. */
+/** Erreur RFC 9457 renvoyée par l'API ; `detail` est rédigé en français, traduit par code en anglais. */
 export class ApiError extends Error {
   constructor(
     readonly status: number,
@@ -48,16 +51,20 @@ export async function unwrap<T>(
   const { data, error, response } = await call;
   if (response.ok) return data as T;
   const problem = (error ?? {}) as Problem;
+  const code = problem.code ?? `HTTP_${response.status}`;
+  const t = errorTexts();
   // 422 de FastAPI : liste d'erreurs de validation ; le front valide avant, c'est un filet.
-  const detail = Array.isArray(problem.detail)
-    ? "Certaines informations sont invalides. Vérifiez le formulaire."
-    : typeof problem.detail === "string"
-      ? problem.detail
-      : "Le serveur n'a pas pu traiter la demande. Réessayez.";
-  throw new ApiError(response.status, problem.code ?? `HTTP_${response.status}`, detail);
+  let detail = Array.isArray(problem.detail) ? t.validation : typeof problem.detail === "string" ? problem.detail : t.server;
+  // En anglais, le texte vient du code (le détail serveur reste la référence en français).
+  if (currentLocale() === "en" && typeof problem.detail === "string") detail = (en.errors.codes as Record<string, string>)[code] ?? t.server;
+  throw new ApiError(response.status, code, detail);
 }
 
 export function errorMessage(error: unknown): string {
   if (error instanceof ApiError) return error.message;
-  return "Connexion au serveur impossible. Vérifiez votre réseau puis réessayez.";
+  return errorTexts().network;
+}
+
+function errorTexts() {
+  return currentLocale() === "en" ? en.errors : fr.errors;
 }

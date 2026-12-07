@@ -7,6 +7,7 @@ import { Flip, gsap, prefersReducedMotion, useGSAP } from "@/components/motion/g
 import { Button } from "@/components/ui/button";
 import { SelectMenu } from "@/components/ui/menu";
 import { useToast } from "@/components/ui/toast";
+import { useTranslations } from "next-intl";
 import { errorMessage } from "@/lib/api";
 import { Avatar, usePeople } from "@/features/tasks/components/bits";
 import { DiscardDialog, FieldError, Label, inputClass } from "@/features/tasks/components/create-task-panel";
@@ -17,6 +18,9 @@ const DESCRIPTION_MAX = 200;
 
 /** Panneau « Nouveau projet » (maquette 12) : nom, description, responsable, membres, dates. */
 export function CreateProjectPanel({ onClose }: { onClose: () => void }) {
+  const t = useTranslations("newProject");
+  const tc = useTranslations("common");
+  const tk = useTranslations("create");
   const { orgId, me } = useWorkspace();
   const people = usePeople(orgId);
   const create = useCreateProject(orgId);
@@ -83,8 +87,8 @@ export function CreateProjectPanel({ onClose }: { onClose: () => void }) {
 
   async function submit() {
     const found: Errors = {};
-    if (!name.trim()) found.name = "Donnez un nom au projet.";
-    if (start && end && end < start) found.dates = "La fin prévue doit suivre la date de début.";
+    if (!name.trim()) found.name = t("errName");
+    if (start && end && end < start) found.dates = t("errDates");
     setErrors(found);
     setApiError(null);
     if (Object.keys(found).length) {
@@ -101,7 +105,7 @@ export function CreateProjectPanel({ onClose }: { onClose: () => void }) {
         end_date: end || null,
       });
       setDone(true);
-      toast("Le projet a été créé.");
+      toast(t("created"));
       // Coche de confirmation sur le bouton, puis fermeture (spec 12, § 19.2).
       gsap.delayedCall(prefersReducedMotion() ? 0 : 0.35, close);
     } catch (error) {
@@ -112,7 +116,7 @@ export function CreateProjectPanel({ onClose }: { onClose: () => void }) {
 
   const memberOptions = people.members.map((m) => ({
     value: m.user_id,
-    label: m.user_id === me.user_id ? `${m.full_name} (moi)` : m.full_name,
+    label: m.user_id === me.user_id ? tk("me", { name: m.full_name }) : m.full_name,
     icon: <Avatar name={m.full_name} size={22} />,
   }));
 
@@ -132,11 +136,11 @@ export function CreateProjectPanel({ onClose }: { onClose: () => void }) {
         <header className="flex items-start gap-3 px-6 pt-6 pb-4">
           <div className="flex-1">
             <h2 id="project-panel-title" className="p-title text-[26px] font-bold tracking-[-0.01em] text-ink">
-              Nouveau projet
+              {t("title")}
             </h2>
-            <p className="p-sub mt-1 text-[14.5px] text-ink-2">Créez un nouveau projet et définissez les premières informations.</p>
+            <p className="p-sub mt-1 text-[14.5px] text-ink-2">{t("subtitle")}</p>
           </div>
-          <button type="button" onClick={requestClose} className="p-close rounded-button p-2 text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink" aria-label="Fermer">
+          <button type="button" onClick={requestClose} className="p-close rounded-button p-2 text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink" aria-label={tc("close")}>
             <X className="size-5" aria-hidden />
           </button>
         </header>
@@ -151,7 +155,7 @@ export function CreateProjectPanel({ onClose }: { onClose: () => void }) {
 
           <div className="p-field">
             <Label htmlFor="project-name" required>
-              Nom du projet
+              {t("name")}
             </Label>
             <input
               id="project-name"
@@ -162,21 +166,21 @@ export function CreateProjectPanel({ onClose }: { onClose: () => void }) {
                 setErrors((er) => ({ ...er, name: undefined }));
               }}
               aria-invalid={errors.name ? true : undefined}
-              placeholder="Ex. : SOON TRADE"
+              placeholder={t("namePlaceholder")}
               className={inputClass(!!errors.name)}
             />
             <FieldError message={errors.name} />
           </div>
 
           <div className="p-field">
-            <Label htmlFor="project-description">Description</Label>
+            <Label htmlFor="project-description">{t("description")}</Label>
             <textarea
               id="project-description"
               value={description}
               maxLength={DESCRIPTION_MAX}
               rows={3}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Décrivez brièvement l'objectif et le périmètre du projet…"
+              placeholder={t("descriptionPlaceholder")}
               className="w-full resize-none rounded-input border border-line bg-surface px-3 py-2.5 text-[14.5px] text-ink outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-ink-3 focus:border-brand focus:shadow-[0_0_0_3px_rgb(37_99_235/0.12)]"
             />
             <p className="mt-1 text-right text-[12.5px] text-ink-3 tabular-nums">
@@ -185,9 +189,9 @@ export function CreateProjectPanel({ onClose }: { onClose: () => void }) {
           </div>
 
           <div className="p-field">
-            <Label required>Responsable</Label>
+            <Label required>{t("owner")}</Label>
             <SelectMenu
-              label="Responsable"
+              label={t("owner")}
               value={owner}
               options={memberOptions}
               onChange={(v) => {
@@ -198,7 +202,7 @@ export function CreateProjectPanel({ onClose }: { onClose: () => void }) {
           </div>
 
           <div className="p-field">
-            <Label>Membres</Label>
+            <Label>{t("members")}</Label>
             <MemberPicker
               value={members}
               onChange={setMembers}
@@ -209,33 +213,33 @@ export function CreateProjectPanel({ onClose }: { onClose: () => void }) {
 
           <div className="p-field">
             <div className="grid gap-4 sm:grid-cols-2">
-              <DateField id="project-start" label="Date de début" value={start} invalid={!!errors.dates} onChange={(v) => (setStart(v), setErrors((er) => ({ ...er, dates: undefined })))} />
-              <DateField id="project-end" label="Date de fin prévue" value={end} invalid={!!errors.dates} onChange={(v) => (setEnd(v), setErrors((er) => ({ ...er, dates: undefined })))} />
+              <DateField id="project-start" label={t("start")} value={start} invalid={!!errors.dates} onChange={(v) => (setStart(v), setErrors((er) => ({ ...er, dates: undefined })))} />
+              <DateField id="project-end" label={t("end")} value={end} invalid={!!errors.dates} onChange={(v) => (setEnd(v), setErrors((er) => ({ ...er, dates: undefined })))} />
             </div>
             <FieldError message={errors.dates} />
           </div>
 
-          <p className="p-field text-[13px] text-ink-2">Le projet démarre au statut Actif. Vous pourrez le mettre en pause ou le terminer depuis sa carte.</p>
+          <p className="p-field text-[13px] text-ink-2">{t("statusHint")}</p>
         </div>
 
         <footer className="p-foot flex items-center justify-between gap-3 border-t border-line px-6 py-4">
           <Button type="button" variant="secondary" onClick={requestClose}>
-            Annuler
+            {tc("cancel")}
           </Button>
           <Button type="submit" loading={create.isPending} className="min-w-[160px] active:scale-[0.97]">
             {done ? (
               <>
                 <Check className="size-4" aria-hidden />
-                Projet créé
+                {t("done")}
               </>
             ) : (
-              !create.isPending && "Créer le projet"
+              !create.isPending && t("submit")
             )}
           </Button>
         </footer>
       </form>
 
-      {confirming && <DiscardDialog title="Abandonner ce projet ?" onKeep={() => setConfirming(false)} onDiscard={() => (setConfirming(false), close())} />}
+      {confirming && <DiscardDialog title={t("discard")} onKeep={() => setConfirming(false)} onDiscard={() => (setConfirming(false), close())} />}
     </div>
   );
 }
@@ -256,6 +260,7 @@ type Option = { value: string; label: string; icon: React.ReactNode };
 
 /** Sélection multiple : puces animées à l'ajout, retrait avec réorganisation (Flip) des puces restantes. */
 function MemberPicker({ value, onChange, options, name }: { value: string[]; onChange: (v: string[]) => void; options: Option[]; name: (id: string) => string }) {
+  const t = useTranslations("newProject");
   const root = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const added = useRef<string | null>(null);
@@ -307,25 +312,25 @@ function MemberPicker({ value, onChange, options, name }: { value: string[]; onC
   return (
     <div ref={root} className="relative" onKeyDown={(e) => e.key === "Escape" && open && (e.stopPropagation(), setOpen(false))}>
       <div className={`flex min-h-10 items-center gap-2 rounded-input border bg-surface py-1.5 pr-2 pl-2 transition-colors duration-150 ${open ? "border-brand" : "border-line hover:border-[#CBD5E1]"}`}>
-        <ul className="flex flex-1 flex-wrap gap-1.5" aria-label="Membres choisis">
+        <ul className="flex flex-1 flex-wrap gap-1.5" aria-label={t("chosen")}>
           {value.map((id) => (
             <li key={id} data-chip={id} className="mp-chip inline-flex h-7 items-center gap-1.5 rounded-full bg-surface-2 pr-1 pl-1 text-[13px] text-ink">
               <Avatar name={name(id)} size={20} />
               {name(id)}
-              <button type="button" onClick={() => remove(id)} aria-label={`Retirer ${name(id)}`} className="rounded-full p-0.5 text-ink-2 transition-colors hover:bg-[#E2E8F0] hover:text-ink">
+              <button type="button" onClick={() => remove(id)} aria-label={t("remove", { name: name(id) })} className="rounded-full p-0.5 text-ink-2 transition-colors hover:bg-[#E2E8F0] hover:text-ink">
                 <X className="size-3.5" aria-hidden />
               </button>
             </li>
           ))}
-          {value.length === 0 && <li className="px-1 text-[14px] text-ink-3">Aucun membre (le responsable en fait partie)</li>}
+          {value.length === 0 && <li className="px-1 text-[14px] text-ink-3">{t("noMembers")}</li>}
         </ul>
-        <button type="button" onClick={() => setOpen((o) => !o)} aria-haspopup="listbox" aria-expanded={open} aria-label="Ajouter des membres" className="rounded-md p-1.5 text-ink-2 hover:bg-surface-2 hover:text-ink">
+        <button type="button" onClick={() => setOpen((o) => !o)} aria-haspopup="listbox" aria-expanded={open} aria-label={t("addMembers")} className="rounded-md p-1.5 text-ink-2 hover:bg-surface-2 hover:text-ink">
           <ChevronDown className="mp-chevron size-4" aria-hidden />
         </button>
       </div>
       {open && (
-        <ul role="listbox" aria-multiselectable="true" aria-label="Membres" className="mp-list absolute z-40 mt-1.5 max-h-64 w-full overflow-auto rounded-card border border-line bg-surface p-1.5 shadow-[0_12px_32px_-12px_rgb(15_23_42/0.28)]">
-          {options.length === 0 && <li className="px-2.5 py-2 text-[14px] text-ink-3">Personne d&apos;autre dans l&apos;organisation.</li>}
+        <ul role="listbox" aria-multiselectable="true" aria-label={t("members")} className="mp-list absolute z-40 mt-1.5 max-h-64 w-full overflow-auto rounded-card border border-line bg-surface p-1.5 shadow-[0_12px_32px_-12px_rgb(15_23_42/0.28)]">
+          {options.length === 0 && <li className="px-2.5 py-2 text-[14px] text-ink-3">{t("nobody")}</li>}
           {options.map((o) => {
             const selected = value.includes(o.value);
             return (

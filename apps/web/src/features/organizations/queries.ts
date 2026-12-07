@@ -8,13 +8,7 @@ export type Member = Schemas["MemberOut"];
 export type Invitation = Schemas["InvitationOut"];
 export type Role = Member["roles"][number];
 
-export const ROLE_LABELS: Record<Role, string> = {
-  admin: "Admin",
-  decider: "Décideur",
-  manager: "Manager",
-  member: "Membre",
-};
-export const ROLES = Object.keys(ROLE_LABELS) as Role[];
+export const ROLES: Role[] = ["admin", "decider", "manager", "member"];
 
 const keys = {
   org: (id: string) => ["org", id] as const,
@@ -25,6 +19,20 @@ const path = (orgId: string) => ({ params: { path: { org_id: orgId } } });
 
 export function useOrganization(orgId: string) {
   return useQuery({ queryKey: keys.org(orgId), queryFn: () => unwrap(api.GET("/api/v1/orgs/{org_id}", path(orgId))) });
+}
+
+export type OrganizationPatch = Schemas["OrganizationUpdate"];
+
+export function useUpdateOrganization(orgId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: OrganizationPatch) => unwrap(api.PATCH("/api/v1/orgs/{org_id}", { ...path(orgId), body })),
+    onSuccess: (org) => {
+      queryClient.setQueryData(keys.org(orgId), org);
+      // Le nom de l'organisation apparaît dans le menu et le sélecteur.
+      queryClient.invalidateQueries({ queryKey: meKey });
+    },
+  });
 }
 
 export function useMembers(orgId: string) {

@@ -35,6 +35,12 @@ def invitation_status(
     return InvitationStatus.PENDING
 
 
+# Segments d'URL du site web (langues, pages publiques) : une organisation ne peut pas les prendre.
+RESERVED_SLUGS = frozenset(
+    {"fr", "en", "api", "login", "signup", "forgot-password", "reset-password", "invitations"}
+)
+
+
 def slugify(name: str) -> str:
     ascii_name = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode()
     return re.sub(r"[^a-z0-9]+", "-", ascii_name.lower()).strip("-")[:60].strip("-")

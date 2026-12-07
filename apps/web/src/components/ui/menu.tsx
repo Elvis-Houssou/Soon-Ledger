@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, ChevronDown } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { gsap, prefersReducedMotion, useGSAP } from "@/components/motion/gsap";
 
@@ -94,7 +95,7 @@ export function SelectMenu<T extends string>({
   label,
   prefix,
   icon,
-  placeholder = "Sélectionner…",
+  placeholder,
   align,
   up,
   className = "",
@@ -114,6 +115,7 @@ export function SelectMenu<T extends string>({
   buttonClassName?: string;
   disabled?: boolean;
 }) {
+  const tc = useTranslations("common");
   const current = options.find((o) => o.value === value);
   return (
     <Dropdown
@@ -135,8 +137,8 @@ export function SelectMenu<T extends string>({
           {icon}
           {current?.icon}
           <span className={`flex-1 truncate ${current ? "" : "text-ink-3"}`}>
-            {prefix ? `${prefix} : ` : ""}
-            {current?.label ?? placeholder}
+            {prefix ? tc("prefixed", { prefix }) : ""}
+            {current?.label ?? placeholder ?? tc("select")}
           </span>
           <ChevronDown className="menu-chevron size-4 shrink-0 text-ink-2" aria-hidden />
         </button>

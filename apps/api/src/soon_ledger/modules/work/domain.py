@@ -61,6 +61,13 @@ class TaskPeople:
     reviewer_id: UUID | None
 
 
+@dataclass(frozen=True)
+class TaskView:
+    id: UUID
+    status: TaskStatus
+    people: TaskPeople
+
+
 def is_overdue(due_date: date, status: TaskStatus, today: date) -> bool:
     """« En retard » est un indicateur calculé, jamais un statut."""
     return due_date < today and status not in CLOSED

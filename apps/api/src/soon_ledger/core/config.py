@@ -21,6 +21,22 @@ class Settings(BaseSettings):
     smtp_host: str = "localhost"
     smtp_port: int = 1025
     mail_from: str = "SOON LEDGER <no-reply@soonledger.local>"
+    # Production : SMTP de Brevo (provisoire) ou de Resend, voir .env.example.
+    # Vide en local (Mailpit sans authentification).
+    smtp_username: str = "resend"
+    smtp_password: SecretStr | None = None
+
+    # Stockage objet S3 : MinIO en local (valeurs de dev publiques), Cloudflare R2 en production.
+    s3_endpoint: str = "http://localhost:9000"
+    s3_region: str = "us-east-1"  # « auto » pour R2
+    s3_bucket: str = "soon-ledger"
+    s3_access_key_id: str = "soonledger"
+    s3_secret_access_key: SecretStr = SecretStr("soonledger-dev-only")
+
+    # 2FA : clé de chiffrement des secrets TOTP (indépendante de la clé JWT, à ne jamais changer
+    # sans migrer les secrets) ; la 2FA est exigée des Admins sauf si désactivée (tests).
+    totp_encryption_key: SecretStr = SecretStr("dev-only-totp-key-change-me")
+    require_admin_2fa: bool = True
 
     google_client_id: str | None = None
     google_client_secret: SecretStr | None = None
@@ -38,4 +54,14 @@ def get_settings() -> Settings:
         and "dev-only" in settings.jwt_signing_key.get_secret_value()
     ):
         raise RuntimeError("JWT_SIGNING_KEY doit être défini en production")
+    if (
+        settings.environment == "production"
+        and "dev-only" in settings.s3_secret_access_key.get_secret_value()
+    ):
+        raise RuntimeError("S3_SECRET_ACCESS_KEY doit être défini en production")
+    if (
+        settings.environment == "production"
+        and "dev-only" in settings.totp_encryption_key.get_secret_value()
+    ):
+        raise RuntimeError("TOTP_ENCRYPTION_KEY doit être défini en production")
     return settings

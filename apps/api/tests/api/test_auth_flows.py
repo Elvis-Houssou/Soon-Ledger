@@ -23,6 +23,7 @@ def reset_rate_limits() -> None:
         auth_router.login_limiter,
         auth_router.signup_limiter,
         auth_router.sensitive_limiter,
+        auth_router.mfa_limiter,
     ):
         limiter.reset()
 
@@ -119,6 +120,12 @@ async def test_identifiant_ou_email_deja_pris(client: AsyncClient) -> None:
         r = await other.post(
             "/api/v1/auth/signup",
             json={**ctx["body"], "email": f"{unique('x')}@exemple.com"},
+        )
+        assert (r.status_code, code(r)) == (409, "SLUG_TAKEN")
+        # « en » est une langue du site (/en/…) : identifiant réservé.
+        r = await other.post(
+            "/api/v1/auth/signup",
+            json={**ctx["body"], "organization_slug": "en", "email": f"{unique('y')}@exemple.com"},
         )
         assert (r.status_code, code(r)) == (409, "SLUG_TAKEN")
         r = await other.post(
@@ -318,3 +325,26 @@ async def test_l_audit_est_chaine(client: AsyncClient, owner_engine: AsyncEngine
     assert [r.action for r in rows] == ["organization.created"]
     assert rows[0].prev_hash is None
     assert len(rows[0].hash) == 64
+
+
+async def test_emails_dans_la_langue_de_l_interface(
+    client: AsyncClient, outbox: list[dict[str, str]]
+) -> None:
+    ctx = await signup(client)
+    email = ctx["body"]["email"]
+    async with await new_client() as c:
+        await c.post("/api/v1/auth/password/forgot", json={"email": email})
+        assert outbox[-1]["subject"].startswith("Réinitialisation")
+        assert "/en/" not in outbox[-1]["body"]
+        c.cookies.set("NEXT_LOCALE", "en")
+        await c.post("/api/v1/auth/password/forgot", json={"email": email})
+        assert outbox[-1]["subject"] == "Reset your SOON LEDGER password"
+        assert "/en/reset-password/" in outbox[-1]["body"]
+    client.cookies.set("NEXT_LOCALE", "en")
+    r = await client.post(
+        f"/api/v1/orgs/{ctx['org_id']}/invitations",
+        json={"email": f"{unique('en')}@exemple.com", "roles": ["member"]},
+    )
+    assert r.status_code == 201, r.text
+    assert outbox[-1]["subject"] == "Invitation to join Émetis on SOON LEDGER"
+    assert "/en/invitations/" in outbox[-1]["body"]

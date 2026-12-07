@@ -25,5 +25,18 @@ services:
       - "8025:8025"   # interface web : http://localhost:8025
       - "1025:1025"   # SMTP
 
+  storage:  # stockage objet compatible S3 (remplace R2 en local)
+    image: rustfs/rustfs:latest
+    environment:
+      RUSTFS_ACCESS_KEY: soonledger
+      RUSTFS_SECRET_KEY: soonledger-dev-only
+      RUSTFS_CONSOLE_ENABLE: "true"
+    ports:
+      - "9000:9000"   # API S3
+      - "9001:9001"   # console : http://localhost:9001
+    volumes:
+      - storage-data:/data
+
 volumes:
   db-data:
+  storage-data:

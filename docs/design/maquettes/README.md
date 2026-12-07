@@ -24,6 +24,9 @@ Règle depuis le 3 déc. 2026 : **aucun écran n'est codé sans maquette ChatGPT
 | 10 | [10_creation_tache.png](10_creation_tache.png) | [motion/10_creation_tache_motion.md](motion/10_creation_tache_motion.md) | Création rapide corrigée (remplace la 4) : sans cases cochées, assignation tracée |
 | 11 | [11_detail_tache.png](11_detail_tache.png) | [motion/11_detail_tache_motion.md](motion/11_detail_tache_motion.md) | Détail d'une tâche : critères, preuves, commentaires, historique |
 | 12 | [12_projets.png](12_projets.png) | [motion/12_projets_motion.md](motion/12_projets_motion.md) | Projets : grille de cartes (progression, retards, blocages) et panneau « Nouveau projet » |
+| 13 | [13_revues.png](13_revues.png) | [motion/13_revues_motion.md](motion/13_revues_motion.md) | Revues : file des tâches soumises, alternatives proposées, indicateurs de la semaine |
+| 14 | [14_revue_tache.png](14_revue_tache.png) | [motion/14_revue_tache_motion.md](motion/14_revue_tache_motion.md) | Revue d'une tâche : critères, preuves soumises par version, décision Valider / À corriger / Question |
+| 15 | [15_alternative.png](15_alternative.png) | [motion/15_alternative_motion.md](motion/15_alternative_motion.md) | Proposer une preuve alternative : type, contenu, justification obligatoire |
 
 ### Écarts relevés sur 8 à 12 (corrigés au développement)
 | Écran | Écart | Correction |
@@ -37,6 +40,82 @@ Règle depuis le 3 déc. 2026 : **aucun écran n'est codé sans maquette ChatGPT
 | 12 | Champ « Statut » à la création (Terminé possible) | Un projet naît Actif ; le statut se change ensuite depuis le menu ⋮ de la carte |
 | 12 | Mêmes chiffres sur toutes les cartes (69 %, 18/26, 3 en retard) | Valeurs réelles calculées à partir des tâches de chaque projet |
 | 12 | Lien « Ouvrir le projet » | Ouvre la liste des tâches filtrée sur ce projet (pas de page projet dédiée au Sprint 1) |
+
+### Écarts relevés sur 13 à 15 (corrigés au développement)
+| Écran | Écart | Correction |
+|---|---|---|
+| 13 | Tâche soumise avec « 1 exigence manquante » | Impossible : on ne soumet que lorsque toutes les preuves exigées sont fournies |
+| 15 | Bouton d'en-tête « Marquer comme terminée » | Pas de statut « terminée » : l'assigné soumet pour validation |
+| 14 | Cases à cocher sur les critères | Aide visuelle pour le reviewer, non enregistrée (la décision et son motif font foi) |
+| 15 | Exigence « Vidéo de la démo » avec icône lecture | Pas de preuve vidéo au MVP : types lien, fichier, texte, checklist |
+| 15 | Page de fond (onglets Détails, Livrables attendus, Informations) différente de la 11 | La page de détail reste celle de la maquette 11 ; seul le dialogue est repris |
+| 15 | Spec motion : champ URL / zone de dépôt dans le dialogue | La proposition définit la preuve (type, intitulé, motif) ; le dépôt se fait une fois l'alternative acceptée |
+| 14 | Bouton « Tâche suivante » | Affiché seulement si la file actualisée contient une autre tâche à revoir |
+
+## Sprint 3 (générées le 4 décembre 2026, avec leur spécification motion)
+
+Prompts : [../branding/prompts_maquettes.md](../branding/prompts_maquettes.md#sprint-3-préparés-le-4-décembre-2026-à-générer). Les cinq écrans sont codés (`apps/web/src/features/accountability/`).
+
+| # | Maquette | Spécification motion | Écran |
+|---|---|---|---|
+| 16 | `16_responsabilisation.png` | `motion/16_responsabilisation_motion.md` | Liste des dossiers, suggestions de retard, indicateurs du mois |
+| 17 | `17_dossier_manquement.png` | `motion/17_dossier_manquement_motion.md` | Dossier : faits, règle et version, justification, chronologie, décision à 2 décideurs (remplace la 6) |
+| 18 | `18_constater_manquement.png` | `motion/18_constater_manquement_motion.md` | Panneau « Constater un manquement » |
+| 19 | `19_reglement.png` | `motion/19_reglement_motion.md` | Règlement en vigueur, brouillon, versions |
+| 20 | `20_parametres_responsabilisation.png` | `motion/20_parametres_responsabilisation_motion.md` | Modèles et réglages de la politique |
+
+### Écarts relevés sur 16 à 20 (corrigés au développement)
+| Écran | Écart | Correction |
+|---|---|---|
+| 16 | « 1 / 2 décideurs » sur chaque ligne | La liste de l'API ne donne que le nombre de décisions : « n décisions » |
+| 16 | Pagination sous le tableau | Non implémentée au MVP (filtres et recherche suffisent au volume attendu) |
+| 17 | Motif de décision limité à 500 caractères | 2 000, comme l'API |
+| 18 | « La personne sera notifiée » | Les notifications arrivent au Sprint 5 : « pourra se justifier… » |
+| 18 | Date de fin exacte du délai | Affichée seulement en heures calendaires (en heures ouvrées, elle dépend des absences) |
+| 19 | Réordonner les règles par glisser-déposer | Non implémenté : l'ordre suit la saisie |
+| 19 | Coquille « Reviues » | « Reviews » |
+| 20 | Icône balance sur « Équilibré » | Icône jauge (la balance évoque la justice, hors ton) |
+| 20 | Onglets Général, Notifications, Facturation… | Seuls les modules livrés : Membres et Responsabilisation |
+| 20 | Coquille « responsabiliisation » | « responsabilisation » |
+
+## Sprint 4 (générées le 4 décembre 2026, avec leur spécification motion)
+
+Prompts : [../branding/prompts_maquettes.md](../branding/prompts_maquettes.md). Les trois écrans sont codés (`apps/web/src/features/finance/`).
+
+| # | Maquette | Spécification motion | Écran |
+|---|---|---|---|
+| 21 | `21_finance.png` | `motion/21_finance_motion.md` | Synthèse du mois : indicateurs, tableau par personne, répartition, clôture |
+| 22 | `22_journal_financier.png` | `motion/22_journal_financier_motion.md` | Journal en ajout seul, filtres, panneau « Enregistrer une écriture » |
+| 23 | `23_parametres_finance.png` | `motion/23_parametres_finance_motion.md` | Activation du module, plafond, excédent, part de la caisse, soldes d'ouverture |
+
+### Écarts relevés sur 21 à 23 (corrigés au développement)
+| Écran | Écart | Correction |
+|---|---|---|
+| 21 | Chiffres par ligne incohérents (comptabilisé + en attente ≠ base du mois) | Toutes les valeurs sont recalculées depuis le journal par l'API |
+| 22 | Écriture enregistrée par un « Manager » | Seuls Admin et Décideur enregistrent ; les autres voient leurs seules écritures |
+| 22 | Pagination et bouton Exporter | Non implémentés au MVP (filtres suffisants ; export prévu avec les rapports) |
+| 23 | Utilisateur affiché « Manager » | Seul l'Admin modifie ces réglages |
+| 23 | Coquilles « engagement financiers », « n'éxécute » | « engagements financiers », « n'exécute » |
+| 23 | Import Notion complet (tâches, historique) | Limité aux soldes d'ouverture ; l'import des tâches attend l'export Notion réel |
+
+## Sprint 5 (générées le 4 décembre 2026)
+
+Prompts : [../branding/prompts_maquettes.md](../branding/prompts_maquettes.md). Les trois écrans sont codés (`apps/web/src/features/organizations/components/dashboard.tsx`, `apps/web/src/features/notifications/`). Les spécifications motion ont été rédigées par Claude d'après les maquettes : la session ChatGPT anonyme qui les générait a été perdue à la fermeture du navigateur.
+
+| # | Maquette | Spécification motion | Écran |
+|---|---|---|---|
+| 24 | `24_dashboard_collaborateur.png` | `motion/24_dashboard_collaborateur_motion.md` | Vue d'ensemble d'un collaborateur : indicateurs, anneau de respect des délais, mes tâches, corrections, dossiers, 7 prochains jours |
+| 25 | `25_dashboard_manager.png` | `motion/25_dashboard_manager_motion.md` | Vue d'ensemble manager / décideur / admin : indicateurs d'équipe, validations, blocages, dossiers, barres sur 8 semaines, finance du mois |
+| 26 | `26_notifications.png` | `motion/26_notifications_motion.md` | Cloche de l'en-tête et centre de notifications (Toutes / Non lues, Aujourd'hui / Plus tôt) |
+
+### Écarts relevés sur 24 à 26
+| Écran | Écart | Choix au développement |
+|---|---|---|
+| 24, 25 | Recherche globale et sélecteur de période | Non implémentés au MVP |
+| 25 | Vue manager séparée de la vue personnelle | Les managers voient la vue 25 puis « Mon travail » (blocs de la 24) en dessous |
+| 25 | Carte finance pour tous les managers | Réservée aux trésoriers (Admin, Décideur), finance activée |
+| 24, 25 | API dédiée au tableau de bord | Composé côté client à partir des listes existantes (tâches, revues, dossiers, mois financier) |
+| 26 | E-mails dans la langue de chaque personne | E-mails en français pour l'instant (pas encore de langue par utilisateur) |
 
 ## Ce qui est réussi
 - Identité respectée partout : sidebar navy, symbole S, Inter, Lucide, bleu #2563EB, ton neutre.
@@ -88,3 +167,25 @@ Règle depuis le 3 déc. 2026 : **aucun écran n'est codé sans maquette ChatGPT
 - Un problème vu par **3 personnes ou plus** est à corriger avant de coder.
 - Notez les mots que les gens utilisent : ils doivent devenir les libellés de l'interface.
 - Décision finale : on garde le périmètre MVP, on l'ajuste, ou on retire quelque chose.
+
+## Sprint 6 (générées le 7 décembre 2026, avec leur spécification motion)
+
+Prompts : [../branding/prompts_maquettes.md](../branding/prompts_maquettes.md). Les quatre écrans sont codés (`apps/web/src/features/audit/`, `apps/web/src/features/security/`, `apps/web/src/features/auth/components/mfa-step.tsx`, `apps/web/src/features/organizations/components/general-settings.tsx`).
+
+| # | Maquette | Spécification motion | Écran |
+|---|---|---|---|
+| 27 | `27_journal_audit.png` | `motion/27_journal_audit_motion.md` | Journal d'audit : filtres période, personne, type ; badge d'intégrité de la chaîne ; détail avant / après ; export CSV |
+| 28 | `28_mon_compte_securite.png` | `motion/28_mon_compte_securite_motion.md` | Mon compte : profil et engagements tenus, double vérification (QR code, 6 cases), codes de secours, sessions |
+| 29 | `29_connexion_2fa.png` | `motion/29_connexion_2fa_motion.md` | Deuxième étape de connexion : code de l'application ou code de secours |
+| 30 | `30_parametres_general.png` | `motion/30_parametres_general_motion.md` | Paramètres généraux : nom, fuseau, devise, jours ouvrés, jours fériés, pied de page des modifications |
+
+### Écarts relevés sur 27 à 30
+| Écran | Écart | Choix au développement |
+|---|---|---|
+| 27 | Vue d'équipe pour les managers | Un manager ou un membre ne voit que ses propres actions ; vue complète pour Admin et Décideur |
+| 27, 28 | Activation et retrait de la 2FA dans le journal | Non journalisés : la 2FA est propre à la personne, le journal est propre à l'organisation |
+| 28 | Onglets Préférences, Notifications, Intégrations ; bouton « Modifier » du profil ; lieu des sessions | Non implémentés au MVP |
+| 28 | Admin sans 2FA | Il ne voit que l'écran d'activation (barrière plein écran) jusqu'à l'activation |
+| 29 | Mise en page dédiée | Reprend le cadre des écrans de connexion existants |
+| 30 | Onglets en pilule | Onglets soulignés existants conservés, « Général » ajouté en premier |
+| 30 | Fuseau en liste stylisée | Liste native (environ 400 fuseaux, recherche au clavier) |

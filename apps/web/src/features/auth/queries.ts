@@ -1,8 +1,8 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useRouter } from "next/navigation";
 import { ApiError, api, unwrap, type Schemas } from "@/lib/api";
+import { useRouter } from "@/i18n/navigation";
 
 export type Me = Schemas["MeOut"];
 export const meKey = ["me"] as const;

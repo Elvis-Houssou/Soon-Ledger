@@ -1,8 +1,9 @@
 "use client";
 
 import { ArrowRight, Ban, CalendarDays, CheckCircle2, Clock3, FolderOpen, MoreHorizontal, Pause, Play, Plus, Search, X } from "lucide-react";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useMemo, useRef, useState } from "react";
+import { intlLocale } from "@/i18n/client-locale";
 import { useWorkspace } from "@/components/layout/workspace";
 import { CountUp } from "@/components/motion/count-up";
 import { Flip, gsap, prefersReducedMotion, useGSAP } from "@/components/motion/gsap";
@@ -12,7 +13,6 @@ import { useToast } from "@/components/ui/toast";
 import { errorMessage } from "@/lib/api";
 import { Avatar, usePeople } from "@/features/tasks/components/bits";
 import {
-  PROJECT_STATUS_LABELS,
   formatDay,
   isoDay,
   useProjects,
@@ -23,14 +23,10 @@ import {
   type Task,
 } from "@/features/tasks/queries";
 import { CreateProjectPanel } from "./create-project-panel";
+import { Link } from "@/i18n/navigation";
 
 type Tab = ProjectStatus | "all";
-const TABS: { value: Tab; label: string }[] = [
-  { value: "active", label: "Actifs" },
-  { value: "on_hold", label: "En pause" },
-  { value: "done", label: "Terminés" },
-  { value: "all", label: "Tous" },
-];
+const TABS: Tab[] = ["active", "on_hold", "done", "all"];
 
 type Stats = { total: number; validated: number; overdue: number; blocked: number; next: string | null };
 
@@ -50,6 +46,7 @@ function projectStats(tasks: Task[], today = isoDay(new Date())): Stats {
 }
 
 export function ProjectsPage() {
+  const t = useTranslations("projects");
   const { orgId, membership } = useWorkspace();
   const projects = useProjects(orgId);
   const tasks = useTasks(orgId);
@@ -74,7 +71,7 @@ export function ProjectsPage() {
     const q = fold(query.trim());
     return all
       .filter((p) => (tab === "all" || p.status === tab) && (!q || fold(`${p.name} ${p.description}`).includes(q)))
-      .sort((a, b) => a.name.localeCompare(b.name, "fr"));
+      .sort((a, b) => a.name.localeCompare(b.name, intlLocale()));
   }, [all, tab, query]);
 
   const ready = !!projects.data;
@@ -140,12 +137,12 @@ export function ProjectsPage() {
     <div ref={root}>
       <header>
         <h1 className="j-title flex items-center gap-3 text-[30px] font-bold tracking-[-0.02em] text-ink">
-          Projets
+          {t("title")}
           <span className="j-count inline-grid h-8 min-w-8 place-items-center rounded-full bg-surface-2 px-2.5 text-[15px] font-semibold text-ink">
             <CountUp value={all.length} />
           </span>
         </h1>
-        <p className="j-sub mt-1 text-[15px] text-ink-2">Gérez et suivez l&apos;avancement de vos projets.</p>
+        <p className="j-sub mt-1 text-[15px] text-ink-2">{t("subtitle")}</p>
       </header>
 
       <div className="mt-5 flex flex-wrap items-center gap-3">
@@ -168,7 +165,7 @@ export function ProjectsPage() {
           {canCreate && (
             <Button className="j-new group" onClick={() => setCreating(true)}>
               <Plus className="size-4 transition-transform duration-200 group-hover:rotate-90" aria-hidden />
-              Nouveau projet
+              {t("new")}
             </Button>
           )}
         </div>
@@ -198,6 +195,7 @@ export function ProjectsPage() {
 // --- Onglets soulignés et recherche --------------------------------------------------------
 
 function UnderlineTabs({ value, counts, onChange }: { value: Tab; counts: Record<Tab, number>; onChange: (v: Tab) => void }) {
+  const t = useTranslations("projects");
   const root = useRef<HTMLDivElement>(null);
   const placed = useRef(false);
   // Le trait bleu glisse sous l'onglet choisi, à sa position et sa largeur réelles (350 ms, power3.inOut).
@@ -212,31 +210,31 @@ function UnderlineTabs({ value, counts, onChange }: { value: Tab; counts: Record
     { scope: root, dependencies: [value, counts.all] },
   );
   return (
-    <div ref={root} role="tablist" aria-label="Statut des projets" className="j-tabs relative flex border-b border-line">
-      {TABS.map((t) => (
+    <div ref={root} role="tablist" aria-label={t("tabsLabel")} className="j-tabs relative flex border-b border-line">
+      {TABS.map((tab) => (
         <button
-          key={t.value}
+          key={tab}
           type="button"
           role="tab"
-          data-tab={t.value}
-          aria-selected={value === t.value}
-          onClick={() => onChange(t.value)}
+          data-tab={tab}
+          aria-selected={value === tab}
+          onClick={() => onChange(tab)}
           onKeyDown={(e) => {
-            const i = TABS.findIndex((x) => x.value === value);
+            const i = TABS.indexOf(value);
             if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
               const next = TABS[(i + (e.key === "ArrowRight" ? 1 : TABS.length - 1)) % TABS.length];
-              onChange(next.value);
-              root.current?.querySelector<HTMLElement>(`[data-tab="${next.value}"]`)?.focus();
+              onChange(next);
+              root.current?.querySelector<HTMLElement>(`[data-tab="${next}"]`)?.focus();
             }
           }}
-          tabIndex={value === t.value ? 0 : -1}
+          tabIndex={value === tab ? 0 : -1}
           className={`flex h-11 items-center gap-2 rounded-t-input px-3.5 text-[15px] font-medium transition-colors duration-200 hover:bg-[#EFF6FF] hover:text-brand ${
-            value === t.value ? "text-brand" : "text-ink"
+            value === tab ? "text-brand" : "text-ink"
           }`}
         >
-          {t.label}
-          <span className={`grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-[12px] font-semibold ${value === t.value ? "bg-[#DBEAFE] text-brand" : "bg-surface-2 text-ink-2"}`}>
-            {counts[t.value]}
+          {t(`tabs.${tab}`)}
+          <span className={`grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-[12px] font-semibold ${value === tab ? "bg-[#DBEAFE] text-brand" : "bg-surface-2 text-ink-2"}`}>
+            {counts[tab]}
           </span>
         </button>
       ))}
@@ -246,19 +244,21 @@ function UnderlineTabs({ value, counts, onChange }: { value: Tab; counts: Record
 }
 
 function SearchBox({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const t = useTranslations("projects");
+  const tc = useTranslations("common");
   return (
     <label className="j-search group relative block w-[min(100%,260px)]">
-      <span className="sr-only">Rechercher un projet</span>
+      <span className="sr-only">{t("searchLabel")}</span>
       <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-3 transition-colors duration-150 group-focus-within:text-brand" aria-hidden />
       <input
         type="search"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder="Rechercher un projet…"
+        placeholder={t("searchPlaceholder")}
         className="h-10 w-full rounded-input border border-line bg-surface pr-9 pl-9 text-[14.5px] text-ink outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-ink-3 focus:border-brand focus:shadow-[0_0_0_3px_rgb(37_99_235/0.12)] [&::-webkit-search-cancel-button]:hidden"
       />
       {value && (
-        <button type="button" onClick={() => onChange("")} aria-label="Effacer la recherche" className="absolute top-1/2 right-2 -translate-y-1/2 rounded-md p-1 text-ink-3 hover:bg-surface-2 hover:text-ink">
+        <button type="button" onClick={() => onChange("")} aria-label={tc("clearSearch")} className="absolute top-1/2 right-2 -translate-y-1/2 rounded-md p-1 text-ink-3 hover:bg-surface-2 hover:text-ink">
           <X className="size-4" aria-hidden />
         </button>
       )}
@@ -275,6 +275,9 @@ const STATUS_STYLES: Record<ProjectStatus, string> = {
 };
 
 function ProjectCard({ project, stats }: { project: Project; stats: Stats }) {
+  const t = useTranslations("projects");
+  const tl = useTranslations("labels");
+  const tc = useTranslations("common");
   const { orgId, slug, me, isAdmin } = useWorkspace();
   const people = usePeople(orgId);
   const update = useUpdateProject(orgId);
@@ -304,7 +307,7 @@ function ProjectCard({ project, stats }: { project: Project; stats: Stats }) {
       }
       tl.to(ring ?? [], { strokeDashoffset: 100 - pct, duration: reduce ? 0 : card.current?.dataset.pct ? 0.35 : 0.5, ease: "power2.out" }, 0.1)
         .to(bar ?? [], { width: `${pct}%`, duration: reduce ? 0 : 0.5, ease: "power2.out" }, 0.1)
-        .to(shown, { n: pct, duration: reduce ? 0 : 0.5, ease: "power2.out", onUpdate: () => num && (num.textContent = `${Math.round(shown.n)} %`) }, 0.1);
+        .to(shown, { n: pct, duration: reduce ? 0 : 0.5, ease: "power2.out", onUpdate: () => num && (num.textContent = `${Math.round(shown.n)}${tc("pct")}`) }, 0.1);
       if (card.current) card.current.dataset.pct = String(pct);
     },
     { scope: card, dependencies: [pct], revertOnUpdate: false },
@@ -313,7 +316,7 @@ function ProjectCard({ project, stats }: { project: Project; stats: Stats }) {
   async function setStatus(status: ProjectStatus) {
     try {
       await update.mutateAsync({ id: project.id, patch: { status } });
-      toast(`Projet « ${project.name} » : ${PROJECT_STATUS_LABELS[status].toLowerCase()}.`);
+      toast(t("statusToast", { name: project.name, status: tl(`projectStatus.${status}`).toLowerCase() }));
     } catch (error) {
       toast(errorMessage(error), "error");
     }
@@ -322,15 +325,15 @@ function ProjectCard({ project, stats }: { project: Project; stats: Stats }) {
   const actions: { status: ProjectStatus; label: string; icon: typeof Pause }[] =
     project.status === "active"
       ? [
-          { status: "on_hold", label: "Mettre en pause", icon: Pause },
-          { status: "done", label: "Marquer comme terminé", icon: CheckCircle2 },
+          { status: "on_hold", label: t("actions.pause"), icon: Pause },
+          { status: "done", label: t("actions.done"), icon: CheckCircle2 },
         ]
       : project.status === "on_hold"
         ? [
-            { status: "active", label: "Reprendre le projet", icon: Play },
-            { status: "done", label: "Marquer comme terminé", icon: CheckCircle2 },
+            { status: "active", label: t("actions.resume"), icon: Play },
+            { status: "done", label: t("actions.done"), icon: CheckCircle2 },
           ]
-        : [{ status: "active", label: "Rouvrir le projet", icon: Play }];
+        : [{ status: "active", label: t("actions.reopen"), icon: Play }];
 
   return (
     <article
@@ -341,7 +344,7 @@ function ProjectCard({ project, stats }: { project: Project; stats: Stats }) {
       <div className="flex items-start justify-between gap-2">
         <span key={project.status} className={`badge inline-flex h-6 items-center gap-1.5 rounded-full px-2.5 text-[12.5px] font-medium ${STATUS_STYLES[project.status]}`}>
           <span className="size-1.5 rounded-full bg-current" aria-hidden />
-          {PROJECT_STATUS_LABELS[project.status]}
+          {tl(`projectStatus.${project.status}`)}
         </span>
         <Dropdown
           align="right"
@@ -352,7 +355,7 @@ function ProjectCard({ project, stats }: { project: Project; stats: Stats }) {
               onClick={toggle}
               aria-haspopup="menu"
               aria-expanded={open}
-              aria-label={`Actions sur ${project.name}`}
+              aria-label={t("actionsOn", { name: project.name })}
               className="rounded-md p-1 text-ink-2 opacity-70 transition-[opacity,background-color] duration-150 group-hover:opacity-100 hover:bg-surface-2 hover:text-ink"
             >
               <MoreHorizontal className="size-5" aria-hidden />
@@ -361,7 +364,7 @@ function ProjectCard({ project, stats }: { project: Project; stats: Stats }) {
         >
           {(close) => (
             <ul role="menu" className="min-w-[220px]">
-              <MenuItem href={href} icon={FolderOpen} label="Voir les tâches" onSelect={close} />
+              <MenuItem href={href} icon={FolderOpen} label={t("viewTasks")} onSelect={close} />
               {canEdit ? (
                 actions.map((a) => (
                   <MenuItem
@@ -377,7 +380,7 @@ function ProjectCard({ project, stats }: { project: Project; stats: Stats }) {
               ) : (
                 <li role="none" className="flex items-center gap-2 px-2.5 py-2 text-[13px] text-ink-3">
                   <Ban className="size-4" aria-hidden />
-                  Seul le responsable peut modifier
+                  {t("ownerOnly")}
                 </li>
               )}
             </ul>
@@ -390,18 +393,18 @@ function ProjectCard({ project, stats }: { project: Project; stats: Stats }) {
           {project.name}
         </Link>
       </h2>
-      <p className={`c-desc mt-1 line-clamp-2 min-h-[42px] text-[14px] ${project.description ? "text-ink-2" : "text-ink-3"}`}>{project.description || "Aucune description."}</p>
+      <p className={`c-desc mt-1 line-clamp-2 min-h-[42px] text-[14px] ${project.description ? "text-ink-2" : "text-ink-3"}`}>{project.description || t("noDescription")}</p>
 
       <div className="mt-4 flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2.5">
           <Avatar name={owner} size={38} className="c-owner hover:scale-[1.08]" />
           <div className="min-w-0">
             <p className="truncate text-[13.5px] font-semibold text-ink">{owner}</p>
-            <p className="text-[12.5px] text-ink-2">Responsable</p>
+            <p className="text-[12.5px] text-ink-2">{t("owner")}</p>
           </div>
         </div>
         {members.length > 0 && (
-          <div className="c-stack relative z-10 flex items-center -space-x-1.5" aria-label={`${members.length} membre${members.length > 1 ? "s" : ""}`}>
+          <div className="c-stack relative z-10 flex items-center -space-x-1.5" aria-label={t("members", { count: members.length })}>
             {members.slice(0, 3).map((id) => (
               <span key={id} title={people.name(id)} className="rounded-full ring-2 ring-surface transition-transform duration-150 hover:z-10 hover:-translate-y-[3px]">
                 <Avatar name={people.name(id)} size={26} />
@@ -420,13 +423,13 @@ function ProjectCard({ project, stats }: { project: Project; stats: Stats }) {
             <circle cx="18" cy="18" r="15.9155" fill="none" stroke="#E2E8F0" strokeWidth="3.2" />
             <circle className="ring-value" cx="18" cy="18" r="15.9155" fill="none" stroke="#2563EB" strokeWidth="3.2" strokeLinecap="round" strokeDasharray="100" strokeDashoffset="100" />
           </svg>
-          <span className="ring-num absolute inset-0 grid place-items-center text-[13px] font-semibold text-ink">0 %</span>
+          <span className="ring-num absolute inset-0 grid place-items-center text-[13px] font-semibold text-ink">0{tc("pct")}</span>
         </div>
         <div className="min-w-0 flex-1">
           <p className="text-[14px] text-ink">
-            {stats.total ? `${stats.validated} / ${stats.total} tâches validées` : "Aucune tâche pour l'instant"}
+            {stats.total ? t("validated", { done: stats.validated, total: stats.total }) : t("noTasks")}
           </p>
-          <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#E2E8F0]" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Avancement">
+          <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#E2E8F0]" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={t("progress")}>
             <div className="bar-value h-full w-0 rounded-full bg-brand" />
           </div>
         </div>
@@ -435,27 +438,23 @@ function ProjectCard({ project, stats }: { project: Project; stats: Stats }) {
       <div className="mt-4 flex flex-wrap gap-2">
         <span className={`c-stat inline-flex h-7 items-center gap-1.5 rounded-input px-2.5 text-[13px] font-medium ${stats.overdue ? "bg-[#FEF3C7] text-[#B45309]" : "bg-surface-2 text-ink-2"}`}>
           <Clock3 className="size-3.5" aria-hidden />
-          <CountUp value={stats.overdue} /> en retard
+          <CountUp value={stats.overdue} /> {t("overdue")}
         </span>
         <span className="c-stat inline-flex h-7 items-center gap-1.5 rounded-input bg-surface-2 px-2.5 text-[13px] font-medium text-ink-2">
           <Ban className="size-3.5" aria-hidden />
-          <CountUp value={stats.blocked} /> bloquée{stats.blocked > 1 ? "s" : ""}
+          <CountUp value={stats.blocked} /> {t("blocked", { count: stats.blocked })}
         </span>
       </div>
 
       <p className="c-due mt-3 flex items-center gap-2 text-[13.5px] text-ink-2">
         <CalendarDays className="size-4 transition-colors duration-150 group-hover:text-brand" aria-hidden />
-        {stats.next ? (
-          <>
-            Prochaine échéance : <span className="text-ink">{formatDay(stats.next).replace(/ \d{4}$/, "")}</span>
-          </>
-        ) : (
-          "Aucune échéance à venir"
-        )}
+        {stats.next
+          ? t.rich("nextDue", { date: formatDay(stats.next).replace(/ \d{4}$/, ""), b: (chunks) => <span className="text-ink">{chunks}</span> })
+          : t("noDue")}
       </p>
 
       <span className="pointer-events-none mt-3 flex translate-y-[5px] items-center justify-center gap-2 rounded-input bg-[#EFF6FF] py-2 text-[14.5px] font-semibold text-brand opacity-0 transition-[opacity,transform] duration-200 group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100" aria-hidden>
-        Ouvrir le projet
+        {t("open")}
         <ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-1" />
       </span>
     </article>
@@ -484,6 +483,7 @@ function MenuItem({ icon: Icon, label, onSelect, href }: { icon: typeof Pause; l
 // --- États ------------------------------------------------------------------------------------
 
 function Empty({ filtered, canCreate, onCreate }: { filtered: boolean; canCreate: boolean; onCreate: () => void }) {
+  const t = useTranslations("projects");
   const root = useRef<HTMLDivElement>(null);
   useGSAP(
     () => {
@@ -502,14 +502,14 @@ function Empty({ filtered, canCreate, onCreate }: { filtered: boolean; canCreate
         <FolderOpen className="size-7" aria-hidden />
       </span>
       <div className="e-text mt-4 flex flex-col items-center">
-        <p className="text-[17px] font-semibold text-ink">{filtered ? "Aucun projet ne correspond" : "Aucun projet pour le moment"}</p>
+        <p className="text-[17px] font-semibold text-ink">{t(filtered ? "empty.filteredTitle" : "empty.title")}</p>
         <p className="mt-1 max-w-sm text-[14px] text-ink-2">
-          {filtered ? "Essayez un autre onglet ou une autre recherche." : "Regroupez les tâches d'un même chantier pour suivre son avancement, ses retards et ses blocages."}
+          {t(filtered ? "empty.filteredDetail" : "empty.detail")}
         </p>
         {!filtered && canCreate && (
           <Button className="mt-5" onClick={onCreate}>
             <Plus className="size-4" aria-hidden />
-            Nouveau projet
+            {t("new")}
           </Button>
         )}
       </div>
@@ -518,8 +518,9 @@ function Empty({ filtered, canCreate, onCreate }: { filtered: boolean; canCreate
 }
 
 function GridSkeleton() {
+  const t = useTranslations("projects");
   return (
-    <div aria-busy="true" aria-label="Chargement des projets" className="mt-5 grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-5">
+    <div aria-busy="true" aria-label={t("loading")} className="mt-5 grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-5">
       {Array.from({ length: 6 }, (_, i) => (
         <div key={i} className="rounded-card border border-line bg-surface p-5">
           <span className="sl-shimmer block h-6 w-20 rounded-full" />

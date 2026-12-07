@@ -1,5 +1,6 @@
 """Primitives de sécurité : mots de passe, jetons opaques, JWT d'accès (ADR 004)."""
 
+import base64
 import hashlib
 import secrets
 from dataclasses import dataclass
@@ -7,6 +8,7 @@ from datetime import datetime, timedelta
 from uuid import UUID
 
 import jwt
+from cryptography.fernet import Fernet
 from pwdlib import PasswordHash
 from pwdlib.hashers.argon2 import Argon2Hasher
 
@@ -69,6 +71,8 @@ def decode_access_token(token: str) -> AccessClaims:
     key = get_settings().jwt_signing_key.get_secret_value()
     try:
         p = jwt.decode(token, key, algorithms=[JWT_ALGORITHM], options={"require": ["exp", "sub"]})
+        if "purpose" in p:  # un ticket 2FA n'est jamais un jeton d'accès
+            raise InvalidAccessToken
         return AccessClaims(
             user_id=UUID(p["sub"]),
             organization_id=UUID(p["org"]) if p.get("org") else None,
@@ -76,5 +80,55 @@ def decode_access_token(token: str) -> AccessClaims:
             roles=tuple(p.get("roles", [])),
             authz_version=p.get("av"),
         )
+    except (jwt.PyJWTError, ValueError, KeyError) as exc:
+        raise InvalidAccessToken from exc
+
+
+# --- Secrets 2FA chiffrés au repos ----------------------------------------------------------
+
+
+def _fernet() -> Fernet:
+    raw = get_settings().totp_encryption_key.get_secret_value().encode()
+    return Fernet(base64.urlsafe_b64encode(hashlib.sha256(raw).digest()))
+
+
+def encrypt_secret(value: str) -> str:
+    return _fernet().encrypt(value.encode()).decode()
+
+
+def decrypt_secret(token: str) -> str:
+    return _fernet().decrypt(token.encode()).decode()
+
+
+# --- Ticket 2FA : mot de passe vérifié, code TOTP encore attendu (5 min) --------------------
+
+MFA_PURPOSE = "mfa"
+
+
+def encode_mfa_ticket(
+    user_id: UUID,
+    remember_me: bool,
+    preferred_org: UUID | None,
+    issued_at: datetime,
+    ttl: timedelta,
+) -> str:
+    payload = {
+        "sub": str(user_id),
+        "purpose": MFA_PURPOSE,
+        "rm": remember_me,
+        "org": str(preferred_org) if preferred_org else None,
+        "iat": issued_at,
+        "exp": issued_at + ttl,
+    }
+    return jwt.encode(payload, get_settings().jwt_signing_key.get_secret_value(), JWT_ALGORITHM)
+
+
+def decode_mfa_ticket(token: str) -> tuple[UUID, bool, UUID | None]:
+    key = get_settings().jwt_signing_key.get_secret_value()
+    try:
+        p = jwt.decode(token, key, algorithms=[JWT_ALGORITHM], options={"require": ["exp", "sub"]})
+        if p.get("purpose") != MFA_PURPOSE:
+            raise InvalidAccessToken
+        return UUID(p["sub"]), bool(p.get("rm")), UUID(p["org"]) if p.get("org") else None
     except (jwt.PyJWTError, ValueError, KeyError) as exc:
         raise InvalidAccessToken from exc

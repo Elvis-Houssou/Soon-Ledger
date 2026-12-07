@@ -1,28 +1,29 @@
 import { z } from "zod";
 
+// Messages : clés du namespace « auth » (messages/*.json), traduites par validate().
 // Mêmes règles que l'API (identity/domain.py, organizations/domain.py) : l'API reste l'autorité.
 export const password = z
   .string()
-  .min(10, "Au moins 10 caractères.")
-  .max(128, "Au plus 128 caractères.")
-  .refine((v) => !/^\d+$/.test(v) && !/^\p{L}+$/u.test(v), "Mélangez lettres et chiffres ou symboles.");
+  .min(10, "v.min10")
+  .max(128, "v.max128")
+  .refine((v) => !/^\d+$/.test(v) && !/^\p{L}+$/u.test(v), "v.mix");
 
-const email = z.email("Adresse e-mail invalide.");
-const fullName = z.string().trim().min(2, "Votre nom complet, au moins 2 caractères.").max(200);
+const email = z.email("v.email");
+const fullName = z.string().trim().min(2, "v.fullName").max(200);
 
 export const loginSchema = z.object({
   email,
-  password: z.string().min(1, "Saisissez votre mot de passe.").max(128),
+  password: z.string().min(1, "v.passwordRequired").max(128),
   remember_me: z.boolean(),
 });
 
 export const organizationSchema = z.object({
-  organization_name: z.string().trim().min(2, "Au moins 2 caractères.").max(200),
+  organization_name: z.string().trim().min(2, "v.min2").max(200),
   organization_slug: z
     .string()
-    .min(2, "Au moins 2 caractères.")
+    .min(2, "v.min2")
     .max(60)
-    .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "Lettres minuscules, chiffres et tirets."),
+    .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "v.slugFormat"),
 });
 
 export const accountSchema = z.object({
@@ -36,7 +37,7 @@ export const acceptSchema = z.object({ full_name: fullName, password, remember_m
 export const forgotSchema = z.object({ email });
 export const resetSchema = z
   .object({ password, confirm: z.string() })
-  .refine((v) => v.password === v.confirm, { path: ["confirm"], message: "Les deux saisies diffèrent." });
+  .refine((v) => v.password === v.confirm, { path: ["confirm"], message: "v.mismatch" });
 
 /** Même transformation que `slugify` côté API. */
 export function slugify(name: string): string {
@@ -50,36 +51,25 @@ export function slugify(name: string): string {
     .replace(/-+$/, "");
 }
 
+/** Traducteur next-intl du namespace « auth ». */
+export type AuthT = { (key: string): string; has(key: string): boolean };
+
 /** Erreurs de validation, champ par champ, pour l'affichage sous chaque input. */
 export type FieldErrors = Partial<Record<string, string>>;
 
-export function validate<T>(schema: z.ZodType<T>, values: unknown): { data?: T; errors: FieldErrors } {
+export function validate<T>(schema: z.ZodType<T>, values: unknown, t: AuthT): { data?: T; errors: FieldErrors } {
   const result = schema.safeParse(values);
   if (result.success) return { data: result.data, errors: {} };
   const errors: FieldErrors = {};
   for (const issue of result.error.issues) {
     const key = String(issue.path[0] ?? "form");
-    errors[key] ??= issue.message;
+    errors[key] ??= t.has(issue.message) ? t(issue.message) : issue.message;
   }
   return { errors };
 }
 
 /** Codes renvoyés par le retour Google (?error=CODE) : le message n'est pas dans l'URL. */
-export const GOOGLE_ERRORS: Record<string, string> = {
-  GOOGLE_NOT_CONFIGURED: "La connexion Google n'est pas encore activée.",
-  GOOGLE_STATE_INVALID: "La session Google a expiré. Recommencez.",
-  GOOGLE_EXCHANGE_FAILED: "Google a refusé la connexion. Recommencez.",
-  GOOGLE_TOKEN_INVALID: "Google a renvoyé une réponse invalide. Recommencez.",
-  GOOGLE_EMAIL_UNVERIFIED: "Votre adresse Google n'est pas vérifiée.",
-  NO_ACCOUNT: "Aucun compte pour cette adresse : inscrivez votre organisation ou demandez une invitation.",
-  SLUG_TAKEN: "Cet identifiant d'organisation est déjà pris.",
-  INVALID_SLUG: "Identifiant : lettres minuscules, chiffres et tirets.",
-  EMAIL_ALREADY_REGISTERED: "Un compte existe déjà avec cette adresse. Connectez-vous d'abord.",
-  INVITATION_NOT_PENDING: "Cette invitation n'est plus valable.",
-  ALREADY_MEMBER: "Vous êtes déjà membre de cette organisation.",
-};
-
-export function googleError(code: string | null): string | null {
+export function googleError(code: string | null, t: AuthT): string | null {
   if (!code) return null;
-  return GOOGLE_ERRORS[code] ?? "La connexion avec Google a échoué. Réessayez ou utilisez votre e-mail.";
+  return t.has(`google.${code}`) ? t(`google.${code}`) : t("google.default");
 }

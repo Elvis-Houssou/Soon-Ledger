@@ -21,6 +21,20 @@ export function useOrganization(orgId: string) {
   return useQuery({ queryKey: keys.org(orgId), queryFn: () => unwrap(api.GET("/api/v1/orgs/{org_id}", path(orgId))) });
 }
 
+export type OrganizationPatch = Schemas["OrganizationUpdate"];
+
+export function useUpdateOrganization(orgId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: OrganizationPatch) => unwrap(api.PATCH("/api/v1/orgs/{org_id}", { ...path(orgId), body })),
+    onSuccess: (org) => {
+      queryClient.setQueryData(keys.org(orgId), org);
+      // Le nom de l'organisation apparaît dans le menu et le sélecteur.
+      queryClient.invalidateQueries({ queryKey: meKey });
+    },
+  });
+}
+
 export function useMembers(orgId: string) {
   return useQuery({
     queryKey: keys.members(orgId),

@@ -21,7 +21,7 @@ const DONE = new Set(["validated", "cancelled"]);
 const OPEN_BREACH = new Set(["awaiting_justification", "under_review"]);
 
 /** Part des tâches validées au plus tard à leur échéance (null sans tâche validée). */
-function onTimeRate(tasks: Task[]): number | null {
+export function onTimeRate(tasks: Task[]): number | null {
   const validated = tasks.filter((t) => t.status === "validated" && t.validated_at);
   if (!validated.length) return null;
   return Math.round((validated.filter((t) => isoDay(new Date(t.validated_at!)) <= t.due_date).length / validated.length) * 100);
@@ -113,7 +113,7 @@ function PersonalKpis({ mine, breaches }: { mine: Task[]; breaches: number }) {
 }
 
 /** Anneau de respect des délais : le trait se dessine jusqu'à la valeur (spec 24). */
-function Ring({ value }: { value: number | null }) {
+export function Ring({ value }: { value: number | null }) {
   const arc = useRef<SVGCircleElement>(null);
   const c = 2 * Math.PI * 26;
   const target = c * (1 - (value ?? 0) / 100);

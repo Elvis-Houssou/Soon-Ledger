@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, Building2, Database, Check, ChevronsUpDown, ClipboardCheck, LayoutDashboard, Settings, ShieldCheck, SquareCheckBig, Folder, Users, X } from "lucide-react";
+import { BookOpen, Building2, Database, Check, ChevronsUpDown, ClipboardCheck, LayoutDashboard, ScrollText, Settings, ShieldCheck, SquareCheckBig, Folder, Users, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { gsap, prefersReducedMotion, useGSAP } from "@/components/motion/gsap";
@@ -17,10 +17,11 @@ function navItems(slug: string, t: (key: string) => string, finance: boolean) {
     { href: `/${slug}/reviews`, label: t("reviews"), icon: ClipboardCheck },
     { href: `/${slug}/accountability`, label: t("accountability"), icon: ShieldCheck },
     { href: `/${slug}/rulebook`, label: t("rulebook"), icon: BookOpen },
+    { href: `/${slug}/audit`, label: t("audit"), icon: ScrollText },
     // Le module financier n'apparaît que s'il est activé (désactivé par défaut).
     ...(finance ? [{ href: `/${slug}/finance`, label: t("finance"), icon: Database }] : []),
     { href: `/${slug}/settings/members`, label: t("members"), icon: Users },
-    { href: `/${slug}/settings/accountability`, label: t("settings"), icon: Settings },
+    { href: `/${slug}/settings/general`, label: t("settings"), icon: Settings },
   ];
 }
 
@@ -31,7 +32,10 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
   const pathname = usePathname();
   const root = useRef<HTMLDivElement>(null);
   const items = navItems(slug, t, finance);
-  const activeHref = items.findLast((i) => pathname === i.href || pathname.startsWith(`${i.href}/`))?.href;
+  // Les autres onglets des paramètres (sauf Membres, entrée dédiée) allument « Paramètres ».
+  const activeHref =
+    items.findLast((i) => pathname === i.href || pathname.startsWith(`${i.href}/`))?.href ??
+    (pathname.startsWith(`/${slug}/settings/`) ? `/${slug}/settings/general` : undefined);
 
   // Le repère bleu glisse vers l'entrée active : on voit d'où l'on vient et où l'on va.
   useGSAP(

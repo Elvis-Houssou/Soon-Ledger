@@ -25,7 +25,9 @@
     "prefixed": "{prefix}: ",
     "pct": "%",
     "money": "{amount} FCFA",
-    "currency": "FCFA"
+    "currency": "FCFA",
+    "yes": "Yes",
+    "no": "No"
   },
   "labels": {
     "status": {
@@ -224,7 +226,14 @@
       "OPENING_ALREADY_SET": "This person already has entries: use a correction.",
       "MONTH_ALREADY_CLOSED": "This month is already closed.",
       "MONTH_NOT_OVER": "Only a finished month can be closed.",
-      "MONTH_ORDER": "Close the previous months first."
+      "MONTH_ORDER": "Close the previous months first.",
+      "MFA_SETUP_REQUIRED": "Turn on two-step verification to continue.",
+      "MFA_CODE_INVALID": "Incorrect or expired code. Try again with the code shown.",
+      "MFA_TICKET_INVALID": "Verification expired. Please sign in again.",
+      "MFA_ALREADY_ENABLED": "Two-step verification is already on.",
+      "MFA_SETUP_MISSING": "Start the setup again: the key has expired.",
+      "MFA_REQUIRED_FOR_ADMIN": "An Admin cannot turn off two-step verification.",
+      "CURSOR_INVALID": "Page not found. Reload the log."
     }
   },
   "nav": {
@@ -241,11 +250,13 @@
     "accountability": "Accountability",
     "rulebook": "Rulebook",
     "settings": "Settings",
-    "finance": "Finance"
+    "finance": "Finance",
+    "audit": "Audit log"
   },
   "user": {
     "logout": "Sign out",
-    "logoutAll": "Sign out of all devices"
+    "logoutAll": "Sign out of all devices",
+    "account": "My account"
   },
   "shell": {
     "unreachable": "Server unreachable",
@@ -393,6 +404,18 @@
       "choosePassword": "Choose a password",
       "loginAndJoin": "Sign in and join",
       "createAndJoin": "Create my account and join"
+    },
+    "mfa": {
+      "title": "Two-step verification",
+      "text": "Enter the 6-digit code from your authenticator app.",
+      "recoveryTitle": "Recovery code",
+      "recoveryText": "Enter one of the recovery codes you saved when turning it on. Each code works once.",
+      "recoveryLabel": "Recovery code",
+      "verify": "Verify",
+      "useRecovery": "Use a recovery code",
+      "useApp": "Use the app",
+      "back": "Back to sign in",
+      "hint": "The code changes every 30 seconds."
     }
   },
   "tasks": {
@@ -943,13 +966,17 @@
     "accountabilitySettings": "Accountability settings",
     "finance": "Finance",
     "financeJournal": "Financial journal",
-    "financeSettings": "Finance settings"
+    "financeSettings": "Finance settings",
+    "audit": "Audit log",
+    "account": "My account",
+    "generalSettings": "General settings"
   },
   "settings": {
     "label": "Settings",
     "members": "Members",
     "accountability": "Accountability",
-    "finance": "Finance"
+    "finance": "Finance",
+    "general": "General"
   },
   "accountability": {
     "title": "Accountability",
@@ -1594,5 +1621,239 @@
       "recovered": "Recovered",
       "debt": "Month-end debt"
     }
+  },
+  "security": {
+    "title": "Two-step verification",
+    "subtitle": "A code from your phone on top of your password.",
+    "enabled": "On",
+    "requiredLead": "Required for Admins.",
+    "requiredText": "Your role gives access to the organization's settings and sanctions.",
+    "activated": "Two-step verification turned on.",
+    "disabled": "Two-step verification turned off.",
+    "step1": {
+      "title": "Install an authenticator app",
+      "text": "Google Authenticator, Microsoft Authenticator, 1Password or Authy."
+    },
+    "step2": {
+      "title": "Scan the QR code",
+      "qrAlt": "QR code to scan with your app",
+      "key": "Or enter this key manually:"
+    },
+    "step3": {
+      "title": "Enter the code shown"
+    },
+    "activate": "Turn on",
+    "codesLeft": "{n, plural, =0 {No recovery codes left} one {# recovery code left} other {# recovery codes left}}",
+    "confirm": {
+      "regenerate": "Enter a code from the app to create new codes. The old ones will stop working.",
+      "disable": "Enter a code from the app to turn off two-step verification."
+    },
+    "do": {
+      "regenerate": "New recovery codes",
+      "disable": "Turn off"
+    },
+    "cancel": "Cancel",
+    "copied": "Copied",
+    "copy": "Copy",
+    "copyKey": "Copy the key",
+    "code": {
+      "label": "6-digit code",
+      "digit": "Digit {n}"
+    },
+    "recovery": {
+      "title": "Recovery codes",
+      "subtitle": "To sign in if you lose your phone.",
+      "warnLead": "Save them now.",
+      "warnText": "They won't be shown again. Each code works once.",
+      "copy": "Copy codes",
+      "download": "Download",
+      "fileHeading": "SOON LEDGER recovery codes (one use each)",
+      "done": "I've saved my codes"
+    },
+    "gate": {
+      "logout": "Sign out",
+      "title": "Turn on two-step verification",
+      "text": "As an Admin, you must protect your account before accessing the organization. It takes a minute.",
+      "codesTitle": "Last step: your recovery codes",
+      "codesText": "Keep them somewhere safe: they replace your phone if you lose it."
+    }
+  },
+  "account": {
+    "title": "My account",
+    "subtitle": "Your profile, account security and sessions.",
+    "profile": "Profile",
+    "profileHint": "Your details in this organization.",
+    "engagement": "Commitments kept",
+    "engagementDetail": "{onTime} of {total} tasks validated on time",
+    "engagementNone": "No validated tasks yet.",
+    "sessions": {
+      "title": "Sessions",
+      "subtitle": "Devices signed in to your account.",
+      "current": "This device",
+      "confirm": "Sign out everywhere, including here?",
+      "yes": "Yes, everywhere",
+      "no": "No",
+      "logoutAll": "Sign out of all devices"
+    }
+  },
+  "audit": {
+    "title": "Audit log",
+    "subtitle": "Every action in the organization, in order, with no way to alter them.",
+    "subtitleOwn": "Your actions in the organization, in order.",
+    "export": "Export to CSV",
+    "period": "Period",
+    "from": "From",
+    "to": "To",
+    "person": "Person",
+    "everyone": "Everyone",
+    "type": "Type",
+    "allTypes": "All types",
+    "retry": "Retry",
+    "empty": "No actions in this period.",
+    "more": "Load more",
+    "col": {
+      "when": "Date",
+      "actor": "Author",
+      "action": "Action",
+      "object": "Object",
+      "detail": "Detail"
+    },
+    "expand": "Show details",
+    "collapse": "Hide details",
+    "system": "System",
+    "diffTitle": "Action details",
+    "eventId": "Event ID",
+    "before": "Before",
+    "after": "After",
+    "recorded": "Recorded",
+    "integrity": {
+      "checking": "Checking the chain…",
+      "ok": "{n, plural, one {# event intact} other {# events intact}}",
+      "broken": "Chain broken: an event was altered",
+      "error": "Check unavailable"
+    },
+    "category": {
+      "task": "Tasks",
+      "project": "Projects",
+      "breach": "Breaches",
+      "rulebook": "Rulebook",
+      "policy": "Policy",
+      "finance": "Finance",
+      "membership": "Members",
+      "invitation": "Invitations",
+      "organization": "Organization"
+    },
+    "objectType": {
+      "task": "Task",
+      "project": "Project",
+      "breach": "Breach",
+      "rulebook": "Rulebook",
+      "rulebook_version": "Rulebook version",
+      "policy": "Policy",
+      "policy_version": "Policy version",
+      "financial_event": "Financial entry",
+      "finance_settings": "Finance settings",
+      "membership": "Member",
+      "invitation": "Invitation",
+      "organization": "Organization"
+    },
+    "actions": {
+      "task_created": "Task created",
+      "task_assigned": "Task reassigned",
+      "task_updated": "Task edited",
+      "task_due_date_changed": "Due date changed",
+      "task_criteria_changed": "Criteria changed",
+      "task_status_changed": "Status changed",
+      "task_blocker_raised": "Blocker raised",
+      "task_blocker_lifted": "Blocker lifted",
+      "task_proofs_changed": "Required proofs changed",
+      "task_proof_added": "Proof added",
+      "task_alternative_proposed": "Alternative proposed",
+      "task_alternative_accepted": "Alternative accepted",
+      "task_alternative_refused": "Alternative refused",
+      "task_review_question": "Review question asked",
+      "project_created": "Project created",
+      "project_updated": "Project edited",
+      "breach_reported": "Breach reported",
+      "breach_justified": "Justification sent",
+      "breach_decided": "Decision made",
+      "breach_withdrawn": "Report withdrawn",
+      "rulebook_draft_created": "Rulebook draft created",
+      "rulebook_published": "Rulebook published",
+      "policy_version_created": "New policy version",
+      "finance_enabled": "Finance module turned on",
+      "finance_disabled": "Finance module turned off",
+      "finance_settings_changed": "Finance settings changed",
+      "finance_month_closed": "Month closed",
+      "finance_fine_due": "Fine recorded",
+      "finance_recovery": "Recovery recorded",
+      "finance_correction": "Correction recorded",
+      "finance_cancellation": "Fine cancelled",
+      "membership_updated": "Member updated",
+      "membership_roles_changed": "Roles changed",
+      "invitation_created": "Invitation sent",
+      "invitation_accepted": "Invitation accepted",
+      "invitation_revoked": "Invitation revoked",
+      "organization_created": "Organization created",
+      "organization_updated": "Settings changed"
+    },
+    "fields": {
+      "title": "Title",
+      "name": "Name",
+      "status": "Status",
+      "from": "From",
+      "to": "To",
+      "due_date": "Due date",
+      "assignee_id": "Assignee",
+      "priority": "Priority",
+      "roles": "Roles",
+      "amount": "Amount",
+      "reason": "Reason",
+      "outcome": "Outcome",
+      "template": "Template",
+      "version": "Version",
+      "timezone": "Time zone",
+      "currency": "Currency",
+      "working_days": "Working days",
+      "holidays": "Holidays",
+      "email": "Email",
+      "requirement": "Proof",
+      "files": "Files",
+      "person_id": "Person",
+      "enabled": "Enabled",
+      "month": "Month",
+      "slug": "Identifier",
+      "overflow": "Cap overflow",
+      "finance_enabled": "Finance module",
+      "rules": "Rules",
+      "monthly_cap": "Monthly cap"
+    }
+  },
+  "general": {
+    "title": "General settings",
+    "subtitle": "Your organization's identity and the calendar used to count deadlines.",
+    "readOnly": "Only an Admin can change these settings.",
+    "organization": "Organization",
+    "name": "Name",
+    "slug": "Identifier",
+    "slugHint": "Used in the workspace address; it doesn't change.",
+    "calendar": "Calendar",
+    "timezone": "Time zone",
+    "currency": "Currency",
+    "workingDays": "Working days",
+    "workingDaysHint": "Justification deadlines and delays are counted in working days.",
+    "holidays": "Holidays",
+    "holidaysHint": "A holiday never counts as a working day.",
+    "noHolidays": "No holidays saved.",
+    "newHoliday": "Holiday date",
+    "add": "Add",
+    "remove": "Remove {date}",
+    "dayRequired": "Pick a date.",
+    "dayDuplicate": "This date is already in the list.",
+    "unsaved": "{count, plural, one {<b>#</b> unsaved change} other {<b>#</b> unsaved changes}}",
+    "save": "Save",
+    "saved": "Settings saved.",
+    "nameRequired": "The name must be at least 2 characters.",
+    "noDays": "Keep at least one working day."
   }
 }

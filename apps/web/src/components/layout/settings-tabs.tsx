@@ -1,6 +1,6 @@
 "use client";
 
-import { Database, ShieldCheck, Users } from "lucide-react";
+import { Database, Settings2, ShieldCheck, Users } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRef } from "react";
 import { gsap, prefersReducedMotion, useGSAP } from "@/components/motion/gsap";
@@ -14,6 +14,7 @@ export function SettingsTabs() {
   const pathname = usePathname();
   const root = useRef<HTMLDivElement>(null);
   const tabs = [
+    { href: `/${slug}/settings/general`, label: t("general"), icon: Settings2 },
     { href: `/${slug}/settings/members`, label: t("members"), icon: Users },
     { href: `/${slug}/settings/accountability`, label: t("accountability"), icon: ShieldCheck },
     { href: `/${slug}/settings/finance`, label: t("finance"), icon: Database },

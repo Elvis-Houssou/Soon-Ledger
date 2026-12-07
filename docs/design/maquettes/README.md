@@ -167,3 +167,25 @@ Prompts : [../branding/prompts_maquettes.md](../branding/prompts_maquettes.md). 
 - Un problème vu par **3 personnes ou plus** est à corriger avant de coder.
 - Notez les mots que les gens utilisent : ils doivent devenir les libellés de l'interface.
 - Décision finale : on garde le périmètre MVP, on l'ajuste, ou on retire quelque chose.
+
+## Sprint 6 (générées le 7 décembre 2026, avec leur spécification motion)
+
+Prompts : [../branding/prompts_maquettes.md](../branding/prompts_maquettes.md). Les quatre écrans sont codés (`apps/web/src/features/audit/`, `apps/web/src/features/security/`, `apps/web/src/features/auth/components/mfa-step.tsx`, `apps/web/src/features/organizations/components/general-settings.tsx`).
+
+| # | Maquette | Spécification motion | Écran |
+|---|---|---|---|
+| 27 | `27_journal_audit.png` | `motion/27_journal_audit_motion.md` | Journal d'audit : filtres période, personne, type ; badge d'intégrité de la chaîne ; détail avant / après ; export CSV |
+| 28 | `28_mon_compte_securite.png` | `motion/28_mon_compte_securite_motion.md` | Mon compte : profil et engagements tenus, double vérification (QR code, 6 cases), codes de secours, sessions |
+| 29 | `29_connexion_2fa.png` | `motion/29_connexion_2fa_motion.md` | Deuxième étape de connexion : code de l'application ou code de secours |
+| 30 | `30_parametres_general.png` | `motion/30_parametres_general_motion.md` | Paramètres généraux : nom, fuseau, devise, jours ouvrés, jours fériés, pied de page des modifications |
+
+### Écarts relevés sur 27 à 30
+| Écran | Écart | Choix au développement |
+|---|---|---|
+| 27 | Vue d'équipe pour les managers | Un manager ou un membre ne voit que ses propres actions ; vue complète pour Admin et Décideur |
+| 27, 28 | Activation et retrait de la 2FA dans le journal | Non journalisés : la 2FA est propre à la personne, le journal est propre à l'organisation |
+| 28 | Onglets Préférences, Notifications, Intégrations ; bouton « Modifier » du profil ; lieu des sessions | Non implémentés au MVP |
+| 28 | Admin sans 2FA | Il ne voit que l'écran d'activation (barrière plein écran) jusqu'à l'activation |
+| 29 | Mise en page dédiée | Reprend le cadre des écrans de connexion existants |
+| 30 | Onglets en pilule | Onglets soulignés existants conservés, « Général » ajouté en premier |
+| 30 | Fuseau en liste stylisée | Liste native (environ 400 fuseaux, recherche au clavier) |

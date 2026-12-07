@@ -1,10 +1,11 @@
 "use client";
 
-import { ChevronDown, LogOut, MonitorSmartphone } from "lucide-react";
+import { ChevronDown, LogOut, MonitorSmartphone, UserRound } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { gsap, prefersReducedMotion, useGSAP } from "@/components/motion/gsap";
 import { useLogout } from "@/features/auth/queries";
+import { Link } from "@/i18n/navigation";
 import { LocaleSwitcher } from "./locale-switcher";
 import { useWorkspace } from "./workspace";
 
@@ -18,7 +19,7 @@ export function initials(name: string): string {
 }
 
 export function UserMenu() {
-  const { me, membership } = useWorkspace();
+  const { me, membership, slug } = useWorkspace();
   const logout = useLogout();
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -72,7 +73,11 @@ export function UserMenu() {
             <p className="truncate text-[14px] font-semibold text-ink">{me.full_name}</p>
             <p className="truncate text-[13px] text-ink-2">{me.email}</p>
           </div>
-          <div className="flex items-center justify-between gap-3 border-b border-line px-3 py-2.5">
+          <Link role="menuitem" href={`/${slug}/account`} onClick={() => setOpen(false)} className="mt-1 flex w-full items-center gap-2.5 rounded-input px-3 py-2 text-left text-[14px] text-ink hover:bg-surface-2">
+            <UserRound className="size-4 text-ink-2" aria-hidden />
+            {t("account")}
+          </Link>
+          <div className="flex items-center justify-between gap-3 border-y border-line px-3 py-2.5">
             <span className="text-[13.5px] text-ink-2">{tc("language")}</span>
             <LocaleSwitcher />
           </div>

@@ -10,6 +10,7 @@ import { useMe, useSwitchOrganization } from "@/features/auth/queries";
 import { errorMessage } from "@/lib/api";
 import { Sidebar } from "./sidebar";
 import { NotificationBell } from "@/features/notifications/components/notification-bell";
+import { TwoFactorGate } from "@/features/security/components/two-factor-gate";
 import { UserMenu } from "./user-menu";
 import { WorkspaceContext, type Workspace } from "./workspace";
 import { useRouter } from "@/i18n/navigation";
@@ -26,6 +27,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const t = useTranslations("shell");
   const tn = useTranslations("nav");
   const [drawerOpen, setDrawerOpen] = useState(false);
+  // Codes de secours tout juste créés : l'écran d'activation reste affiché le temps de les noter.
+  const [freshCodes, setFreshCodes] = useState<string[] | null>(null);
 
   const membership = me.data?.memberships.find((m) => m.organization_slug === slug) ?? null;
   const needsSwitch = !!me.data && !!membership && me.data.active_organization_id !== membership.organization_id;
@@ -52,6 +55,9 @@ export function AppShell({ children }: { children: ReactNode }) {
       />
     );
   }
+
+  if (me.data.two_factor_required || freshCodes)
+    return <TwoFactorGate codes={freshCodes} onCodes={setFreshCodes} onDone={() => setFreshCodes(null)} />;
 
   const workspace: Workspace = {
     me: me.data,

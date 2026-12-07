@@ -15,6 +15,7 @@ import { api, errorMessage, unwrap } from "@/lib/api";
 import { googleError, loginSchema, validate, type FieldErrors } from "../forms";
 import { googleStartUrl, useEnterApp } from "../queries";
 import { AuthHeading } from "./auth-frame";
+import { MfaStep } from "./mfa-step";
 import { useShake } from "./use-shake";
 import { Link } from "@/i18n/navigation";
 
@@ -26,6 +27,8 @@ export function LoginForm() {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(googleError(params.get("error"), t));
   const [pending, setPending] = useState(false);
+  // Double vérification : après le mot de passe, ou au retour de Google (?mfa=1).
+  const [mfa, setMfa] = useState(params.get("mfa") === "1");
   const notice = params.get("reset") ? t("login.resetNotice") : null;
   const { ref, shake } = useShake<HTMLFormElement>();
 
@@ -37,7 +40,11 @@ export function LoginForm() {
     setPending(true);
     setFormError(null);
     try {
-      await unwrap(api.POST("/api/v1/auth/login", { body: data }));
+      const result = await unwrap(api.POST("/api/v1/auth/login", { body: data }));
+      if (result && "mfa_required" in result) {
+        setPending(false);
+        return setMfa(true);
+      }
       await enterApp();
     } catch (error) {
       setFormError(errorMessage(error));
@@ -45,6 +52,17 @@ export function LoginForm() {
       setPending(false);
     }
   }
+
+  if (mfa)
+    return (
+      <MfaStep
+        onBack={(error) => {
+          setMfa(false);
+          setFormError(error ?? null);
+          setValues((v) => ({ ...v, password: "" }));
+        }}
+      />
+    );
 
   return (
     <Reveal>

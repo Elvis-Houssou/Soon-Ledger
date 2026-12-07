@@ -25,7 +25,9 @@
     "prefixed": "{prefix} : ",
     "pct": " %",
     "money": "{amount} FCFA",
-    "currency": "FCFA"
+    "currency": "FCFA",
+    "yes": "Oui",
+    "no": "Non"
   },
   "labels": {
     "status": {
@@ -224,7 +226,14 @@
       "OPENING_ALREADY_SET": "Cette personne a déjà des écritures : utilisez une correction.",
       "MONTH_ALREADY_CLOSED": "Ce mois est déjà clôturé.",
       "MONTH_NOT_OVER": "On ne clôture qu'un mois terminé.",
-      "MONTH_ORDER": "Clôturez d'abord les mois précédents."
+      "MONTH_ORDER": "Clôturez d'abord les mois précédents.",
+      "MFA_SETUP_REQUIRED": "Activez la double vérification pour continuer.",
+      "MFA_CODE_INVALID": "Code incorrect ou expiré. Réessayez avec le code affiché.",
+      "MFA_TICKET_INVALID": "La vérification a expiré. Reconnectez-vous.",
+      "MFA_ALREADY_ENABLED": "La double vérification est déjà activée.",
+      "MFA_SETUP_MISSING": "Recommencez la configuration : la clé a expiré.",
+      "MFA_REQUIRED_FOR_ADMIN": "Un Admin ne peut pas désactiver la double vérification.",
+      "CURSOR_INVALID": "Page introuvable. Rechargez le journal."
     }
   },
   "nav": {
@@ -241,11 +250,13 @@
     "accountability": "Responsabilisation",
     "rulebook": "Règlement",
     "settings": "Paramètres",
-    "finance": "Finance"
+    "finance": "Finance",
+    "audit": "Journal d'audit"
   },
   "user": {
     "logout": "Se déconnecter",
-    "logoutAll": "Se déconnecter de tous les appareils"
+    "logoutAll": "Se déconnecter de tous les appareils",
+    "account": "Mon compte"
   },
   "shell": {
     "unreachable": "Serveur injoignable",
@@ -393,6 +404,18 @@
       "choosePassword": "Choisissez un mot de passe",
       "loginAndJoin": "Se connecter et rejoindre",
       "createAndJoin": "Créer mon compte et rejoindre"
+    },
+    "mfa": {
+      "title": "Vérification en deux étapes",
+      "text": "Saisissez le code à 6 chiffres de votre application d'authentification.",
+      "recoveryTitle": "Code de secours",
+      "recoveryText": "Saisissez l'un des codes de secours notés lors de l'activation. Chaque code ne sert qu'une fois.",
+      "recoveryLabel": "Code de secours",
+      "verify": "Vérifier",
+      "useRecovery": "Utiliser un code de secours",
+      "useApp": "Utiliser l'application",
+      "back": "Retour à la connexion",
+      "hint": "Le code change toutes les 30 secondes."
     }
   },
   "tasks": {
@@ -943,13 +966,17 @@
     "accountabilitySettings": "Paramètres de responsabilisation",
     "finance": "Finance",
     "financeJournal": "Journal financier",
-    "financeSettings": "Paramètres financiers"
+    "financeSettings": "Paramètres financiers",
+    "audit": "Journal d'audit",
+    "account": "Mon compte",
+    "generalSettings": "Paramètres généraux"
   },
   "settings": {
     "label": "Paramètres",
     "members": "Membres",
     "accountability": "Responsabilisation",
-    "finance": "Finance"
+    "finance": "Finance",
+    "general": "Général"
   },
   "accountability": {
     "title": "Responsabilisation",
@@ -1594,5 +1621,239 @@
       "recovered": "Récupéré",
       "debt": "Dette en fin de mois"
     }
+  },
+  "security": {
+    "title": "Double vérification",
+    "subtitle": "Un code de votre téléphone en plus du mot de passe.",
+    "enabled": "Activée",
+    "requiredLead": "Obligatoire pour les Admins.",
+    "requiredText": "Votre rôle donne accès aux paramètres et aux sanctions de l'organisation.",
+    "activated": "Double vérification activée.",
+    "disabled": "Double vérification désactivée.",
+    "step1": {
+      "title": "Installez une application d'authentification",
+      "text": "Google Authenticator, Microsoft Authenticator, 1Password ou Authy."
+    },
+    "step2": {
+      "title": "Scannez le QR code",
+      "qrAlt": "QR code à scanner avec votre application",
+      "key": "Ou saisissez cette clé à la main :"
+    },
+    "step3": {
+      "title": "Saisissez le code affiché"
+    },
+    "activate": "Activer",
+    "codesLeft": "{n, plural, =0 {Aucun code de secours restant} one {# code de secours restant} other {# codes de secours restants}}",
+    "confirm": {
+      "regenerate": "Saisissez un code de l'application pour générer de nouveaux codes. Les anciens ne marcheront plus.",
+      "disable": "Saisissez un code de l'application pour désactiver la double vérification."
+    },
+    "do": {
+      "regenerate": "Nouveaux codes de secours",
+      "disable": "Désactiver"
+    },
+    "cancel": "Annuler",
+    "copied": "Copié",
+    "copy": "Copier",
+    "copyKey": "Copier la clé",
+    "code": {
+      "label": "Code à 6 chiffres",
+      "digit": "Chiffre {n}"
+    },
+    "recovery": {
+      "title": "Codes de secours",
+      "subtitle": "Pour vous connecter si vous perdez votre téléphone.",
+      "warnLead": "Notez-les maintenant.",
+      "warnText": "Ils ne seront plus affichés. Chaque code ne sert qu'une fois.",
+      "copy": "Copier les codes",
+      "download": "Télécharger",
+      "fileHeading": "Codes de secours SOON LEDGER (un seul usage chacun)",
+      "done": "J'ai noté mes codes"
+    },
+    "gate": {
+      "logout": "Se déconnecter",
+      "title": "Activez la double vérification",
+      "text": "En tant qu'Admin, vous devez protéger votre compte avant d'accéder à l'organisation. Cela prend une minute.",
+      "codesTitle": "Dernière étape : vos codes de secours",
+      "codesText": "Gardez-les en lieu sûr : ils remplacent votre téléphone si vous le perdez."
+    }
+  },
+  "account": {
+    "title": "Mon compte",
+    "subtitle": "Votre profil, la sécurité de votre compte et vos sessions.",
+    "profile": "Profil",
+    "profileHint": "Vos informations dans cette organisation.",
+    "engagement": "Engagements tenus",
+    "engagementDetail": "{onTime} sur {total} tâches validées dans les délais",
+    "engagementNone": "Aucune tâche validée pour l'instant.",
+    "sessions": {
+      "title": "Sessions",
+      "subtitle": "Les appareils connectés à votre compte.",
+      "current": "Cet appareil",
+      "confirm": "Se déconnecter partout, y compris ici ?",
+      "yes": "Oui, partout",
+      "no": "Non",
+      "logoutAll": "Se déconnecter de tous les appareils"
+    }
+  },
+  "audit": {
+    "title": "Journal d'audit",
+    "subtitle": "Toutes les actions de l'organisation, dans l'ordre, sans retouche possible.",
+    "subtitleOwn": "Vos actions dans l'organisation, dans l'ordre.",
+    "export": "Exporter en CSV",
+    "period": "Période",
+    "from": "Du",
+    "to": "Au",
+    "person": "Personne",
+    "everyone": "Tout le monde",
+    "type": "Type",
+    "allTypes": "Tous les types",
+    "retry": "Réessayer",
+    "empty": "Aucune action sur cette période.",
+    "more": "Charger plus",
+    "col": {
+      "when": "Date",
+      "actor": "Auteur",
+      "action": "Action",
+      "object": "Objet",
+      "detail": "Détail"
+    },
+    "expand": "Afficher le détail",
+    "collapse": "Masquer le détail",
+    "system": "Système",
+    "diffTitle": "Détail de l'action",
+    "eventId": "Identifiant de l'événement",
+    "before": "Avant",
+    "after": "Après",
+    "recorded": "Enregistré",
+    "integrity": {
+      "checking": "Vérification de la chaîne…",
+      "ok": "{n, plural, one {# événement intact} other {# événements intacts}}",
+      "broken": "Chaîne rompue : un événement a été modifié",
+      "error": "Vérification indisponible"
+    },
+    "category": {
+      "task": "Tâches",
+      "project": "Projets",
+      "breach": "Manquements",
+      "rulebook": "Règlement",
+      "policy": "Politique",
+      "finance": "Finance",
+      "membership": "Membres",
+      "invitation": "Invitations",
+      "organization": "Organisation"
+    },
+    "objectType": {
+      "task": "Tâche",
+      "project": "Projet",
+      "breach": "Manquement",
+      "rulebook": "Règlement",
+      "rulebook_version": "Version du règlement",
+      "policy": "Politique",
+      "policy_version": "Version de la politique",
+      "financial_event": "Mouvement financier",
+      "finance_settings": "Réglages financiers",
+      "membership": "Membre",
+      "invitation": "Invitation",
+      "organization": "Organisation"
+    },
+    "actions": {
+      "task_created": "Tâche créée",
+      "task_assigned": "Tâche réassignée",
+      "task_updated": "Tâche modifiée",
+      "task_due_date_changed": "Échéance modifiée",
+      "task_criteria_changed": "Critères modifiés",
+      "task_status_changed": "Statut changé",
+      "task_blocker_raised": "Blocage signalé",
+      "task_blocker_lifted": "Blocage levé",
+      "task_proofs_changed": "Preuves demandées modifiées",
+      "task_proof_added": "Preuve ajoutée",
+      "task_alternative_proposed": "Alternative proposée",
+      "task_alternative_accepted": "Alternative acceptée",
+      "task_alternative_refused": "Alternative refusée",
+      "task_review_question": "Question posée en revue",
+      "project_created": "Projet créé",
+      "project_updated": "Projet modifié",
+      "breach_reported": "Manquement constaté",
+      "breach_justified": "Justification envoyée",
+      "breach_decided": "Décision prise",
+      "breach_withdrawn": "Constat retiré",
+      "rulebook_draft_created": "Brouillon du règlement créé",
+      "rulebook_published": "Règlement publié",
+      "policy_version_created": "Nouvelle version de la politique",
+      "finance_enabled": "Module financier activé",
+      "finance_disabled": "Module financier désactivé",
+      "finance_settings_changed": "Réglages financiers modifiés",
+      "finance_month_closed": "Mois clôturé",
+      "finance_fine_due": "Sanction due enregistrée",
+      "finance_recovery": "Récupération enregistrée",
+      "finance_correction": "Correction enregistrée",
+      "finance_cancellation": "Sanction annulée",
+      "membership_updated": "Membre modifié",
+      "membership_roles_changed": "Rôles modifiés",
+      "invitation_created": "Invitation envoyée",
+      "invitation_accepted": "Invitation acceptée",
+      "invitation_revoked": "Invitation révoquée",
+      "organization_created": "Organisation créée",
+      "organization_updated": "Paramètres modifiés"
+    },
+    "fields": {
+      "title": "Titre",
+      "name": "Nom",
+      "status": "Statut",
+      "from": "De",
+      "to": "À",
+      "due_date": "Échéance",
+      "assignee_id": "Responsable",
+      "priority": "Priorité",
+      "roles": "Rôles",
+      "amount": "Montant",
+      "reason": "Motif",
+      "outcome": "Suite",
+      "template": "Modèle",
+      "version": "Version",
+      "timezone": "Fuseau horaire",
+      "currency": "Devise",
+      "working_days": "Jours ouvrés",
+      "holidays": "Jours fériés",
+      "email": "E-mail",
+      "requirement": "Preuve",
+      "files": "Fichiers",
+      "person_id": "Personne",
+      "enabled": "Activé",
+      "month": "Mois",
+      "slug": "Identifiant",
+      "overflow": "Dépassement du plafond",
+      "finance_enabled": "Module financier",
+      "rules": "Règles",
+      "monthly_cap": "Plafond mensuel"
+    }
+  },
+  "general": {
+    "title": "Paramètres généraux",
+    "subtitle": "Identité de l'organisation et calendrier qui sert à compter les délais.",
+    "readOnly": "Seul un Admin peut modifier ces paramètres.",
+    "organization": "Organisation",
+    "name": "Nom",
+    "slug": "Identifiant",
+    "slugHint": "Utilisé dans l'adresse de l'espace ; il ne change pas.",
+    "calendar": "Calendrier",
+    "timezone": "Fuseau horaire",
+    "currency": "Devise",
+    "workingDays": "Jours ouvrés",
+    "workingDaysHint": "Les délais de justification et les retards se comptent en jours ouvrés.",
+    "holidays": "Jours fériés",
+    "holidaysHint": "Un jour férié ne compte jamais comme jour ouvré.",
+    "noHolidays": "Aucun jour férié enregistré.",
+    "newHoliday": "Date du jour férié",
+    "add": "Ajouter",
+    "remove": "Retirer le {date}",
+    "dayRequired": "Choisissez une date.",
+    "dayDuplicate": "Cette date est déjà dans la liste.",
+    "unsaved": "{count, plural, one {<b>#</b> modification non enregistrée} other {<b>#</b> modifications non enregistrées}}",
+    "save": "Enregistrer",
+    "saved": "Les paramètres ont été enregistrés.",
+    "nameRequired": "Le nom doit compter au moins 2 caractères.",
+    "noDays": "Gardez au moins un jour ouvré."
   }
 }

@@ -131,16 +131,16 @@ function PolicyForm({ overview, readOnly }: { overview: NonNullable<ReturnType<t
               data-template={key}
               disabled={disabled && !active}
               onClick={() => pickTemplate(key)}
-              className={`ps-card relative rounded-card border-2 bg-surface p-4 text-left transition-[border-color,box-shadow,transform] duration-200 enabled:hover:-translate-y-0.5 enabled:hover:shadow-[0_8px_20px_-12px_rgb(15_23_42/0.3)] ${active ? "border-brand bg-[#F8FBFF]" : "border-line"} disabled:opacity-60`}
+              className={`ps-card relative rounded-card border-2 bg-surface p-4 text-left transition-[border-color,box-shadow,translate,scale,rotate] duration-200 enabled:hover:-translate-y-0.5 enabled:hover:shadow-[0_8px_20px_-12px_rgb(15_23_42/0.3)] ${active ? "border-brand bg-(--c-f8fbff)" : "border-line"} disabled:opacity-60`}
             >
               <span className="flex items-center gap-2.5">
                 <Icon className="size-5 text-brand" aria-hidden />
                 <span className="flex-1 text-[16px] font-semibold text-ink">{t(`templates.${key}.name`)}</span>
-                <span className={`grid size-5 place-items-center rounded-full border-2 ${active ? "border-brand" : "border-[#CBD5E1]"}`} aria-hidden>
+                <span className={`grid size-5 place-items-center rounded-full border-2 ${active ? "border-brand" : "border-(--c-cbd5e1)"}`} aria-hidden>
                   {active && <span className="ps-radio size-2.5 rounded-full bg-brand" />}
                 </span>
               </span>
-              {key === "balanced" && <span className="mt-1 inline-block rounded-md bg-[#DBEAFE] px-2 py-0.5 text-[12px] font-medium text-[#1D4ED8]">{t("default")}</span>}
+              {key === "balanced" && <span className="mt-1 inline-block rounded-md bg-(--c-dbeafe) px-2 py-0.5 text-[12px] font-medium text-(--c-1d4ed8)">{t("default")}</span>}
               <ul className="mt-2.5 space-y-1.5">
                 {[0, 1, 2].map((i) => (
                   <li key={i} className="flex items-start gap-2 text-[13.5px] text-ink-2">
@@ -155,7 +155,7 @@ function PolicyForm({ overview, readOnly }: { overview: NonNullable<ReturnType<t
       </div>
 
       {error && (
-        <p role="alert" className="mt-4 rounded-input border border-[#FDE68A] bg-[#FFFBEB] px-3 py-2.5 text-[14px] text-warning-text">
+        <p role="alert" className="mt-4 rounded-input border border-(--c-fde68a) bg-(--c-fffbeb) px-3 py-2.5 text-[14px] text-warning-text">
           {error}
         </p>
       )}
@@ -222,7 +222,7 @@ function PolicyForm({ overview, readOnly }: { overview: NonNullable<ReturnType<t
               <NumberInput label={t(`decision.${k}`)} value={s[k]} min={1} max={2} onChange={(v) => set(k, v)} />
             </div>
           ))}
-          <p className="flex items-start gap-2 rounded-input bg-[#EFF6FF] px-3 py-2 text-[13px] text-[#1E3A8A]">
+          <p className="flex items-start gap-2 rounded-input bg-(--c-eff6ff) px-3 py-2 text-[13px] text-(--c-1e3a8a)">
             <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
             {t("decision.excluded")}
           </p>
@@ -235,7 +235,7 @@ function PolicyForm({ overview, readOnly }: { overview: NonNullable<ReturnType<t
               <label key={c} className="flex h-9 items-center gap-2.5 text-[14px] text-ink">
                 <input type="checkbox" checked={s.consequences.includes(c)} onChange={() => toggleConsequence(c)} className="size-4 rounded accent-brand" />
                 {tl(`breachOutcome.${c}`)}
-                {c === "fine" && <span className="rounded-md bg-[#EFF6FF] px-2 py-0.5 text-[12px] text-[#1D4ED8]">{t("consequences.finance")}</span>}
+                {c === "fine" && <span className="rounded-md bg-(--c-eff6ff) px-2 py-0.5 text-[12px] text-(--c-1d4ed8)">{t("consequences.finance")}</span>}
               </label>
             ))}
           </div>
@@ -257,7 +257,7 @@ function PolicyForm({ overview, readOnly }: { overview: NonNullable<ReturnType<t
         </Section>
       </fieldset>
 
-      <footer className={`ps-foot fixed right-0 bottom-0 left-0 z-20 border-t bg-surface/95 px-6 py-3.5 backdrop-blur transition-[border-color,box-shadow] duration-200 lg:left-[260px] ${dirty ? "border-[#BFDBFE] shadow-[0_-10px_30px_-18px_rgb(37_99_235/0.5)]" : "border-line"}`}>
+      <footer className={`ps-foot fixed right-0 bottom-0 left-0 z-20 border-t bg-surface/95 px-6 py-3.5 backdrop-blur transition-[border-color,box-shadow] duration-200 lg:left-[260px] ${dirty ? "border-(--c-bfdbfe) shadow-[0_-10px_30px_-18px_rgb(37_99_235/0.5)]" : "border-line"}`}>
         <div className="mx-auto flex max-w-[1400px] flex-wrap items-center gap-x-5 gap-y-2">
           <p className="flex items-center gap-2 text-[14px] text-ink">
             <Layers className="size-4 text-ink-2" aria-hidden />
@@ -318,8 +318,8 @@ function Toggle({ k, label, hint, checked, onChange }: { k: Key; label: string; 
           }}
           className="peer sr-only"
         />
-        <span className="block h-6 w-11 rounded-full bg-[#CBD5E1] transition-colors duration-200 peer-checked:bg-brand peer-focus-visible:ring-2 peer-focus-visible:ring-brand peer-focus-visible:ring-offset-2" />
-        <span ref={knob} className={`absolute top-0.5 left-0.5 size-5 rounded-full bg-white shadow transition-transform duration-200 ease-out ${checked ? "translate-x-5" : ""}`} />
+        <span className="block h-6 w-11 rounded-full bg-(--c-cbd5e1) transition-colors duration-200 peer-checked:bg-brand peer-focus-visible:ring-2 peer-focus-visible:ring-brand peer-focus-visible:ring-offset-2" />
+        <span ref={knob} className={`absolute top-0.5 left-0.5 size-5 rounded-full bg-white shadow transition-[translate,scale,rotate] duration-200 ease-out ${checked ? "translate-x-5" : ""}`} />
       </span>
     </label>
   );

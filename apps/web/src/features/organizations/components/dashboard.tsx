@@ -98,9 +98,9 @@ function PersonalKpis({ mine, breaches }: { mine: Task[]; breaches: number }) {
   const rate = onTimeRate(mine);
   return (
     <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-      <Kpi icon={ListTodo} tone="bg-[#EFF6FF] text-brand" label={t("open")} value={open.length} />
-      <Kpi icon={CalendarClock} tone="bg-[#FEF2F2] text-danger-text" label={t("overdue")} value={open.filter((x) => x.is_overdue).length} />
-      <Kpi icon={FolderOpen} tone="bg-[#FFFBEB] text-warning-text" label={t("myBreaches")} value={breaches} />
+      <Kpi icon={ListTodo} tone="bg-(--c-eff6ff) text-brand" label={t("open")} value={open.length} />
+      <Kpi icon={CalendarClock} tone="bg-(--c-fef2f2) text-danger-text" label={t("overdue")} value={open.filter((x) => x.is_overdue).length} />
+      <Kpi icon={FolderOpen} tone="bg-(--c-fffbeb) text-warning-text" label={t("myBreaches")} value={breaches} />
       <li className="d-kpi flex items-center gap-4 rounded-card border border-line bg-surface p-4 shadow-card">
         <Ring value={rate} />
         <div>
@@ -227,7 +227,7 @@ function TaskRows({ tasks, empty, accent, showAssignee }: { tasks: Task[]; empty
                 {task.open_blocker ? td("blocked", { reason: task.open_blocker.reason }) : relativeDay(task.due_date)}
               </span>
             </span>
-            <ArrowRight className="size-4 text-ink-3 transition-transform group-hover:translate-x-0.5" aria-hidden />
+            <ArrowRight className="size-4 text-ink-3 transition-[translate,scale,rotate] group-hover:translate-x-0.5" aria-hidden />
           </Link>
         </li>
       ))}
@@ -272,7 +272,7 @@ function WeekStrip({ tasks }: { tasks: Task[] }) {
   return (
     <ol className="grid grid-cols-7 gap-2">
       {days.map(({ d, n }, i) => (
-        <li key={i} className={`d-day rounded-input border px-2 py-3 text-center ${i === 0 ? "border-brand bg-[#EFF6FF]" : "border-line"}`}>
+        <li key={i} className={`d-day rounded-input border px-2 py-3 text-center ${i === 0 ? "border-brand bg-(--c-eff6ff)" : "border-line"}`}>
           <span className="block text-[12px] text-ink-2 first-letter:uppercase">{fmt.format(d)}</span>
           <span className={`mt-1 block text-[20px] font-semibold tabular-nums ${n ? "text-ink" : "text-ink-3"}`}>{n}</span>
           <span className="sr-only">{t("dueCount", { n })}</span>
@@ -299,11 +299,11 @@ function TeamView({ tasks, breaches }: { tasks: Task[]; breaches: BreachItem[] }
   return (
     <>
       <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-        <Kpi icon={ListTodo} tone="bg-[#EFF6FF] text-brand" label={tk("teamOpen")} value={open.length} />
-        <Kpi icon={CalendarClock} tone="bg-[#FEF2F2] text-danger-text" label={tk("overdue")} value={open.filter((x) => x.is_overdue).length} />
-        <Kpi icon={ClipboardCheck} tone="bg-[#EFF6FF] text-brand" label={tk("toReview")} value={toReview.length} />
-        <Kpi icon={FolderOpen} tone="bg-[#FFFBEB] text-warning-text" label={tk("openBreaches")} value={openBreaches.length} />
-        <Kpi icon={CheckCircle2} tone="bg-[#ECFDF5] text-success-text" label={tk("onTime")} value={rate ?? 0} format={rate === null ? () => "—" : pct} />
+        <Kpi icon={ListTodo} tone="bg-(--c-eff6ff) text-brand" label={tk("teamOpen")} value={open.length} />
+        <Kpi icon={CalendarClock} tone="bg-(--c-fef2f2) text-danger-text" label={tk("overdue")} value={open.filter((x) => x.is_overdue).length} />
+        <Kpi icon={ClipboardCheck} tone="bg-(--c-eff6ff) text-brand" label={tk("toReview")} value={toReview.length} />
+        <Kpi icon={FolderOpen} tone="bg-(--c-fffbeb) text-warning-text" label={tk("openBreaches")} value={openBreaches.length} />
+        <Kpi icon={CheckCircle2} tone="bg-(--c-ecfdf5) text-success-text" label={tk("onTime")} value={rate ?? 0} format={rate === null ? () => "—" : pct} />
       </ul>
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <Block title={t("pendingReviews")} link={{ href: `/${slug}/reviews`, label: t("allReviews") }}>

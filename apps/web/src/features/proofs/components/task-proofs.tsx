@@ -1,8 +1,8 @@
 "use client";
 
-import { AlertTriangle, Check, Repeat, CheckCircle2, Eye, File, Layers, MoreVertical, Upload } from "lucide-react";
+import { AlertTriangle, Check, Repeat, CheckCircle2, Eye, File, Layers, Mic, MoreVertical, Play, Square, Upload, Video } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useRef, useState, type DragEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type DragEvent, type ReactNode } from "react";
 import { useWorkspace } from "@/components/layout/workspace";
 import { CountUp } from "@/components/motion/count-up";
 import { gsap, prefersReducedMotion, useGSAP } from "@/components/motion/gsap";
@@ -11,14 +11,21 @@ import { Dropdown } from "@/components/ui/menu";
 import { useToast } from "@/components/ui/toast";
 import { errorMessage } from "@/lib/api";
 import { relativeTime, type Task } from "@/features/tasks/queries";
-import { formatBytes, openFile, proofProgress, uploadFile, useAddProof, type ProofContent, type ProofGroup, type Proofs, type Requirement } from "../queries";
+import { fileUrl, formatBytes, openFile, proofProgress, uploadFile, useAddProof, type ProofContent, type ProofGroup, type Proofs, type Requirement } from "../queries";
 import { AlternativeDialog } from "./alternative-dialog";
 import { KIND_ICONS } from "./proof-groups-editor";
 
 type People = { name: (id: string) => string };
 type Propose = (requirement: Requirement, group: ProofGroup) => void;
 const OPEN = ["todo", "in_progress", "changes_requested"];
-const MAX_BYTES = 10 * 1024 * 1024;
+const MB = 1024 * 1024;
+// Mêmes limites et formats que l'API (files/domain.py).
+const DROP = {
+  file: { max: 10 * MB, accept: ".pdf,.png,.jpg,.jpeg,.webp,.gif,.txt,.csv,.docx,.xlsx,.pptx" },
+  video: { max: 100 * MB, accept: "video/mp4,video/webm,video/quicktime" },
+  audio: { max: 25 * MB, accept: "audio/mpeg,audio/mp4,audio/x-m4a,audio/aac,audio/webm,audio/ogg,audio/wav" },
+} as const;
+type DropKind = keyof typeof DROP;
 
 /** Section « Preuves attendues » du détail : attendu, fourni, reste à fournir, groupes satisfaits. */
 export function TaskProofs({ task, proofs, people, isAssignee }: { task: Task; proofs: Proofs | undefined; people: People; isAssignee: boolean }) {
@@ -54,8 +61,8 @@ export function TaskProofs({ task, proofs, people, isAssignee }: { task: Task; p
   );
 }
 
-const TINT = { all: "bg-[#EFF6FF]", any: "bg-[#F5F3FF]" } as const;
-const ICON = { all: "text-brand", any: "text-[#7C3AED]" } as const;
+const TINT = { all: "bg-(--c-eff6ff)", any: "bg-(--c-f5f3ff)" } as const;
+const ICON = { all: "text-brand", any: "text-(--c-7c3aed)" } as const;
 
 function Group({ group, taskId, canDeposit, people, onPropose }: { group: ProofGroup; taskId: string; canDeposit: boolean; people: People; onPropose?: Propose }) {
   const t = useTranslations("proofs");
@@ -75,12 +82,12 @@ function Group({ group, taskId, canDeposit, people, onPropose }: { group: ProofG
   const title = tl(`mode.${group.optional ? "optional" : group.logic}`);
   const originals = group.requirements.filter((r) => r.status === "required");
   return (
-    <div ref={el} className={`overflow-hidden rounded-input border transition-colors duration-300 ${group.done && !group.optional ? "border-[#BBF7D0]" : "border-line"}`}>
+    <div ref={el} className={`overflow-hidden rounded-input border transition-colors duration-300 ${group.done && !group.optional ? "border-(--c-bbf7d0)" : "border-line"}`}>
       <div className={`tp-head flex items-center gap-2 px-3 py-2 ${group.optional ? "bg-surface-2" : TINT[group.logic]}`}>
         <Layers className={`size-[18px] ${group.optional ? "text-ink-2" : ICON[group.logic]}`} aria-hidden />
         <span className="flex-1 text-[14.5px] font-semibold text-ink">{title}</span>
         {group.done && !group.optional && (
-          <span className="tp-done inline-flex items-center gap-1 rounded-full bg-[#DCFCE7] px-2 py-0.5 text-[12.5px] font-medium text-[#166534]">
+          <span className="tp-done inline-flex items-center gap-1 rounded-full bg-(--c-dcfce7) px-2 py-0.5 text-[12.5px] font-medium text-(--c-166534)">
             <Check className="size-3.5" aria-hidden />
             {t("groupDone")}
           </span>
@@ -134,7 +141,7 @@ function RequirementRow({ requirement: r, group, taskId, alternatives, canDeposi
   else if (!showForm) state = <Badge tone="muted">{t("state.todo")}</Badge>;
 
   return (
-    <li ref={row} className={`tp-row border-t border-line first:border-t-0 ${nested ? "bg-[#FAFBFF] pl-6" : ""}`}>
+    <li ref={row} className={`tp-row border-t border-line first:border-t-0 ${nested ? "bg-(--c-fafbff) pl-6" : ""}`}>
       <div className="grid gap-x-4 gap-y-2 px-3 py-2.5 sm:grid-cols-[minmax(0,220px)_auto_minmax(0,1fr)] sm:items-center">
         <div className="flex min-w-0 items-center gap-2.5">
           <Icon className="size-4 shrink-0 text-ink-2" aria-hidden />
@@ -168,7 +175,7 @@ function RequirementRow({ requirement: r, group, taskId, alternatives, canDeposi
         </div>
       </div>
       {pending && (
-        <p className="tp-pending mx-3 mb-2.5 rounded-input bg-[#EFF6FF] px-3 py-2 text-[13px] text-[#1E3A8A]">
+        <p className="tp-pending mx-3 mb-2.5 rounded-input bg-(--c-eff6ff) px-3 py-2 text-[13px] text-(--c-1e3a8a)">
           {t.rich("pendingNote", {
             name: people.name(pending.proposed_by ?? ""),
             label: pending.label,
@@ -179,7 +186,7 @@ function RequirementRow({ requirement: r, group, taskId, alternatives, canDeposi
         </p>
       )}
       {onPropose && !nested && !latest && !r.fulfilled && !notNeeded && !pending && !accepted && (
-        <button type="button" onClick={() => onPropose(r, group)} className="mx-3 mb-2.5 inline-flex items-center gap-1.5 text-[13px] font-medium text-brand transition-colors hover:text-[#1D4ED8]">
+        <button type="button" onClick={() => onPropose(r, group)} className="mx-3 mb-2.5 inline-flex items-center gap-1.5 text-[13px] font-medium text-brand transition-colors hover:text-(--c-1d4ed8)">
           <Repeat className="size-3.5" aria-hidden />
           {t("propose")}
         </button>
@@ -195,7 +202,7 @@ function RequirementRow({ requirement: r, group, taskId, alternatives, canDeposi
 }
 
 function Badge({ tone, children }: { tone: "ok" | "muted" | "info"; children: ReactNode }) {
-  const styles = { ok: "bg-[#DCFCE7] text-[#166534]", muted: "bg-surface-2 text-ink-2", info: "bg-[#DBEAFE] text-[#1D4ED8]" };
+  const styles = { ok: "bg-(--c-dcfce7) text-(--c-166534)", muted: "bg-surface-2 text-ink-2", info: "bg-(--c-dbeafe) text-(--c-1d4ed8)" };
   return (
     <span className={`tp-badge inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[12.5px] font-medium whitespace-nowrap ${styles[tone]}`}>
       {tone === "ok" && <Check className="size-3.5" aria-hidden />}
@@ -217,7 +224,7 @@ function SubmittedContent({ requirement: r, people }: { requirement: Requirement
   if (s.url) {
     return (
       <div className="min-w-0">
-        <a href={s.url} target="_blank" rel="noopener noreferrer" className="block truncate text-[14px] font-medium text-[#1D4ED8] underline-offset-4 transition-colors hover:text-brand hover:underline">
+        <a href={s.url} target="_blank" rel="noopener noreferrer" className="block truncate text-[14px] font-medium text-(--c-1d4ed8) underline-offset-4 transition-colors hover:text-brand hover:underline">
           {s.url}
         </a>
         {meta}
@@ -226,19 +233,26 @@ function SubmittedContent({ requirement: r, people }: { requirement: Requirement
   }
   if (s.file) {
     const file = s.file;
+    const video = file.content_type.startsWith("video/");
+    const media = video || file.content_type.startsWith("audio/");
+    const Icon = video ? Video : media ? Mic : File;
     return (
-      <div className="flex min-w-0 items-center gap-2.5">
-        <File className="size-8 shrink-0 text-ink-3" aria-hidden />
+      <div className="flex min-w-0 flex-wrap items-center gap-2.5">
+        <Icon className="size-8 shrink-0 text-ink-3" aria-hidden />
         <div className="min-w-0 flex-1">
           <span className="block truncate text-[14px] text-ink">
             {file.filename} <span className="text-ink-2">({formatBytes(file.size)})</span>
           </span>
           {meta}
         </div>
-        <Button variant="secondary" className="h-8 px-2.5 text-[13px]" onClick={() => void openFile(orgId, file.id)}>
-          <Eye className="size-4" aria-hidden />
-          {t("preview")}
-        </Button>
+        {media ? (
+          <MediaPlayer fileId={file.id} video={video} />
+        ) : (
+          <Button variant="secondary" className="h-8 px-2.5 text-[13px]" onClick={() => void openFile(orgId, file.id)}>
+            <Eye className="size-4" aria-hidden />
+            {t("preview")}
+          </Button>
+        )}
       </div>
     );
   }
@@ -281,7 +295,9 @@ function DepositForm({ requirement: r, taskId, onDone }: { requirement: Requirem
     }
   }
 
-  if (r.kind === "file") return <FileDrop label={r.label} onUploaded={(id) => send({ file_id: id, checked: [] })} />;
+  if (r.kind === "file" || r.kind === "video" || r.kind === "audio") {
+    return <FileDrop kind={r.kind} label={r.label} onUploaded={(id) => send({ file_id: id, checked: [] })} />;
+  }
   if (r.kind === "link") {
     return (
       <form className="flex gap-2" onSubmit={(e) => (e.preventDefault(), void send({ url: url.trim(), checked: [] }))}>
@@ -319,7 +335,8 @@ function DepositForm({ requirement: r, taskId, onDone }: { requirement: Requirem
 }
 
 /** Zone de dépôt : survol, glisser-déposer, progression réelle de l'envoi, erreur conservant le fichier. */
-function FileDrop({ label, onUploaded }: { label: string; onUploaded: (fileId: string) => Promise<boolean> }) {
+function FileDrop({ kind, label, onUploaded }: { kind: DropKind; label: string; onUploaded: (fileId: string) => Promise<boolean> }) {
+  const { max, accept } = DROP[kind];
   const t = useTranslations("proofs");
   const tc = useTranslations("common");
   const { orgId } = useWorkspace();
@@ -341,7 +358,7 @@ function FileDrop({ label, onUploaded }: { label: string; onUploaded: (fileId: s
   async function start(f: File) {
     setFile(f);
     setError(null);
-    if (f.size > MAX_BYTES) return setError(t("tooBig"));
+    if (f.size > max) return setError(t("tooBig", { mb: max / MB }));
     setProgress(0);
     try {
       const stored = await uploadFile(orgId, f, setProgress);
@@ -373,8 +390,8 @@ function FileDrop({ label, onUploaded }: { label: string; onUploaded: (fileId: s
         onDragOver={(e) => (e.preventDefault(), setOver(true))}
         onDragLeave={() => setOver(false)}
         onDrop={onDrop}
-        className={`group relative flex cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-input border border-dashed px-3 py-2.5 text-[13.5px] transition-[border-color,background-color,transform] duration-200 hover:scale-[1.005] ${
-          error ? "border-[#F59E0B] bg-[#FFFBEB] text-[#92400E]" : over || sending ? "border-brand bg-[#EFF6FF] text-brand" : "border-[#93C5FD] text-ink-2 hover:border-brand hover:bg-[#F5F9FF] hover:text-brand"
+        className={`group relative flex cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-input border border-dashed px-3 py-2.5 text-[13.5px] transition-[border-color,background-color,translate,scale,rotate] duration-200 hover:scale-[1.005] ${
+          error ? "border-(--c-f59e0b) bg-(--c-fffbeb) text-(--c-92400e)" : over || sending ? "border-brand bg-(--c-eff6ff) text-brand" : "border-(--c-93c5fd) text-ink-2 hover:border-brand hover:bg-(--c-f5f9ff) hover:text-brand"
         }`}
       >
         {sending ? (
@@ -385,23 +402,120 @@ function FileDrop({ label, onUploaded }: { label: string; onUploaded: (fileId: s
           </>
         ) : (
           <>
-            <Upload className="size-4 transition-transform duration-200 group-hover:-translate-y-0.5" aria-hidden />
+            <Upload className="size-4 transition-[translate,scale,rotate] duration-200 group-hover:-translate-y-0.5" aria-hidden />
             {file && error ? (
               <span className="truncate">{t("retryFile", { name: file.name })}</span>
             ) : (
               <span>
-                {t.rich("dropOrBrowse", { browse: (chunks) => <span className="font-medium text-brand underline underline-offset-2">{chunks}</span> })}
+                {t.rich(kind === "file" ? "dropOrBrowse" : `dropOrBrowse_${kind}`, { browse: (chunks) => <span className="font-medium text-brand underline underline-offset-2">{chunks}</span> })}
               </span>
             )}
           </>
         )}
       </div>
-      <input ref={input} type="file" hidden onChange={(e) => e.target.files?.[0] && void start(e.target.files[0])} accept=".pdf,.png,.jpg,.jpeg,.webp,.gif,.txt,.csv,.docx,.xlsx,.pptx" />
+      {/* Sur téléphone, le sélecteur propose aussi la caméra pour une vidéo. L'audio s'enregistre ici. */}
+      {kind === "audio" && !sending && <AudioRecorder onRecorded={(f) => void start(f)} />}
+      <input ref={input} type="file" hidden onChange={(e) => e.target.files?.[0] && void start(e.target.files[0])} accept={accept} />
       {error && (
-        <p role="alert" className="fd-error mt-1.5 flex items-center gap-1.5 text-[12.5px] text-[#92400E]">
+        <p role="alert" className="fd-error mt-1.5 flex items-center gap-1.5 text-[12.5px] text-(--c-92400e)">
           <AlertTriangle className="size-3.5" aria-hidden />
           {error}
         </p>
+      )}
+    </div>
+  );
+}
+
+/** Enregistrement au micro (MediaRecorder) : le résultat suit le même envoi qu'un fichier choisi. */
+function AudioRecorder({ onRecorded }: { onRecorded: (file: File) => void }) {
+  const t = useTranslations("proofs");
+  const recorder = useRef<MediaRecorder | null>(null);
+  const dot = useRef<HTMLSpanElement>(null);
+  const [seconds, setSeconds] = useState<number | null>(null);
+  const [denied, setDenied] = useState(false);
+
+  useEffect(() => {
+    if (seconds === null) return;
+    const id = setInterval(() => setSeconds((s) => (s === null ? s : s + 1)), 1000);
+    return () => clearInterval(id);
+  }, [seconds === null]); // eslint-disable-line react-hooks/exhaustive-deps
+  useGSAP(() => {
+    if (seconds === null || prefersReducedMotion()) return;
+    gsap.fromTo(dot.current, { scale: 1, autoAlpha: 1 }, { scale: 1.6, autoAlpha: 0.35, duration: 0.7, repeat: -1, yoyo: true, ease: "sine.inOut" });
+  }, { dependencies: [seconds === null] });
+  // Micro relâché si la personne quitte la page en cours d'enregistrement.
+  useEffect(() => () => recorder.current?.stream.getTracks().forEach((tr) => tr.stop()), []);
+
+  if (typeof window !== "undefined" && !("MediaRecorder" in window)) return null;
+
+  async function begin() {
+    setDenied(false);
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const rec = new MediaRecorder(stream);
+      const chunks: Blob[] = [];
+      rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+      rec.onstop = () => {
+        stream.getTracks().forEach((tr) => tr.stop());
+        // Le type sans paramètres (« audio/webm;codecs=opus » → « audio/webm ») : c'est ce que l'API accepte.
+        const type = (rec.mimeType || "audio/webm").split(";")[0];
+        const ext = type === "audio/mp4" ? "m4a" : type.split("/")[1];
+        onRecorded(new window.File(chunks, `${t("recordingName")}-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-")}.${ext}`, { type }));
+      };
+      rec.start();
+      recorder.current = rec;
+      setSeconds(0);
+    } catch {
+      setDenied(true);
+    }
+  }
+  function end() {
+    recorder.current?.stop();
+    recorder.current = null;
+    setSeconds(null);
+  }
+
+  const recording = seconds !== null;
+  return (
+    <div className="mt-2 flex flex-wrap items-center gap-2">
+      <Button variant="secondary" className={`h-8 px-3 text-[13px] ${recording ? "border-(--c-fca5a5) text-(--c-b91c1c)" : ""}`} onClick={recording ? end : () => void begin()}>
+        {recording ? <Square className="size-3.5 fill-current" aria-hidden /> : <Mic className="size-4" aria-hidden />}
+        {recording ? t("stopRecording") : t("record")}
+      </Button>
+      {recording && (
+        <span className="inline-flex items-center gap-2 text-[13px] text-ink-2 tabular-nums" aria-live="polite">
+          <span ref={dot} className="size-2 rounded-full bg-(--c-dc2626)" aria-hidden />
+          {t("recording", { time: `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}` })}
+        </span>
+      )}
+      {denied && <span role="alert" className="text-[12.5px] text-(--c-92400e)">{t("micDenied")}</span>}
+    </div>
+  );
+}
+
+/** Lecteur intégré d'une preuve vidéo ou audio : l'URL signée n'est demandée qu'au clic. */
+function MediaPlayer({ fileId, video }: { fileId: string; video: boolean }) {
+  const { orgId } = useWorkspace();
+  const box = useRef<HTMLDivElement>(null);
+  const [src, setSrc] = useState<string | null>(null);
+  const t = useTranslations("proofs");
+  useGSAP(() => {
+    if (src && !prefersReducedMotion()) gsap.from(box.current, { autoAlpha: 0, y: 6, height: 0, duration: 0.35, ease: "power2.out", clearProps: "height" });
+  }, { dependencies: [src] });
+  if (!src) {
+    return (
+      <Button variant="secondary" className="h-8 px-2.5 text-[13px]" onClick={() => void fileUrl(orgId, fileId).then(setSrc)}>
+        <Play className="size-4" aria-hidden />
+        {t("play")}
+      </Button>
+    );
+  }
+  return (
+    <div ref={box} className="basis-full overflow-hidden">
+      {video ? (
+        <video src={src} controls autoPlay playsInline className="mt-2 max-h-[360px] w-full rounded-input bg-black" />
+      ) : (
+        <audio src={src} controls autoPlay className="mt-2 w-full" />
       )}
     </div>
   );
@@ -421,11 +535,11 @@ function ProgressBar({ proofs }: { proofs: Proofs }) {
     <div ref={el} className="mt-1 flex items-center gap-4">
       <div className="min-w-0 flex-1">
         <p className="flex items-center gap-1.5 text-[14px] text-ink">
-          {done === total && <CheckCircle2 className="size-4 text-[#16A34A]" aria-hidden />}
+          {done === total && <CheckCircle2 className="size-4 text-(--c-16a34a)" aria-hidden />}
           <CountUp value={done} /> {t("ofRequirements", { count: total })}
         </p>
         <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-surface-2" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done} aria-label={t("requirementsMet")}>
-          <div className={`pb-fill h-full origin-left scale-x-0 rounded-full ${done === total ? "bg-[#16A34A]" : "bg-brand"}`} />
+          <div className={`pb-fill h-full origin-left scale-x-0 rounded-full ${done === total ? "bg-(--c-16a34a)" : "bg-brand"}`} />
         </div>
       </div>
       <span className="text-[14px] font-medium text-ink tabular-nums">

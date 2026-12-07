@@ -99,7 +99,7 @@ export function ReviewsPage() {
       <div className="min-w-0">
         <h1 className="r-title flex items-center gap-3 text-[30px] font-bold tracking-[-0.02em] text-ink">
           {tr("title")}
-          <span className="r-count grid h-8 min-w-10 place-items-center rounded-full bg-[#DBEAFE] px-2.5 text-[17px] font-semibold text-[#1D4ED8]">
+          <span className="r-count grid h-8 min-w-10 place-items-center rounded-full bg-(--c-dbeafe) px-2.5 text-[17px] font-semibold text-(--c-1d4ed8)">
             <CountUp value={data.to_review.length + data.alternatives.length} />
           </span>
         </h1>
@@ -117,7 +117,7 @@ export function ReviewsPage() {
               className={`r-tab flex shrink-0 items-center gap-2 px-1 pb-2.5 text-[15.5px] transition-colors duration-200 ${tab === t.key ? "font-semibold text-brand" : "text-ink-2 hover:text-ink"}`}
             >
               {tr(`tabs.${t.key}`)}
-              {!!t.count && <span className={`r-tab-count grid h-6 min-w-6 place-items-center rounded-full px-1.5 text-[13px] font-semibold ${tab === t.key ? "bg-[#DBEAFE] text-[#1D4ED8]" : "bg-surface-2 text-ink-2"}`}>{t.count}</span>}
+              {!!t.count && <span className={`r-tab-count grid h-6 min-w-6 place-items-center rounded-full px-1.5 text-[13px] font-semibold ${tab === t.key ? "bg-(--c-dbeafe) text-(--c-1d4ed8)" : "bg-surface-2 text-ink-2"}`}>{t.count}</span>}
             </button>
           ))}
           <span className="r-indicator absolute bottom-0 left-0 h-[3px] w-0 origin-left rounded-full bg-brand" aria-hidden />
@@ -225,10 +225,10 @@ function QueueRow({ item, task, project, people, index }: { item: QueueItem; tas
   return (
     <li
       ref={row}
-      className="group grid items-center gap-x-4 gap-y-3 rounded-card border border-line bg-surface p-3.5 shadow-[0_1px_2px_rgb(15_23_42/0.04)] transition-[background-color,border-color,box-shadow] duration-200 hover:border-[#BFDBFE] hover:bg-[#FBFDFF] hover:shadow-[0_6px_18px_-10px_rgb(15_23_42/0.25)] md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_auto_minmax(0,1.1fr)_auto_auto]"
+      className="group grid items-center gap-x-4 gap-y-3 rounded-card border border-line bg-surface p-3.5 shadow-[0_1px_2px_rgb(15_23_42/0.04)] transition-[background-color,border-color,box-shadow] duration-200 hover:border-(--c-bfdbfe) hover:bg-(--c-fbfdff) hover:shadow-[0_6px_18px_-10px_rgb(15_23_42/0.25)] md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_auto_minmax(0,1.1fr)_auto_auto]"
     >
       <div className="flex min-w-0 items-center gap-3">
-        <span className="q-icon grid size-12 shrink-0 place-items-center rounded-xl bg-[#EFF6FF] text-brand transition-transform duration-200 group-hover:scale-[1.04]">
+        <span className="q-icon grid size-12 shrink-0 place-items-center rounded-xl bg-(--c-eff6ff) text-brand transition-[translate,scale,rotate] duration-200 group-hover:scale-[1.04]">
           <ClipboardCheck className="size-[22px]" aria-hidden />
         </span>
         <div className="min-w-0">
@@ -269,7 +269,7 @@ function QueueRow({ item, task, project, people, index }: { item: QueueItem; tas
         ) : (
           <p className="text-[13px] text-ink-2">{tr("noProofs")}</p>
         )}
-        {item.version > 1 && <span className="q-version mt-1 inline-block rounded-md bg-[#EFF6FF] px-2 py-0.5 text-[12px] font-medium text-[#1E3A8A]">{tr("afterFix", { version: item.version })}</span>}
+        {item.version > 1 && <span className="q-version mt-1 inline-block rounded-md bg-(--c-eff6ff) px-2 py-0.5 text-[12px] font-medium text-(--c-1e3a8a)">{tr("afterFix", { version: item.version })}</span>}
       </div>
       <div className="flex items-center gap-2 text-ink-2 md:border-l md:border-line md:pl-4" title={tr("criteriaHint")}>
         <ListChecks className="size-4" aria-hidden />
@@ -280,7 +280,7 @@ function QueueRow({ item, task, project, people, index }: { item: QueueItem; tas
       </div>
       <Link
         href={`/${slug}/reviews/${task.id}`}
-        className="q-cta inline-flex h-10 items-center justify-center rounded-button bg-brand px-5 text-[14.5px] font-medium text-white transition-[background-color,transform] duration-150 hover:bg-[#1D4FD8] active:scale-[0.97]"
+        className="q-cta inline-flex h-10 items-center justify-center rounded-button bg-brand px-5 text-[14.5px] font-medium text-white transition-[background-color,translate,scale,rotate] duration-150 hover:bg-(--c-1d4fd8) active:scale-[0.97]"
         aria-label={tr("reviewLabel", { title: task.title })}
       >
         {tr("review")}
@@ -328,8 +328,8 @@ function AlternativesCard({ items, byId, people, collapsible = false }: { items:
 
   if (!shown.length) return null;
   return (
-    <section ref={root} className="overflow-hidden rounded-card border border-[#BFDBFE] bg-surface" aria-label={tr("tabs.alternatives")}>
-      <div className="flex items-center justify-between bg-[#EFF6FF] px-5 py-3.5">
+    <section ref={root} className="overflow-hidden rounded-card border border-(--c-bfdbfe) bg-surface" aria-label={tr("tabs.alternatives")}>
+      <div className="flex items-center justify-between bg-(--c-eff6ff) px-5 py-3.5">
         <h2 className="text-[17px] font-semibold text-ink">{tr("tabs.alternatives")}</h2>
         {collapsible && (
           <button type="button" onClick={toggle} aria-expanded={open} aria-label={tr(open ? "collapse" : "expand")} className="rounded p-1 text-brand hover:bg-white/60">
@@ -384,7 +384,7 @@ function AlternativeItem({ item: a, task, people, onDone }: { item: PendingAlter
     );
 
   return (
-    <li ref={row} data-alt={a.requirement_id} className={`alt-item px-5 py-4 transition-colors duration-200 ${accepted ? "bg-[#F0FDF4]" : ""}`}>
+    <li ref={row} data-alt={a.requirement_id} className={`alt-item px-5 py-4 transition-colors duration-200 ${accepted ? "bg-(--c-f0fdf4)" : ""}`}>
       <div className="flex flex-wrap items-center gap-4">
         <Avatar name={who} size={44} />
         <div className="min-w-0 flex-1 border-line sm:border-l sm:pl-4">
@@ -483,7 +483,7 @@ function Empty({ title, detail, filtered, onRefresh }: { title: string; detail: 
   );
   return (
     <div ref={box} className="rounded-card border border-dashed border-line bg-surface px-6 py-10 text-center">
-      <span className="e-icon mx-auto grid size-12 place-items-center rounded-full bg-[#EFF6FF] text-brand">
+      <span className="e-icon mx-auto grid size-12 place-items-center rounded-full bg-(--c-eff6ff) text-brand">
         <Inbox className="size-6" aria-hidden />
       </span>
       <p className="e-text mt-3 text-[16px] font-semibold text-ink">{filtered ? tr("empty.filteredTitle") : title}</p>
@@ -507,9 +507,9 @@ function hours(h: number | null, tr: (key: string, values?: Record<string, numbe
 function Week({ week }: { week: ReviewBoard["week"] }) {
   const tr = useTranslations("reviews");
   const stats = [
-    { label: tr("stats.validated"), value: <CountUp value={week.validated} />, icon: Check, tint: "bg-[#DCFCE7] text-success" },
-    { label: tr("stats.changes"), value: <CountUp value={week.changes_requested} />, icon: RotateCw, tint: "bg-[#FEF3C7] text-warning" },
-    { label: tr("stats.average"), value: hours(week.average_hours, tr), icon: Clock3, tint: "bg-[#DBEAFE] text-brand" },
+    { label: tr("stats.validated"), value: <CountUp value={week.validated} />, icon: Check, tint: "bg-(--c-dcfce7) text-success" },
+    { label: tr("stats.changes"), value: <CountUp value={week.changes_requested} />, icon: RotateCw, tint: "bg-(--c-fef3c7) text-warning" },
+    { label: tr("stats.average"), value: hours(week.average_hours, tr), icon: Clock3, tint: "bg-(--c-dbeafe) text-brand" },
   ];
   return (
     <aside className="r-week h-fit rounded-card border border-line bg-surface p-4 xl:sticky xl:top-4">

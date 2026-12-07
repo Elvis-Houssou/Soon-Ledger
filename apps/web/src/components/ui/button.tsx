@@ -4,10 +4,10 @@ import { Spinner } from "./spinner";
 type Variant = "primary" | "secondary" | "ghost" | "danger";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-brand text-white hover:bg-[#1D4FD8] shadow-[0_1px_0_rgb(255_255_255/0.15)_inset]",
+  primary: "bg-brand text-white hover:bg-(--c-1d4fd8) shadow-[0_1px_0_rgb(255_255_255/0.15)_inset]",
   secondary: "bg-surface text-ink border border-line hover:bg-surface-2",
   ghost: "text-ink-2 hover:text-ink hover:bg-surface-2",
-  danger: "bg-surface text-danger-text border border-line hover:bg-[#FEF2F2]",
+  danger: "bg-surface text-danger-text border border-line hover:bg-(--c-fef2f2)",
 };
 
 export function Button({

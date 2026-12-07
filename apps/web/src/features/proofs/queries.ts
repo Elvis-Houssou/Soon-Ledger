@@ -14,7 +14,7 @@ export type ReviewBoard = Schemas["ReviewBoard"];
 export type QueueItem = Schemas["QueueItem"];
 export type PendingAlternative = Schemas["PendingAlternative"];
 
-export const KINDS: ProofKind[] = ["link", "file", "text", "checklist"];
+export const KINDS: ProofKind[] = ["link", "file", "video", "audio", "text", "checklist"];
 
 const proofsKey = (org: string, task: string) => ["org", org, "tasks", task, "proofs"] as const;
 const boardKey = (org: string) => ["org", org, "reviews"] as const;
@@ -107,10 +107,15 @@ export async function uploadFile(org: string, file: File, onProgress: (ratio: nu
   return unwrap(api.POST("/api/v1/orgs/{org_id}/files/{file_id}/confirm", { params: { path: { org_id: org, file_id: started.id } } }));
 }
 
+export async function fileUrl(org: string, fileId: string) {
+  const { url } = await unwrap(api.GET("/api/v1/orgs/{org_id}/files/{file_id}/url", { params: { path: { org_id: org, file_id: fileId } } }));
+  return url;
+}
+
 export async function openFile(org: string, fileId: string) {
   // Onglet ouvert tout de suite (sinon bloqué comme pop-up), puis dirigé vers l'URL signée courte.
   const tab = window.open("", "_blank");
-  const { url } = await unwrap(api.GET("/api/v1/orgs/{org_id}/files/{file_id}/url", { params: { path: { org_id: org, file_id: fileId } } }));
+  const url = await fileUrl(org, fileId);
   if (tab) {
     tab.opener = null;
     tab.location.href = url;

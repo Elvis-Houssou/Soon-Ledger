@@ -71,7 +71,7 @@ function Profile() {
         <p className="text-[14px] text-ink-2">{me.email}</p>
         <ul className="mt-3 flex flex-wrap justify-center gap-1.5">
           {membership.roles.map((r) => (
-            <li key={r} className="rounded-full bg-[#EFF6FF] px-2.5 py-0.5 text-[12.5px] font-medium text-brand">
+            <li key={r} className="rounded-full bg-(--c-eff6ff) px-2.5 py-0.5 text-[12.5px] font-medium text-brand">
               {tr(r)}
             </li>
           ))}

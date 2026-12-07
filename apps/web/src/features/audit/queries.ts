@@ -7,7 +7,7 @@ export type AuditEvent = Schemas["AuditEventOut"];
 export type AuditFilters = { start?: string; end?: string; actor?: string; category?: string };
 
 /** Familles d'actions (préfixe avant le point), dans l'ordre du filtre. */
-export const CATEGORIES = ["task", "project", "breach", "rulebook", "policy", "finance", "membership", "invitation", "organization"] as const;
+export const CATEGORIES = ["task", "project", "meeting", "breach", "rulebook", "policy", "finance", "membership", "invitation", "organization"] as const;
 
 const clean = (f: AuditFilters) => Object.fromEntries(Object.entries(f).filter(([, v]) => v)) as AuditFilters;
 

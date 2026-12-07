@@ -6,6 +6,7 @@ from soon_ledger.modules.audit import models as _audit
 from soon_ledger.modules.files import models as _files
 from soon_ledger.modules.finance import models as _finance
 from soon_ledger.modules.identity import models as _identity
+from soon_ledger.modules.meetings import models as _meetings
 from soon_ledger.modules.notifications import models as _notifications
 from soon_ledger.modules.organizations import models as _organizations
 from soon_ledger.modules.policy import models as _policy
@@ -20,6 +21,7 @@ __all__ = [
     "_files",
     "_finance",
     "_identity",
+    "_meetings",
     "_notifications",
     "_organizations",
     "_policy",

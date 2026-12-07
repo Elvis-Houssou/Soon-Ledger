@@ -35,4 +35,7 @@ export function useMarkAllRead(org: string) {
 }
 
 /** Lien vers la tâche ou le dossier concerné. */
-export const notificationHref = (slug: string, n: Notification) => `/${slug}/${n.subject_type === "breach" ? "accountability" : "tasks"}/${n.subject_id}`;
+const PATHS: Record<string, string> = { breach: "accountability", meeting: "meetings" };
+// Une réunion s'ouvre sur la page des réunions (pas de page par réunion).
+export const notificationHref = (slug: string, n: Notification) =>
+  n.subject_type === "meeting" ? `/${slug}/meetings` : `/${slug}/${PATHS[n.subject_type] ?? "tasks"}/${n.subject_id}`;

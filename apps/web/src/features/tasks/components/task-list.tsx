@@ -16,10 +16,10 @@ import { Link, useRouter } from "@/i18n/navigation";
 
 const COLS = "grid grid-cols-[44px_minmax(220px,2.3fr)_minmax(130px,1.2fr)_minmax(130px,1.2fr)_118px_92px_116px_72px_96px] items-center";
 const GROUP_TINT: Record<string, string> = {
-  overdue: "bg-[#FFFBEB] text-[#92400E]",
-  today: "bg-[#EFF6FF] text-ink",
-  week: "bg-[#EFF6FF] text-ink",
-  later: "bg-[#F8FAFC] text-ink",
+  overdue: "bg-(--c-fffbeb) text-(--c-92400e)",
+  today: "bg-(--c-eff6ff) text-ink",
+  week: "bg-(--c-eff6ff) text-ink",
+  later: "bg-(--c-f8fafc) text-ink",
 };
 
 export function TaskList({
@@ -137,7 +137,7 @@ export function TaskList({
               >
                 <ChevronDown data-group-chevron={g.key} className="size-4" aria-hidden />
                 {g.label}
-                <span className={`grid h-6 min-w-6 place-items-center rounded-full px-1.5 text-[12.5px] ${g.key === "overdue" ? "bg-[#FDE68A]" : "bg-[#DBEAFE] text-[#1D4ED8]"}`}>
+                <span className={`grid h-6 min-w-6 place-items-center rounded-full px-1.5 text-[12.5px] ${g.key === "overdue" ? "bg-(--c-fde68a)" : "bg-(--c-dbeafe) text-(--c-1d4ed8)"}`}>
                   <CountUp value={g.tasks.length} />
                 </span>
               </button>
@@ -174,7 +174,7 @@ function Row({ task, selected, onToggle, onMove }: { task: Task; selected: boole
       data-task={task.id}
       onClick={(e) => !(e.target as HTMLElement).closest("button,a,input,[role=listbox]") && router.push(href)}
       className={`e-row group relative ${COLS} min-h-[52px] cursor-pointer border-t border-line transition-colors duration-150 first:border-t-0 ${
-        selected ? "bg-[#EFF6FF] shadow-[inset_3px_0_0_#BFDBFE]" : "hover:bg-bg"
+        selected ? "bg-(--c-eff6ff) shadow-[inset_3px_0_0_#BFDBFE]" : "hover:bg-bg"
       }`}
     >
       <span role="cell" className="flex justify-center">
@@ -215,8 +215,8 @@ function Row({ task, selected, onToggle, onMove }: { task: Task; selected: boole
       </span>
 
       {/* Actions rapides : au survol, au clavier (focus) et au toucher. */}
-      <div className="pointer-events-none absolute inset-y-0 right-2 flex translate-x-1.5 items-center gap-2 opacity-0 transition-[opacity,transform] duration-150 ease-out group-focus-within:pointer-events-auto group-focus-within:translate-x-0 group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:translate-x-0 group-hover:opacity-100">
-        <div className="flex items-center gap-2 rounded-button bg-gradient-to-l from-white via-white to-white/0 py-1 pl-6">
+      <div className="pointer-events-none absolute inset-y-0 right-2 flex translate-x-1.5 items-center gap-2 opacity-0 transition-[opacity,translate,scale,rotate] duration-150 ease-out group-focus-within:pointer-events-auto group-focus-within:translate-x-0 group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:translate-x-0 group-hover:opacity-100">
+        <div className="flex items-center gap-2 rounded-button bg-gradient-to-l from-surface via-surface to-surface/0 py-1 pl-6">
           {next.length > 0 && (
             <Dropdown
               align="right"
@@ -226,7 +226,7 @@ function Row({ task, selected, onToggle, onMove }: { task: Task; selected: boole
                   onClick={toggle}
                   aria-expanded={open}
                   aria-haspopup="menu"
-                  className="flex h-8 items-center gap-1.5 rounded-input border border-line bg-surface px-2.5 text-[13px] font-medium text-ink transition-colors duration-150 hover:bg-[#EFF6FF] active:scale-[0.97]"
+                  className="flex h-8 items-center gap-1.5 rounded-input border border-line bg-surface px-2.5 text-[13px] font-medium text-ink transition-colors duration-150 hover:bg-(--c-eff6ff) active:scale-[0.97]"
                 >
                   {t("changeStatus")}
                   <ChevronDown className="menu-chevron size-3.5" aria-hidden />
@@ -244,7 +244,7 @@ function Row({ task, selected, onToggle, onMove }: { task: Task; selected: boole
                           close();
                           onMove(s);
                         }}
-                        className="flex w-full items-center gap-2 rounded-input px-2.5 py-2 text-left text-[13.5px] whitespace-nowrap text-ink transition-colors duration-150 hover:bg-[#EFF6FF]"
+                        className="flex w-full items-center gap-2 rounded-input px-2.5 py-2 text-left text-[13.5px] whitespace-nowrap text-ink transition-colors duration-150 hover:bg-(--c-eff6ff)"
                       >
                         <StatusBadge status={s} className="h-5 px-2 text-[11.5px]" />
                         {tl(`move.${s}`)}
@@ -257,7 +257,7 @@ function Row({ task, selected, onToggle, onMove }: { task: Task; selected: boole
           )}
           <Link
             href={href}
-            className="flex h-8 items-center gap-1.5 rounded-input border border-line bg-surface px-2.5 text-[13px] font-medium text-brand transition-colors duration-150 hover:bg-[#EFF6FF] active:scale-[0.97]"
+            className="flex h-8 items-center gap-1.5 rounded-input border border-line bg-surface px-2.5 text-[13px] font-medium text-brand transition-colors duration-150 hover:bg-(--c-eff6ff) active:scale-[0.97]"
           >
             <ExternalLink className="size-3.5" aria-hidden />
             {t("open")}
@@ -380,7 +380,7 @@ function BulkBar({ tasks, onClear }: { tasks: Task[]; onClear: () => void }) {
                       close();
                       bulkStatus(s);
                     }}
-                    className="flex w-full items-center gap-2 rounded-input px-2.5 py-2 text-left text-[13.5px] whitespace-nowrap text-ink hover:bg-[#EFF6FF]"
+                    className="flex w-full items-center gap-2 rounded-input px-2.5 py-2 text-left text-[13.5px] whitespace-nowrap text-ink hover:bg-(--c-eff6ff)"
                   >
                     <StatusBadge status={s} className="h-5 px-2 text-[11.5px]" />
                     {tl(`move.${s}`)}
@@ -410,7 +410,7 @@ function BulkBar({ tasks, onClear }: { tasks: Task[]; onClear: () => void }) {
                       close();
                       bulkAssign(m.user_id);
                     }}
-                    className="flex w-full items-center rounded-input px-2.5 py-2 text-left text-ink hover:bg-[#EFF6FF]"
+                    className="flex w-full items-center rounded-input px-2.5 py-2 text-left text-ink hover:bg-(--c-eff6ff)"
                   >
                     <Person name={m.full_name} size={22} />
                   </button>
@@ -439,7 +439,7 @@ function BarButton(props: React.ButtonHTMLAttributes<HTMLButtonElement>) {
     <button
       type="button"
       {...props}
-      className="flex h-10 items-center gap-2 rounded-button border border-white/25 px-3.5 text-[14px] font-medium whitespace-nowrap transition-[background-color,transform] duration-150 hover:scale-[1.02] hover:bg-[#334155] active:scale-[0.97] disabled:opacity-55"
+      className="flex h-10 items-center gap-2 rounded-button border border-white/25 px-3.5 text-[14px] font-medium whitespace-nowrap transition-[background-color,translate,scale,rotate] duration-150 hover:scale-[1.02] hover:bg-(--c-334155) active:scale-[0.97] disabled:opacity-55"
     />
   );
 }
@@ -462,7 +462,7 @@ function EmptyState({ title, detail, reset, onCreate, onReset }: { title: string
   );
   return (
     <div ref={root} className="flex flex-col items-center rounded-card border border-dashed border-line bg-surface px-6 py-14 text-center">
-      <span className="empty-icon grid size-14 place-items-center rounded-2xl bg-[#EFF6FF] text-brand">
+      <span className="empty-icon grid size-14 place-items-center rounded-2xl bg-(--c-eff6ff) text-brand">
         <ClipboardList className="size-7" aria-hidden />
       </span>
       <h2 className="empty-title mt-4 text-[18px] font-semibold text-ink">{title}</h2>

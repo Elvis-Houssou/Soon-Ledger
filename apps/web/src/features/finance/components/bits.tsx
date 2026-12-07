@@ -58,8 +58,8 @@ export function FinanceTabs() {
 }
 
 const KIND_STYLES: Record<EventKind, string> = {
-  fine_due: "bg-[#EEF2F7] text-[#334155]",
-  recovery: "bg-[#ECFDF5] text-[#047857]",
+  fine_due: "bg-(--c-eef2f7) text-(--c-334155)",
+  recovery: "bg-(--c-ecfdf5) text-(--c-047857)",
   correction: "bg-surface-2 text-ink-2",
   cancellation: "bg-surface-2 text-ink-3",
 };
@@ -75,13 +75,13 @@ export function FinanceDisabled() {
   const { slug, isAdmin } = useWorkspace();
   return (
     <div className="rounded-card border border-dashed border-line bg-surface px-6 py-12 text-center">
-      <span className="mx-auto grid size-12 place-items-center rounded-full bg-[#EFF6FF] text-brand">
+      <span className="mx-auto grid size-12 place-items-center rounded-full bg-(--c-eff6ff) text-brand">
         <Lock className="size-6" aria-hidden />
       </span>
       <p className="mt-3 text-[16px] font-semibold text-ink">{t("title")}</p>
       <p className="mx-auto mt-1 max-w-md text-[14px] text-ink-2">{t(isAdmin ? "adminDetail" : "detail")}</p>
       {isAdmin && (
-        <Link href={`/${slug}/settings/finance`} className="mt-4 inline-flex h-10 items-center rounded-button bg-brand px-4 text-[14.5px] font-medium text-white hover:bg-[#1D4FD8]">
+        <Link href={`/${slug}/settings/finance`} className="mt-4 inline-flex h-10 items-center rounded-button bg-brand px-4 text-[14.5px] font-medium text-white hover:bg-(--c-1d4fd8)">
           {t("enable")}
         </Link>
       )}

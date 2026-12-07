@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, Calendar, ChevronDown, ChevronRight, Database, Download, Folder, Info, Layers, Mail, Settings, ShieldAlert, ShieldCheck, SlidersHorizontal, SquareCheckBig, User, Users, type LucideIcon } from "lucide-react";
+import { BookOpen, Calendar, ChevronDown, ChevronRight, Database, Download, Folder, Info, Layers, Mail, Settings, ShieldAlert, ShieldCheck, SlidersHorizontal, SquareCheckBig, User, Users, Video, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Fragment, useRef, useState } from "react";
 import { useWorkspace } from "@/components/layout/workspace";
@@ -25,6 +25,7 @@ const ICONS: Record<Category, LucideIcon> = {
   membership: Users,
   invitation: Mail,
   organization: Settings,
+  meeting: Video,
 };
 const ALL = "all";
 const FULL_VIEW = ["admin", "decider"];
@@ -85,7 +86,7 @@ export function AuditPage() {
         </div>
         <div className="flex flex-wrap items-center gap-3">
           {full && <IntegrityBadge state={integrity.isError ? "error" : !integrity.data ? "checking" : integrity.data.ok ? "ok" : "broken"} count={integrity.data?.count ?? 0} />}
-          <a href={exportUrl(orgId, filters)} download className="au-export inline-flex h-10 items-center gap-2 rounded-button border border-line bg-surface px-4 text-[14.5px] font-medium text-ink transition-colors duration-200 hover:border-[#93C5FD] hover:bg-[#EFF6FF]">
+          <a href={exportUrl(orgId, filters)} download className="au-export inline-flex h-10 items-center gap-2 rounded-button border border-line bg-surface px-4 text-[14.5px] font-medium text-ink transition-colors duration-200 hover:border-(--c-93c5fd) hover:bg-(--c-eff6ff)">
             <Download className="size-4" aria-hidden />
             {t("export")}
           </a>
@@ -176,7 +177,7 @@ function IntegrityBadge({ state, count }: { state: "checking" | "ok" | "broken" 
   useGSAP(() => {
     if (state !== "checking" && badge.current && !prefersReducedMotion()) gsap.fromTo(badge.current, { scale: 0.97 }, { scale: 1, duration: 0.25, ease: "power2.out" });
   }, { dependencies: [state] });
-  const tone = { checking: "bg-surface-2 text-ink-2", ok: "bg-[#ECFDF5] text-success-text", broken: "bg-[#FFFBEB] text-warning-text", error: "bg-surface-2 text-ink-2" }[state];
+  const tone = { checking: "bg-surface-2 text-ink-2", ok: "bg-(--c-ecfdf5) text-success-text", broken: "bg-(--c-fffbeb) text-warning-text", error: "bg-surface-2 text-ink-2" }[state];
   const Icon = state === "broken" ? ShieldAlert : state === "error" ? Info : ShieldCheck;
   return (
     <p ref={badge} role="status" className={`au-badge inline-flex h-10 items-center gap-2 rounded-full px-4 text-[14px] font-medium ${tone}`}>
@@ -250,10 +251,10 @@ function Row({ event: e, d, open, onToggle }: { event: AuditEvent; d: Describe; 
   const time = new Intl.DateTimeFormat(intlLocale(), { hour: "2-digit", minute: "2-digit" }).format(at);
   return (
     <>
-      <tr className={`au-row border-b border-line last:border-0 ${open ? "bg-[#F1F5FF]" : "hover:bg-bg"}`}>
+      <tr className={`au-row border-b border-line last:border-0 ${open ? "bg-(--c-f1f5ff)" : "hover:bg-bg"}`}>
         <td className="pl-3">
           <button type="button" onClick={onToggle} aria-expanded={open} aria-label={t(open ? "collapse" : "expand")} className="rounded-md p-1.5 text-ink-2 hover:bg-surface-2 hover:text-ink">
-            <ChevronRight className={`size-4 transition-transform duration-200 ${open ? "rotate-90 text-brand" : ""}`} aria-hidden />
+            <ChevronRight className={`size-4 transition-[translate,scale,rotate] duration-200 ${open ? "rotate-90 text-brand" : ""}`} aria-hidden />
           </button>
         </td>
         <td className="py-3 pr-4 whitespace-nowrap">
@@ -267,7 +268,7 @@ function Row({ event: e, d, open, onToggle }: { event: AuditEvent; d: Describe; 
           </span>
         </td>
         <td className="py-3 pr-4">
-          <span className="inline-flex items-center gap-1.5 rounded-input bg-[#EEF2FF] px-2.5 py-1 text-[13px] font-medium text-[#3730A3]">
+          <span className="inline-flex items-center gap-1.5 rounded-input bg-(--c-eef2ff) px-2.5 py-1 text-[13px] font-medium text-(--c-3730a3)">
             <Icon className="size-3.5" aria-hidden />
             {t.has(`category.${category}`) ? t(`category.${category}`) : category}
           </span>
@@ -277,7 +278,7 @@ function Row({ event: e, d, open, onToggle }: { event: AuditEvent; d: Describe; 
         <td className="max-w-[320px] truncate py-3 pr-4 text-ink-2">{d.detail(e)}</td>
       </tr>
       {open && (
-        <tr ref={panel} className="border-b border-line bg-[#F8FAFF]">
+        <tr ref={panel} className="border-b border-line bg-(--c-f8faff)">
           <td colSpan={6} className="px-4 py-4">
             <Diff event={e} d={d} />
           </td>
@@ -295,14 +296,14 @@ function Diff({ event: e, d }: { event: AuditEvent; d: Describe }) {
   const keys = [...new Set([...Object.keys(before ?? {}), ...Object.keys(after)])];
   const changed = (k: string) => !!before && JSON.stringify(before[k]) !== JSON.stringify(after[k]);
   const column = (title: string, data: Record<string, unknown>, highlight: boolean) => (
-    <div className={`au-diff min-w-0 flex-1 rounded-input border ${highlight ? "border-[#BFDBFE]" : "border-line"} bg-surface`}>
-      <p className={`border-b px-3 py-2 text-[13.5px] font-semibold ${highlight ? "border-[#BFDBFE] bg-[#EFF6FF] text-brand" : "border-line bg-bg text-ink"}`}>{title}</p>
+    <div className={`au-diff min-w-0 flex-1 rounded-input border ${highlight ? "border-(--c-bfdbfe)" : "border-line"} bg-surface`}>
+      <p className={`border-b px-3 py-2 text-[13.5px] font-semibold ${highlight ? "border-(--c-bfdbfe) bg-(--c-eff6ff) text-brand" : "border-line bg-bg text-ink"}`}>{title}</p>
       <dl className="divide-y divide-line">
         {keys.map((k) => (
           <div key={k} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] gap-3 px-3 py-1.5 text-[13px]">
             <dt className="text-ink-2">{d.field(k)}</dt>
             <dd className="min-w-0 break-words">
-              <span className={highlight && changed(k) ? "rounded bg-[#DBEAFE] px-1.5 py-0.5 font-medium text-brand" : "text-ink"}>{d.value(k, data[k])}</span>
+              <span className={highlight && changed(k) ? "rounded bg-(--c-dbeafe) px-1.5 py-0.5 font-medium text-brand" : "text-ink"}>{d.value(k, data[k])}</span>
             </dd>
           </div>
         ))}

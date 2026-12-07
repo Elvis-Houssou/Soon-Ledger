@@ -5,10 +5,14 @@ name: Traitements planifiés
 on:
   schedule:
     - cron: "0 6 * * *" # échéances J-1, chaque jour à 6 h UTC (7 h à Cotonou)
+    # Rappels de réunion : réveille l'API, qui envoie ensuite les rappels chaque minute tant qu'elle
+    # est éveillée (15 min). GitHub peut retarder un passage de quelques minutes.
+    - cron: "*/30 * * * *"
   workflow_dispatch:
 
 jobs:
   deadlines:
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '0 6 * * *'
     runs-on: ubuntu-latest
     steps:
       # L'instance gratuite dort : les nouvelles tentatives couvrent son réveil (environ 1 min).
@@ -18,3 +22,14 @@ jobs:
           --retry 6 --retry-delay 20 --retry-all-errors --max-time 120
           -X POST -H "Authorization: Bearer ${{ secrets.JOBS_TOKEN }}"
           "${{ secrets.API_URL }}/api/v1/jobs/deadlines"
+
+  meeting-reminders:
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '*/30 * * * *'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Rappels de réunion
+        run: >
+          curl --fail-with-body --silent --show-error
+          --retry 6 --retry-delay 20 --retry-all-errors --max-time 120
+          -X POST -H "Authorization: Bearer ${{ secrets.JOBS_TOKEN }}"
+          "${{ secrets.API_URL }}/api/v1/jobs/meeting_reminders"

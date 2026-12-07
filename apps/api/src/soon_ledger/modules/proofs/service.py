@@ -228,8 +228,11 @@ async def add_submission(
     )
     if problem:
         raise DomainError("PROOF_INVALID", problem)
-    if req.kind is ProofKind.FILE and body.file_id:
-        await files.confirmed_file(session, body.file_id)
+    is_file = req.kind in domain.FILE_KINDS
+    if is_file and body.file_id:
+        stored = await files.confirmed_file(session, body.file_id)
+        if problem := domain.media_problem(req.kind, stored.content_type):
+            raise DomainError("PROOF_INVALID", problem)
     session.add(
         ProofSubmission(
             organization_id=ctx.organization_id,
@@ -238,7 +241,7 @@ async def add_submission(
             submitted_by=ctx.user_id,
             url=body.url.strip() if req.kind is ProofKind.LINK and body.url else None,
             text=body.text.strip() if req.kind is ProofKind.TEXT and body.text else None,
-            file_id=body.file_id if req.kind is ProofKind.FILE else None,
+            file_id=body.file_id if is_file else None,
             checked=body.checked if req.kind is ProofKind.CHECKLIST else [],
         )
     )

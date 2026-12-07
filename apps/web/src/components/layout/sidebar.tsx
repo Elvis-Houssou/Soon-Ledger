@@ -26,9 +26,11 @@ function navItems(slug: string, t: (key: string) => string, finance: boolean) {
 }
 
 export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { slug, orgId } = useWorkspace();
+  const { slug, orgId, membership } = useWorkspace();
   const t = useTranslations("nav");
-  const finance = useFinanceSettings(orgId).data?.enabled ?? false;
+  // Activé : visible de tous. Désactivé : seuls Admin et Décideurs le voient (l'Admin peut l'activer depuis la page).
+  const privileged = membership.roles.some((r) => r === "admin" || r === "decider");
+  const finance = (useFinanceSettings(orgId).data?.enabled ?? false) || privileged;
   const pathname = usePathname();
   const root = useRef<HTMLDivElement>(null);
   const items = navItems(slug, t, finance);

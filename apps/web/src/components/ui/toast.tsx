@@ -39,9 +39,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
 const ICONS = { success: Check, error: X, info: Info };
 const TONES = {
-  success: "bg-[#ECFDF5] text-success-text",
-  error: "bg-[#FEF3C7] text-warning-text", // jamais de rouge dominant : erreur en ambre discret
-  info: "bg-[#EFF6FF] text-brand",
+  success: "bg-(--c-ecfdf5) text-success-text",
+  error: "bg-(--c-fef3c7) text-warning-text", // jamais de rouge dominant : erreur en ambre discret
+  info: "bg-(--c-eff6ff) text-brand",
 };
 
 function ToastItem({ toast, onDone }: { toast: Toast; onDone: () => void }) {

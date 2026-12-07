@@ -160,7 +160,7 @@ function Form({ org }: { org: Org }) {
   const currencyName = new Intl.DisplayNames(intlLocale(), { type: "currency" });
   const currencies = [...new Set([...CURRENCIES, d.currency])].map((c) => ({ value: c, label: `${c} · ${currencyName.of(c) ?? c}` }));
   const zones = [...new Set([...Intl.supportedValuesOf("timeZone"), d.timezone])].sort();
-  const input = "h-11 w-full rounded-input border border-line bg-surface px-3.5 text-[15px] text-ink outline-none transition-[border-color,box-shadow] duration-150 hover:border-[#94A3B8] focus:border-brand focus:shadow-[0_0_0_3px_rgb(37_99_235/0.12)] disabled:bg-bg disabled:text-ink-2 disabled:hover:border-line";
+  const input = "h-11 w-full rounded-input border border-line bg-surface px-3.5 text-[15px] text-ink outline-none transition-[border-color,box-shadow] duration-150 hover:border-(--c-94a3b8) focus:border-brand focus:shadow-[0_0_0_3px_rgb(37_99_235/0.12)] disabled:bg-bg disabled:text-ink-2 disabled:hover:border-line";
 
   return (
     <div ref={root} className="pb-28">
@@ -170,7 +170,7 @@ function Form({ org }: { org: Org }) {
       </div>
 
       {error && (
-        <p role="alert" className="mt-4 rounded-input border border-[#FECACA] bg-[#FEF2F2] px-3 py-2.5 text-[14px] text-danger">
+        <p role="alert" className="mt-4 rounded-input border border-(--c-fecaca) bg-(--c-fef2f2) px-3 py-2.5 text-[14px] text-danger">
           {error}
         </p>
       )}
@@ -219,7 +219,7 @@ function Form({ org }: { org: Org }) {
                     type="button"
                     aria-pressed={on}
                     onClick={(e) => toggleDay(n, e.currentTarget)}
-                    className={`gs-day h-10 min-w-12 rounded-full px-3 text-[14px] font-medium capitalize transition-[background-color,color,transform] duration-200 enabled:hover:scale-105 disabled:opacity-70 ${on ? "bg-brand text-white" : "bg-[#F1F5F9] text-ink"}`}
+                    className={`gs-day h-10 min-w-12 rounded-full px-3 text-[14px] font-medium capitalize transition-[background-color,color,translate,scale,rotate] duration-200 enabled:hover:scale-105 disabled:opacity-70 ${on ? "bg-brand text-white" : "bg-(--c-f1f5f9) text-ink"}`}
                   >
                     {dayName(n)}
                   </button>
@@ -238,7 +238,7 @@ function Form({ org }: { org: Org }) {
           {d.holidays.length ? (
             <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {d.holidays.map((day) => (
-                <li key={day} data-flip-id={day} className="gs-holiday group flex items-center gap-3 rounded-input border border-line px-3.5 py-2.5 transition-colors duration-150 hover:bg-[#F8FBFF]">
+                <li key={day} data-flip-id={day} className="gs-holiday group flex items-center gap-3 rounded-input border border-line px-3.5 py-2.5 transition-colors duration-150 hover:bg-(--c-f8fbff)">
                   <CalendarDays className="size-4 text-ink-2 transition-colors group-hover:text-brand" aria-hidden />
                   <span className="flex-1 text-[14.5px] text-ink first-letter:uppercase">{formatDay(day)}</span>
                   {isAdmin && (
@@ -246,7 +246,7 @@ function Form({ org }: { org: Org }) {
                       type="button"
                       aria-label={t("remove", { date: formatDay(day) })}
                       onClick={(e) => remove(day, e.currentTarget.closest("li"))}
-                      className="grid size-7 place-items-center rounded-md text-ink-2 transition-[background-color,transform] duration-150 hover:bg-[#E2E8F0] hover:text-ink active:scale-90"
+                      className="grid size-7 place-items-center rounded-md text-ink-2 transition-[background-color,translate,scale,rotate] duration-150 hover:bg-(--c-e2e8f0) hover:text-ink active:scale-90"
                     >
                       <X className="size-4" aria-hidden />
                     </button>
@@ -286,7 +286,7 @@ function Form({ org }: { org: Org }) {
       </fieldset>
 
       {isAdmin && (
-        <footer style={{ visibility: "hidden", opacity: 0 }} className="gs-foot fixed right-0 bottom-0 left-0 z-20 border-t border-[#BFDBFE] bg-surface/95 px-6 py-3.5 shadow-[0_-10px_30px_-18px_rgb(37_99_235/0.5)] backdrop-blur lg:left-[260px]">
+        <footer style={{ visibility: "hidden", opacity: 0 }} className="gs-foot fixed right-0 bottom-0 left-0 z-20 border-t border-(--c-bfdbfe) bg-surface/95 px-6 py-3.5 shadow-[0_-10px_30px_-18px_rgb(37_99_235/0.5)] backdrop-blur lg:left-[260px]">
           <div className="mx-auto flex max-w-[1400px] flex-wrap items-center gap-x-5 gap-y-2">
             <p aria-live="polite" className="flex flex-1 items-center gap-2 text-[14px] text-ink">
               <Info className="size-4 text-brand" aria-hidden />

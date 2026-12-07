@@ -67,7 +67,7 @@ export function AlternativeDialog({ taskId, requirement: r, group, reviewer, onC
     const target = root.current?.querySelector<HTMLElement>(`[data-kind="${kind}"]`);
     const indicator = root.current?.querySelector(".a-indicator");
     if (!target || !indicator) return;
-    gsap.to(indicator, { x: target.offsetLeft, width: target.offsetWidth, duration: prefersReducedMotion() ? 0 : 0.25, ease: "power3.out" });
+    gsap.to(indicator, { x: target.offsetLeft, y: target.offsetTop, width: target.offsetWidth, height: target.offsetHeight, duration: prefersReducedMotion() ? 0 : 0.25, ease: "power3.out" });
   }, [kind]);
 
   const pickKind = (k: ProofKind, button: HTMLElement) => {
@@ -119,12 +119,12 @@ export function AlternativeDialog({ taskId, requirement: r, group, reviewer, onC
           <h2 id="alt-title" className="text-[22px] font-semibold text-ink">
             {t("title")}
           </h2>
-          <button type="button" onClick={requestClose} aria-label={tc("close")} className="rounded p-1 text-ink-2 transition-[color,transform] duration-150 hover:rotate-90 hover:text-ink">
+          <button type="button" onClick={requestClose} aria-label={tc("close")} className="rounded p-1 text-ink-2 transition-[color,translate,scale,rotate] duration-150 hover:rotate-90 hover:text-ink">
             <X className="size-5" aria-hidden />
           </button>
         </div>
 
-        <div className="a-sec mt-4 flex gap-3.5 rounded-card bg-surface-2 px-4 py-3.5 transition-colors duration-200 hover:bg-[#E9EFF8]">
+        <div className="a-sec mt-4 flex gap-3.5 rounded-card bg-surface-2 px-4 py-3.5 transition-colors duration-200 hover:bg-(--c-e9eff8)">
           <OriginIcon className="a-origin-icon mt-0.5 size-5 shrink-0 text-ink-2" aria-hidden />
           <div className="min-w-0">
             <p className="text-[15px] text-ink">
@@ -137,8 +137,8 @@ export function AlternativeDialog({ taskId, requirement: r, group, reviewer, onC
 
         <fieldset className="mt-5">
           <legend className="a-sec mb-2 text-[14.5px] font-semibold text-ink">{t("kind")}</legend>
-          <div className="a-sec relative grid grid-cols-2 gap-2 sm:grid-cols-4" role="radiogroup">
-            <span className="a-indicator pointer-events-none absolute top-0 left-0 hidden h-full rounded-input border border-brand bg-[#EFF6FF] sm:block" aria-hidden />
+          <div className="a-sec relative grid grid-cols-2 gap-2 sm:grid-cols-3" role="radiogroup">
+            <span className="a-indicator pointer-events-none absolute top-0 left-0 hidden rounded-input border border-brand bg-(--c-eff6ff) sm:block" aria-hidden />
             {KINDS.map((k) => {
               const Icon = KIND_ICONS[k];
               const on = k === kind;
@@ -151,7 +151,7 @@ export function AlternativeDialog({ taskId, requirement: r, group, reviewer, onC
                   data-kind={k}
                   onClick={(e) => pickKind(k, e.currentTarget)}
                   className={`relative flex h-11 items-center justify-center gap-2 rounded-input border text-[14.5px] transition-[color,border-color,background-color] duration-200 active:scale-[0.98] ${
-                    on ? "border-brand bg-[#EFF6FF] font-medium text-brand sm:border-transparent sm:bg-transparent" : "border-line text-ink hover:border-[#94A3B8] hover:bg-bg"
+                    on ? "border-brand bg-(--c-eff6ff) font-medium text-brand sm:border-transparent sm:bg-transparent" : "border-line text-ink hover:border-(--c-94a3b8) hover:bg-bg"
                   }`}
                 >
                   <Icon className="size-[18px]" aria-hidden />
@@ -217,7 +217,7 @@ export function AlternativeDialog({ taskId, requirement: r, group, reviewer, onC
           <FieldError message={tried ? errors.justification : undefined} />
         </div>
 
-        <p className="a-sec mt-5 flex gap-3 rounded-card bg-[#EFF6FF] px-4 py-3.5 text-[14.5px] text-ink">
+        <p className="a-sec mt-5 flex gap-3 rounded-card bg-(--c-eff6ff) px-4 py-3.5 text-[14.5px] text-ink">
           <Info className="mt-0.5 size-5 shrink-0 text-brand" aria-hidden />
           <span>
             {t.rich("note", { name: reviewer, b: (chunks) => <strong className="font-semibold">{chunks}</strong> })}

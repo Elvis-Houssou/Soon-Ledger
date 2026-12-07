@@ -3,11 +3,31 @@
 import { Check, ChevronDown } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { gsap, prefersReducedMotion, useGSAP } from "@/components/motion/gsap";
+
+type Place = { top?: number; bottom?: number; left?: number; right?: number; minWidth: number; maxHeight: number; up: boolean };
+
+/** Position fixe sous (ou au-dessus de) l'ancre, retournée s'il manque de place, bornée à la fenêtre. */
+function place(anchor: DOMRect, align: "left" | "right", preferUp: boolean): Place {
+  const gap = 6;
+  const below = window.innerHeight - anchor.bottom - gap - 8;
+  const above = anchor.top - gap - 8;
+  const up = preferUp ? above >= 160 || above > below : below < 240 && above > below;
+  return {
+    ...(up ? { bottom: window.innerHeight - anchor.top + gap } : { top: anchor.bottom + gap }),
+    ...(align === "right" ? { right: Math.max(8, window.innerWidth - anchor.right) } : { left: Math.max(8, anchor.left) }),
+    minWidth: anchor.width,
+    maxHeight: Math.min(384, Math.max(120, up ? above : below)),
+    up,
+  };
+}
 
 /**
  * Menu déroulant animé : ouverture 200 ms (fondu, y -8 → 0, scale 0.98 → 1), fermeture 150 ms,
  * chevron qui pivote, fermeture au clic extérieur et avec Échap.
+ * Le panneau est rendu dans <body> en position fixe : aucun conteneur (overflow, transform,
+ * pile de z-index) ne peut le couper ou le recouvrir, et il s'ouvre vers le haut s'il manque de place.
  */
 export function Dropdown({
   trigger,
@@ -23,64 +43,80 @@ export function Dropdown({
   className?: string;
 }) {
   const [open, setOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
+  const [pos, setPos] = useState<Place | null>(null);
   const root = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  const mounted = pos !== null;
+
+  const measure = useCallback(() => {
+    if (root.current) setPos(place(root.current.getBoundingClientRect(), align, up));
+  }, [align, up]);
 
   useGSAP(
     () => {
-      const panel = root.current?.querySelector(".menu-panel");
       const reduce = prefersReducedMotion();
       gsap.to(root.current?.querySelector(".menu-chevron") ?? [], { rotate: open ? 180 : 0, duration: reduce ? 0 : 0.18, ease: "power2.inOut" });
-      if (open && panel) {
+      if (open && panel.current) {
+        const fromBelow = pos?.up;
         gsap.fromTo(
-          panel,
-          { autoAlpha: 0, y: reduce ? 0 : up ? 8 : -8, scale: reduce ? 1 : 0.98 },
+          panel.current,
+          { autoAlpha: 0, y: reduce ? 0 : fromBelow ? 8 : -8, scale: reduce ? 1 : 0.98 },
           { autoAlpha: 1, y: 0, scale: 1, duration: reduce ? 0.1 : 0.2 },
         );
-        gsap.from(panel.querySelectorAll("[role=option],[role=menuitem]"), { autoAlpha: 0, y: reduce ? 0 : -3, stagger: 0.02, duration: 0.16, delay: 0.04 });
+        gsap.from(panel.current.querySelectorAll("[role=option],[role=menuitem]"), { autoAlpha: 0, y: reduce ? 0 : -3, stagger: 0.02, duration: 0.16, delay: 0.04 });
       }
     },
     { scope: root, dependencies: [open, mounted] },
   );
 
   const close = useCallback(() => {
-    const panel = root.current?.querySelector(".menu-panel");
+    const el = panel.current;
     setOpen(false);
-    if (!panel || prefersReducedMotion()) return setMounted(false);
-    gsap.to(panel, { autoAlpha: 0, y: up ? 4 : -5, scale: 0.99, duration: 0.15, ease: "power2.in", onComplete: () => setMounted(false) });
-  }, [up]);
+    if (!el || prefersReducedMotion()) return setPos(null);
+    gsap.to(el, { autoAlpha: 0, y: el.dataset.up ? 4 : -5, scale: 0.99, duration: 0.15, ease: "power2.in", onComplete: () => setPos(null) });
+  }, []);
   const toggle = useCallback(() => {
     if (open) return close();
-    setMounted(true);
+    measure();
     setOpen(true);
-  }, [open, close]);
+  }, [open, close, measure]);
 
   useEffect(() => {
     if (!open) return;
-    const onDown = (e: MouseEvent) => !root.current?.contains(e.target as Node) && close();
+    const inside = (n: Node) => root.current?.contains(n) || panel.current?.contains(n);
+    const onDown = (e: MouseEvent) => !inside(e.target as Node) && close();
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
+    // Le panneau suit son ancre quand la page ou un conteneur défile.
+    const onMove = (e: Event) => !panel.current?.contains(e.target as Node) && measure();
     document.addEventListener("mousedown", onDown);
     document.addEventListener("keydown", onKey);
+    window.addEventListener("scroll", onMove, true);
+    window.addEventListener("resize", measure);
     return () => {
       document.removeEventListener("mousedown", onDown);
       document.removeEventListener("keydown", onKey);
+      window.removeEventListener("scroll", onMove, true);
+      window.removeEventListener("resize", measure);
     };
-  }, [open, close]);
+  }, [open, close, measure]);
 
   return (
     <div ref={root} className={`relative ${className}`}>
       {/* eslint-disable-next-line react-hooks/refs -- toggle et close ne lisent le ref que sur un événement */}
       {trigger({ open, toggle })}
-      {mounted && (
-        <div
-          className={`menu-panel absolute z-40 min-w-full rounded-card border border-line bg-surface p-1.5 shadow-[0_12px_32px_-12px_rgb(15_23_42/0.28)] ${
-            align === "right" ? "right-0" : "left-0"
-          } ${up ? "bottom-full mb-2 origin-bottom" : "top-full mt-1.5 origin-top"}`}
-        >
-          {/* eslint-disable-next-line react-hooks/refs -- idem */}
-          {children(close)}
-        </div>
-      )}
+      {pos &&
+        createPortal(
+          <div
+            ref={panel}
+            data-up={pos.up ? "1" : undefined}
+            style={{ top: pos.top, bottom: pos.bottom, left: pos.left, right: pos.right, minWidth: pos.minWidth, maxHeight: pos.maxHeight }}
+            className={`menu-panel fixed z-[58] overflow-y-auto rounded-card border border-line bg-surface p-1.5 shadow-[0_12px_32px_-12px_rgb(15_23_42/0.28)] ${pos.up ? "origin-bottom" : "origin-top"}`}
+          >
+            {/* eslint-disable-next-line react-hooks/refs -- idem */}
+            {children(close)}
+          </div>,
+          document.body,
+        )}
     </div>
   );
 }
@@ -130,8 +166,8 @@ export function SelectMenu<T extends string>({
           aria-haspopup="listbox"
           aria-expanded={open}
           aria-label={label}
-          className={`flex h-10 w-full items-center gap-2 rounded-input border bg-surface px-3 text-left text-[14px] text-ink transition-colors duration-150 hover:border-[#CBD5E1] hover:bg-bg disabled:opacity-55 ${
-            open ? "border-brand bg-[#EFF6FF]" : "border-line"
+          className={`flex h-10 w-full items-center gap-2 rounded-input border bg-surface px-3 text-left text-[14px] text-ink transition-colors duration-150 hover:border-(--c-cbd5e1) hover:bg-bg disabled:opacity-55 ${
+            open ? "border-brand bg-(--c-eff6ff)" : "border-line"
           } ${buttonClassName}`}
         >
           {icon}
@@ -145,7 +181,7 @@ export function SelectMenu<T extends string>({
       )}
     >
       {(close) => (
-        <ul role="listbox" aria-label={label} className="max-h-72 overflow-auto">
+        <ul role="listbox" aria-label={label}>
           {options.map((o) => (
             <li
               key={o.value}
@@ -163,8 +199,8 @@ export function SelectMenu<T extends string>({
                   close();
                 }
               }}
-              className={`flex cursor-pointer items-center gap-2 rounded-input px-2.5 py-2 text-[14px] whitespace-nowrap outline-none transition-colors duration-150 hover:bg-[#EFF6FF] focus-visible:bg-[#EFF6FF] ${
-                o.value === value ? "bg-[#DBEAFE] text-ink" : "text-ink"
+              className={`flex cursor-pointer items-center gap-2 rounded-input px-2.5 py-2 text-[14px] whitespace-nowrap outline-none transition-colors duration-150 hover:bg-(--c-eff6ff) focus-visible:bg-(--c-eff6ff) ${
+                o.value === value ? "bg-(--c-dbeafe) text-ink" : "text-ink"
               }`}
             >
               {o.icon}

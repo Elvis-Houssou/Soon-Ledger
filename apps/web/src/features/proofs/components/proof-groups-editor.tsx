@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckSquare, ChevronDown, File, Layers, Link2, Plus, Trash2, Type } from "lucide-react";
+import { CheckSquare, ChevronDown, File, Layers, Link2, Mic, Plus, Trash2, Type, Video } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRef, type Dispatch, type SetStateAction } from "react";
 import { Flip, gsap, prefersReducedMotion } from "@/components/motion/gsap";
@@ -11,11 +11,11 @@ export type Mode = "all" | "any" | "optional";
 export type DraftRequirement = { key: number; kind: ProofKind; label: string; items: string };
 export type DraftGroup = { key: number; mode: Mode; requirements: DraftRequirement[] };
 
-export const KIND_ICONS: Record<ProofKind, typeof Link2> = { link: Link2, file: File, text: Type, checklist: CheckSquare };
+export const KIND_ICONS: Record<ProofKind, typeof Link2> = { link: Link2, file: File, video: Video, audio: Mic, text: Type, checklist: CheckSquare };
 const MODES: Mode[] = ["all", "any", "optional"];
 // Teinte par règle : bleu (ET), violet (OU), gris (facultative).
 const MODE_TINT: Record<Mode, string> = { all: "#EFF6FF", any: "#F5F3FF", optional: "#F8FAFC" };
-const MODE_ICON: Record<Mode, string> = { all: "text-brand", any: "text-[#7C3AED]", optional: "text-ink-2" };
+const MODE_ICON: Record<Mode, string> = { all: "text-brand", any: "text-(--c-7c3aed)", optional: "text-ink-2" };
 
 /** Groupes saisis → corps de l'API ; les lignes sans libellé et les groupes vides sont ignorés. */
 export function toProofsIn(groups: DraftGroup[]): ProofsIn {
@@ -184,7 +184,7 @@ export function ProofGroupsEditor({ groups, onChange, error }: { groups: DraftGr
               );
             })}
           </ul>
-          <button type="button" onClick={() => addRequirement(g.key)} className="mx-3 mb-2 inline-flex items-center gap-1.5 rounded px-1 py-1 text-[14px] font-medium text-brand transition-transform duration-150 hover:text-[#1D4ED8] active:scale-[0.98]">
+          <button type="button" onClick={() => addRequirement(g.key)} className="mx-3 mb-2 inline-flex items-center gap-1.5 rounded px-1 py-1 text-[14px] font-medium text-brand transition-[translate,scale,rotate] duration-150 hover:text-(--c-1d4ed8) active:scale-[0.98]">
             <Plus className="size-4" aria-hidden />
             {t("addProof")}
           </button>
@@ -195,7 +195,7 @@ export function ProofGroupsEditor({ groups, onChange, error }: { groups: DraftGr
           {error}
         </p>
       )}
-      <button type="button" onClick={addGroup} className="inline-flex items-center gap-1.5 rounded-button border border-brand px-3.5 py-2 text-[14px] font-medium text-brand transition-[transform,background-color] duration-150 hover:bg-[#EFF6FF] active:scale-[0.98]">
+      <button type="button" onClick={addGroup} className="inline-flex items-center gap-1.5 rounded-button border border-brand px-3.5 py-2 text-[14px] font-medium text-brand transition-[translate,scale,rotate,background-color] duration-150 hover:bg-(--c-eff6ff) active:scale-[0.98]">
         <Plus className="size-4" aria-hidden />
         {t("addGroup")}
       </button>

@@ -82,7 +82,7 @@ export function SignupForm() {
           <li key={name} className="flex-1" aria-current={i === step ? "step" : undefined}>
             <span className="block h-1 overflow-hidden rounded-full bg-line">
               <span
-                className="block h-full origin-left rounded-full bg-brand transition-transform duration-500 ease-sl"
+                className="block h-full origin-left rounded-full bg-brand transition-[translate,scale,rotate] duration-500 ease-sl"
                 style={{ transform: `scaleX(${i <= step ? 1 : 0})` }}
               />
             </span>

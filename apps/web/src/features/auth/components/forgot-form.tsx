@@ -43,7 +43,7 @@ export function ForgotForm() {
   if (sentTo) {
     return (
       <Reveal replayKey="sent">
-        <div data-reveal className="gsap-hidden mb-6 flex size-12 items-center justify-center rounded-full bg-[#EFF6FF] text-brand">
+        <div data-reveal className="gsap-hidden mb-6 flex size-12 items-center justify-center rounded-full bg-(--c-eff6ff) text-brand">
           <MailCheck className="size-6" aria-hidden />
         </div>
         <AuthHeading

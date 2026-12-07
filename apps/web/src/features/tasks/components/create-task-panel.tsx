@@ -246,7 +246,7 @@ export function CreateTaskPanel({ onClose }: { onClose: () => void }) {
         className="p-panel absolute inset-y-0 right-0 flex w-full max-w-[560px] flex-col border-l border-line bg-surface shadow-[-12px_0_40px_rgba(11,18,32,0.12)] sm:rounded-l-[18px]"
       >
         <header className="flex items-start gap-3 px-6 pt-5 pb-4">
-          <span className="p-icon grid size-11 place-items-center rounded-xl bg-[#EFF6FF] text-brand">
+          <span className="p-icon grid size-11 place-items-center rounded-xl bg-(--c-eff6ff) text-brand">
             <FileText className="size-[22px]" aria-hidden />
           </span>
           <div className="flex-1">
@@ -262,7 +262,7 @@ export function CreateTaskPanel({ onClose }: { onClose: () => void }) {
 
         <div className="p-body flex-1 space-y-4 overflow-y-auto px-6 pb-6">
           {apiError && (
-            <div role="alert" className="p-api-error flex items-start gap-2 overflow-hidden rounded-input border border-[#FDE68A] bg-[#FFFBEB] p-3 text-[13.5px] text-warning-text">
+            <div role="alert" className="p-api-error flex items-start gap-2 overflow-hidden rounded-input border border-(--c-fde68a) bg-(--c-fffbeb) p-3 text-[13.5px] text-warning-text">
               <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
               {apiError}
             </div>
@@ -359,12 +359,12 @@ export function CreateTaskPanel({ onClose }: { onClose: () => void }) {
                   <button
                     type="button"
                     onPointerDown={(e) => startReorder(e, c.key)}
-                    className="cursor-grab touch-none rounded p-1 text-ink-3 opacity-50 transition-[opacity,transform,color] duration-150 group-hover:scale-[1.08] group-hover:opacity-100 active:cursor-grabbing active:text-brand"
+                    className="cursor-grab touch-none rounded p-1 text-ink-3 opacity-50 transition-[opacity,translate,scale,rotate,color] duration-150 group-hover:scale-[1.08] group-hover:opacity-100 active:cursor-grabbing active:text-brand"
                     aria-label={t("moveCriterion", { n: i + 1 })}
                   >
                     <GripVertical className="size-4" aria-hidden />
                   </button>
-                  <span className="grid size-6 shrink-0 place-items-center rounded-full bg-[#EFF6FF] text-[12.5px] font-semibold text-[#1D4ED8]">{i + 1}</span>
+                  <span className="grid size-6 shrink-0 place-items-center rounded-full bg-(--c-eff6ff) text-[12.5px] font-semibold text-(--c-1d4ed8)">{i + 1}</span>
                   <input
                     value={c.text}
                     onChange={(e) => setCriteria((all) => all.map((x) => (x.key === c.key ? { ...x, text: e.target.value } : x)))}
@@ -392,7 +392,7 @@ export function CreateTaskPanel({ onClose }: { onClose: () => void }) {
                 </li>
               ))}
             </ol>
-            <button type="button" onClick={addCriterion} className="mt-2 inline-flex items-center gap-1.5 rounded px-1 py-1 text-[14px] font-medium text-brand transition-transform duration-150 hover:text-[#1D4ED8] active:scale-[0.98]">
+            <button type="button" onClick={addCriterion} className="mt-2 inline-flex items-center gap-1.5 rounded px-1 py-1 text-[14px] font-medium text-brand transition-[translate,scale,rotate] duration-150 hover:text-(--c-1d4ed8) active:scale-[0.98]">
               <Plus className="size-4" aria-hidden />
               {t("addCriterion")}
             </button>
@@ -484,7 +484,7 @@ function PrioritySegment({ value, onChange }: { value: Priority; onChange: (p: P
             if (p === value && !prefersReducedMotion()) gsap.fromTo(e.currentTarget, { scale: 1 }, { scale: 1.02, duration: 0.09, yoyo: true, repeat: 1 });
             onChange(p);
           }}
-          className={`relative z-10 h-9 rounded-[7px] text-[14px] transition-colors duration-200 ${p === value ? "font-semibold text-white" : "text-[#334155] hover:bg-surface-2"}`}
+          className={`relative z-10 h-9 rounded-[7px] text-[14px] transition-colors duration-200 ${p === value ? "font-semibold text-white" : "text-(--c-334155) hover:bg-surface-2"}`}
         >
           {tl(`priority.${p}`)}
         </button>

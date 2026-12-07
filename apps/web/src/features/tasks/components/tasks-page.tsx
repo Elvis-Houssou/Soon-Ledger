@@ -111,7 +111,7 @@ export function TasksPage() {
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="e-title flex items-center gap-3 text-[30px] font-bold tracking-[-0.02em] text-ink">
           {t("title")}
-          <span className="grid h-8 min-w-10 place-items-center rounded-full bg-[#DBEAFE] px-2.5 text-[17px] font-semibold text-[#1D4ED8] transition-[background-color,transform] duration-150 hover:scale-[1.04] hover:bg-[#BFDBFE]">
+          <span className="grid h-8 min-w-10 place-items-center rounded-full bg-(--c-dbeafe) px-2.5 text-[17px] font-semibold text-(--c-1d4ed8) transition-[background-color,translate,scale,rotate] duration-150 hover:scale-[1.04] hover:bg-(--c-bfdbfe)">
             <CountUp value={visible.length} />
           </span>
         </h1>
@@ -134,7 +134,7 @@ export function TasksPage() {
           label={t("quickFilters")}
           value={tab}
           onChange={setTab}
-          itemClassName="rounded-full!" inactiveClassName="border-transparent bg-[#EEF2F7]"
+          itemClassName="rounded-full!" inactiveClassName="border-transparent bg-(--c-eef2f7)"
           items={[
             { value: "mine", label: t("tabs.mine") },
             { value: "team", label: t("tabs.team") },
@@ -142,7 +142,7 @@ export function TasksPage() {
               value: "overdue",
               label: t("tabs.overdue"),
               badge: overdueCount > 0 && (
-                <span className="grid h-5 min-w-5 place-items-center rounded-full bg-[#FDE68A] px-1.5 text-[12px] font-semibold text-[#92400E]">
+                <span className="grid h-5 min-w-5 place-items-center rounded-full bg-(--c-fde68a) px-1.5 text-[12px] font-semibold text-(--c-92400e)">
                   <CountUp value={overdueCount} />
                 </span>
               ),

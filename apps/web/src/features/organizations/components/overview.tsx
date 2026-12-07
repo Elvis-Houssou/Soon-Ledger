@@ -110,7 +110,7 @@ function SetupChecklist({ slug, steps }: { slug: string; steps: { done: boolean;
       {done < steps.length && (
         <Link
           href={`/${slug}/settings/members`}
-          className="mt-4 inline-flex h-10 items-center rounded-button bg-brand px-4 text-[14.5px] font-medium text-white hover:bg-[#1D4FD8]"
+          className="mt-4 inline-flex h-10 items-center rounded-button bg-brand px-4 text-[14.5px] font-medium text-white hover:bg-(--c-1d4fd8)"
         >
           {t("manageMembers")}
         </Link>

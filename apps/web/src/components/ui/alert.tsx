@@ -8,8 +8,8 @@ export function Alert({ tone = "error", children }: { tone?: "error" | "success"
       role={tone === "error" ? "alert" : "status"}
       className={`flex items-start gap-2.5 rounded-input border px-3 py-2.5 text-[14px] ${
         tone === "error"
-          ? "border-[#FECACA] bg-[#FEF2F2] text-danger-text"
-          : "border-[#A7F3D0] bg-[#ECFDF5] text-success-text"
+          ? "border-(--c-fecaca) bg-(--c-fef2f2) text-danger-text"
+          : "border-(--c-a7f3d0) bg-(--c-ecfdf5) text-success-text"
       }`}
     >
       <Icon className="mt-0.5 size-4 shrink-0" aria-hidden />

@@ -64,7 +64,7 @@ export function MfaStep({ onBack }: { onBack: (error?: string) => void }) {
   return (
     <div ref={root}>
       <form ref={ref} onSubmit={submit} noValidate className="rounded-card border border-line bg-surface p-6 text-center shadow-[0_12px_32px_-16px_rgb(15_23_42/0.18)] sm:p-8">
-        <span className="mfa-badge mx-auto flex size-16 items-center justify-center rounded-full bg-[#EFF6FF] text-brand">
+        <span className="mfa-badge mx-auto flex size-16 items-center justify-center rounded-full bg-(--c-eff6ff) text-brand">
           {recovery ? <KeyRound className="size-7" aria-hidden /> : <ShieldCheck className="size-8" aria-hidden />}
         </span>
         <h1 className="mfa-in mt-5 text-[24px] leading-tight font-semibold tracking-[-0.02em] text-ink">{t(recovery ? "recoveryTitle" : "title")}</h1>

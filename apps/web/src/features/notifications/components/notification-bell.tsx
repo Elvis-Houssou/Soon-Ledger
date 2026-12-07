@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, Bell, CalendarClock, CheckCircle2, CheckCheck, FileCheck2, Gavel, MessageSquareWarning, UserPlus, type LucideIcon } from "lucide-react";
+import { AlertTriangle, Bell, CalendarClock, CheckCircle2, CheckCheck, FileCheck2, Video, Gavel, MessageSquareWarning, UserPlus, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { useWorkspace } from "@/components/layout/workspace";
@@ -10,13 +10,14 @@ import { useRouter } from "@/i18n/navigation";
 import { notificationHref, useMarkAllRead, useMarkRead, useNotifications, type Notification, type NotificationKind } from "../queries";
 
 const ICONS: Record<NotificationKind, [LucideIcon, string]> = {
-  task_assigned: [UserPlus, "bg-[#EFF6FF] text-brand"],
-  task_due_soon: [CalendarClock, "bg-[#FFFBEB] text-warning-text"],
-  proof_submitted: [FileCheck2, "bg-[#EFF6FF] text-brand"],
-  changes_requested: [MessageSquareWarning, "bg-[#FFFBEB] text-warning-text"],
-  task_validated: [CheckCircle2, "bg-[#ECFDF5] text-success-text"],
-  breach_reported: [AlertTriangle, "bg-[#FEF2F2] text-danger-text"],
+  task_assigned: [UserPlus, "bg-(--c-eff6ff) text-brand"],
+  task_due_soon: [CalendarClock, "bg-(--c-fffbeb) text-warning-text"],
+  proof_submitted: [FileCheck2, "bg-(--c-eff6ff) text-brand"],
+  changes_requested: [MessageSquareWarning, "bg-(--c-fffbeb) text-warning-text"],
+  task_validated: [CheckCircle2, "bg-(--c-ecfdf5) text-success-text"],
+  breach_reported: [AlertTriangle, "bg-(--c-fef2f2) text-danger-text"],
   breach_decided: [Gavel, "bg-surface-2 text-ink-2"],
+  meeting_reminder: [Video, "bg-(--c-eff6ff) text-(--c-1d4ed8)"],
 };
 
 /** Écran 26 : cloche de l'en-tête et centre de notifications. */
@@ -135,7 +136,7 @@ export function NotificationBell() {
               </div>
             ) : groups.length === 0 ? (
               <div className="nb-row flex flex-col items-center px-6 py-10 text-center">
-                <span className="flex size-11 items-center justify-center rounded-full bg-[#ECFDF5] text-success-text">
+                <span className="flex size-11 items-center justify-center rounded-full bg-(--c-ecfdf5) text-success-text">
                   <CheckCheck className="size-5" aria-hidden />
                 </span>
                 <p className="mt-3 text-[14.5px] font-semibold text-ink">{t("emptyTitle")}</p>

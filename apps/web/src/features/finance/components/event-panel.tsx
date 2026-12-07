@@ -164,7 +164,7 @@ export function EventPanel({ events, onClose, onCreated }: { events: FinancialEv
 
         <div ref={fields} className="flex-1 space-y-5 overflow-y-auto px-6 pb-6">
           {apiError && (
-            <div role="alert" className="flex items-start gap-2 rounded-input border border-[#FDE68A] bg-[#FFFBEB] p-3 text-[13.5px] text-warning-text">
+            <div role="alert" className="flex items-start gap-2 rounded-input border border-(--c-fde68a) bg-(--c-fffbeb) p-3 text-[13.5px] text-warning-text">
               <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
               {apiError}
             </div>
@@ -180,7 +180,7 @@ export function EventPanel({ events, onClose, onCreated }: { events: FinancialEv
                   role="radio"
                   aria-checked={kind === k}
                   onClick={() => (setKind(k), setErrors({}))}
-                  className={`p-seg flex flex-col items-center gap-1 rounded-input border px-2 py-3 text-[14px] font-medium transition-colors duration-200 ${kind === k ? "border-brand bg-[#EFF6FF] text-brand" : "border-line text-ink-2 hover:bg-surface-2 hover:text-ink"}`}
+                  className={`p-seg flex flex-col items-center gap-1 rounded-input border px-2 py-3 text-[14px] font-medium transition-colors duration-200 ${kind === k ? "border-brand bg-(--c-eff6ff) text-brand" : "border-line text-ink-2 hover:bg-surface-2 hover:text-ink"}`}
                 >
                   <Icon className="size-5" aria-hidden />
                   {t(`kinds.${k}`)}
@@ -201,7 +201,7 @@ export function EventPanel({ events, onClose, onCreated }: { events: FinancialEv
             />
             <FieldError message={errors.person} />
             {person && (
-              <p className="mt-2 flex items-center gap-2 rounded-input bg-[#FFFBEB] px-3 py-2 text-[13.5px] text-ink">
+              <p className="mt-2 flex items-center gap-2 rounded-input bg-(--c-fffbeb) px-3 py-2 text-[13.5px] text-ink">
                 <Wallet className="size-4 text-warning-text" aria-hidden />
                 {t("debt")} <strong className="tabular-nums">{money(debt)}</strong>
               </p>
@@ -236,7 +236,7 @@ export function EventPanel({ events, onClose, onCreated }: { events: FinancialEv
                       role="radio"
                       aria-checked={direction === d}
                       onClick={() => setDirection(d)}
-                      className={`h-9 rounded-input border text-[13.5px] font-medium transition-colors ${direction === d ? "border-brand bg-[#EFF6FF] text-brand" : "border-line text-ink-2 hover:text-ink"}`}
+                      className={`h-9 rounded-input border text-[13.5px] font-medium transition-colors ${direction === d ? "border-brand bg-(--c-eff6ff) text-brand" : "border-line text-ink-2 hover:text-ink"}`}
                     >
                       {t(d < 0 ? "decrease" : "increase")}
                     </button>
@@ -276,7 +276,7 @@ export function EventPanel({ events, onClose, onCreated }: { events: FinancialEv
                 </button>
               </p>
             ) : (
-              <label className="flex cursor-pointer flex-col items-center gap-1 rounded-input border border-dashed border-line px-4 py-5 text-center text-[13.5px] text-ink-2 transition-colors hover:border-brand hover:bg-[#F8FBFF]">
+              <label className="flex cursor-pointer flex-col items-center gap-1 rounded-input border border-dashed border-line px-4 py-5 text-center text-[13.5px] text-ink-2 transition-colors hover:border-brand hover:bg-(--c-f8fbff)">
                 <UploadCloud className="size-6 text-ink-2" aria-hidden />
                 <span className="font-semibold text-ink">{progress !== null ? t("uploading", { pct: Math.round(progress * 100) }) : t("drop")}</span>
                 {t("fileHint")}
@@ -301,7 +301,7 @@ export function EventPanel({ events, onClose, onCreated }: { events: FinancialEv
             <FieldError message={errors.note} />
           </div>
 
-          <p className="p-field flex gap-2 rounded-input border border-[#BFDBFE] bg-[#EFF6FF] px-3 py-2.5 text-[13.5px] text-ink">
+          <p className="p-field flex gap-2 rounded-input border border-(--c-bfdbfe) bg-(--c-eff6ff) px-3 py-2.5 text-[13.5px] text-ink">
             <Info className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />
             {t("appendOnly")}
           </p>

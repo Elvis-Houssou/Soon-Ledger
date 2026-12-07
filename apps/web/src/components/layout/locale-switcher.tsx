@@ -36,7 +36,7 @@ export function LocaleSwitcher({ className = "" }: { className?: string }) {
           lang={l}
           aria-label={t(`languages.${l}`)}
           onClick={() => pick(l)}
-          className={`h-7 rounded-[7px] px-2 text-[12.5px] font-semibold transition-colors duration-200 ${l === locale ? "bg-[#EFF6FF] text-[#1D4ED8]" : "text-ink-2 hover:text-ink"}`}
+          className={`h-7 rounded-[7px] px-2 text-[12.5px] font-semibold transition-colors duration-200 ${l === locale ? "bg-(--c-eff6ff) text-(--c-1d4ed8)" : "text-ink-2 hover:text-ink"}`}
         >
           {SHORT[l]}
         </button>

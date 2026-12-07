@@ -26,9 +26,9 @@ const OPTIONS: { value: Outcome; icon: typeof CircleCheck; tone: string; require
 ];
 // Vert, ambre, bleu : jamais de rouge pour une correction (spec 14, § 8.3).
 const TONES: Record<string, { on: string; icon: string; dot: string }> = {
-  success: { on: "border-success bg-[#F0FDF4]", icon: "bg-[#DCFCE7] text-success", dot: "border-success after:bg-success" },
-  warning: { on: "border-[#F59E0B] bg-[#FFFBEB]", icon: "bg-[#FEF3C7] text-warning", dot: "border-[#F59E0B] after:bg-[#F59E0B]" },
-  info: { on: "border-brand bg-[#EFF6FF]", icon: "bg-[#DBEAFE] text-brand", dot: "border-brand after:bg-brand" },
+  success: { on: "border-success bg-(--c-f0fdf4)", icon: "bg-(--c-dcfce7) text-success", dot: "border-success after:bg-success" },
+  warning: { on: "border-(--c-f59e0b) bg-(--c-fffbeb)", icon: "bg-(--c-fef3c7) text-warning", dot: "border-(--c-f59e0b) after:bg-(--c-f59e0b)" },
+  info: { on: "border-brand bg-(--c-eff6ff)", icon: "bg-(--c-dbeafe) text-brand", dot: "border-brand after:bg-brand" },
 };
 
 /** Écran 14 : critères, preuves version par version, message de l'assigné, décision tracée. */
@@ -111,7 +111,7 @@ export function TaskReview({ taskId }: { taskId: string }) {
 
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <h1 className="v-title text-[28px] font-bold tracking-[-0.02em] text-ink">{t.title}</h1>
-        <span className="v-badge">{t.status === "submitted" ? <span className="inline-flex h-7 items-center rounded-full bg-[#F3E8FF] px-3 text-[14px] font-medium text-[#7E22CE]">{tv("submittedForApproval")}</span> : <StatusBadge status={t.status} />}</span>
+        <span className="v-badge">{t.status === "submitted" ? <span className="inline-flex h-7 items-center rounded-full bg-(--c-f3e8ff) px-3 text-[14px] font-medium text-(--c-7e22ce)">{tv("submittedForApproval")}</span> : <StatusBadge status={t.status} />}</span>
       </div>
       <div className="v-meta mt-3 flex flex-wrap items-center gap-x-6 gap-y-3">
         {current && (
@@ -126,7 +126,7 @@ export function TaskReview({ taskId }: { taskId: string }) {
         <span className="flex items-center gap-2 text-[14px] text-ink-2">
           <CalendarDays className="size-4" aria-hidden />
           {tv("due")}
-          <span className={`rounded-md px-2 py-0.5 font-medium ${t.is_overdue ? "bg-[#FEF3C7] text-[#92400E]" : "bg-[#EFF6FF] text-ink"}`}>
+          <span className={`rounded-md px-2 py-0.5 font-medium ${t.is_overdue ? "bg-(--c-fef3c7) text-(--c-92400e)" : "bg-(--c-eff6ff) text-ink"}`}>
             {formatDay(t.due_date)} — {relativeDay(t.due_date)}
           </span>
         </span>
@@ -216,7 +216,7 @@ function VersionPicker({ versions, value, onChange }: { versions: number[]; valu
           role="radio"
           aria-checked={v === value}
           onClick={() => v !== value && (onChange(v), toast(tv("versionShown", { version: v }), "info"))}
-          className={`h-8 rounded-[7px] px-3 text-[13.5px] font-medium transition-colors duration-200 ${v === value ? "bg-[#EFF6FF] text-[#1E3A8A]" : "text-ink-2 hover:text-ink"}`}
+          className={`h-8 rounded-[7px] px-3 text-[13.5px] font-medium transition-colors duration-200 ${v === value ? "bg-(--c-eff6ff) text-(--c-1e3a8a)" : "text-ink-2 hover:text-ink"}`}
         >
           v{v}
         </button>
@@ -255,7 +255,7 @@ function Criteria({ criteria }: { criteria: string[] }) {
               const on = checked.has(i);
               return (
                 <li key={i}>
-                  <label className={`flex cursor-pointer items-start gap-3 rounded-input border px-3 py-2.5 text-[14px] transition-colors duration-200 ${on ? "border-[#BFDBFE] bg-[#F8FBFF]" : "border-line hover:bg-bg"}`}>
+                  <label className={`flex cursor-pointer items-start gap-3 rounded-input border px-3 py-2.5 text-[14px] transition-colors duration-200 ${on ? "border-(--c-bfdbfe) bg-(--c-f8fbff)" : "border-line hover:bg-bg"}`}>
                     <input type="checkbox" checked={on} onChange={(e) => toggle(i, e.currentTarget)} className="mt-0.5 size-[18px] shrink-0 accent-brand" />
                     <span className="text-ink">{c}</span>
                   </label>
@@ -264,7 +264,7 @@ function Criteria({ criteria }: { criteria: string[] }) {
             })}
           </ul>
           <p className="mt-3 text-center">
-            <span className="c-count inline-block rounded-full bg-[#EFF6FF] px-3 py-1 text-[13.5px] font-medium text-[#1E3A8A]">
+            <span className="c-count inline-block rounded-full bg-(--c-eff6ff) px-3 py-1 text-[13.5px] font-medium text-(--c-1e3a8a)">
               {tv("checked", { done: checked.size, total: criteria.length })}
             </span>
           </p>
@@ -369,10 +369,10 @@ function Decision({ task, onDecided }: { task: Task; onDecided: () => void }) {
           const on = o.value === outcome;
           const tone = TONES[o.tone];
           return (
-            <div key={o.value} data-opt={o.value} className={`k-opt rounded-card border transition-[border-color,background-color] duration-200 ${on ? tone.on : "border-line hover:border-[#94A3B8]"}`}>
+            <div key={o.value} data-opt={o.value} className={`k-opt rounded-card border transition-[border-color,background-color] duration-200 ${on ? tone.on : "border-line hover:border-(--c-94a3b8)"}`}>
               <button type="button" role="radio" aria-checked={on} onClick={() => pick(o.value)} disabled={review.isPending} className="flex w-full items-start gap-3 p-3.5 text-left">
                 <span
-                  className={`mt-2.5 grid size-[18px] shrink-0 place-items-center rounded-full border-2 transition-colors duration-150 after:size-2 after:rounded-full after:transition-transform after:duration-200 after:content-[''] ${on ? `${tone.dot} after:scale-100` : "border-[#CBD5E1] after:scale-0"}`}
+                  className={`mt-2.5 grid size-[18px] shrink-0 place-items-center rounded-full border-2 transition-colors duration-150 after:size-2 after:rounded-full after:transition-[translate,scale,rotate] after:duration-200 after:content-[''] ${on ? `${tone.dot} after:scale-100` : "border-(--c-cbd5e1) after:scale-0"}`}
                   aria-hidden
                 />
                 <span className={`k-opt-icon grid size-9 shrink-0 place-items-center rounded-full ${tone.icon}`}>
@@ -397,7 +397,7 @@ function Decision({ task, onDecided }: { task: Task; onDecided: () => void }) {
                     maxLength={500}
                     disabled={review.isPending}
                     aria-invalid={tried && !!missing}
-                    className={`mt-1.5 w-full resize-y rounded-input border bg-surface px-3 py-2 text-[14px] text-ink outline-none transition-[border-color,box-shadow] duration-200 focus:border-brand focus:shadow-[0_0_0_3px_rgb(37_99_235/0.15)] ${tried && missing ? "border-[#F59E0B]" : "border-line"}`}
+                    className={`mt-1.5 w-full resize-y rounded-input border bg-surface px-3 py-2 text-[14px] text-ink outline-none transition-[border-color,box-shadow] duration-200 focus:border-brand focus:shadow-[0_0_0_3px_rgb(37_99_235/0.15)] ${tried && missing ? "border-(--c-f59e0b)" : "border-line"}`}
                   />
                   <FieldError message={tried ? missing : undefined} />
                 </div>
@@ -428,7 +428,7 @@ function PastReviews({ proofs, people }: { proofs: Proofs; people: People }) {
         <ol className="space-y-3">
           {reviews.map((r) => (
             <li key={r.id} className="flex gap-2.5 text-[14px]">
-              <span className="mt-2 size-2 shrink-0 rounded-full bg-[#94A3B8]" aria-hidden />
+              <span className="mt-2 size-2 shrink-0 rounded-full bg-(--c-94a3b8)" aria-hidden />
               <span className="text-ink">
                 {tv.rich("pastLine", { date: formatDay(r.created_at.slice(0, 10)), outcome: tl(`outcome.${r.outcome}`), version: r.version, name: people.name(r.reviewer_id), b: (chunks) => <strong className="font-semibold">{chunks}</strong> })}
                 {r.reason && <span className="mt-0.5 block text-ink-2">{td("quoted", { text: r.reason })}</span>}

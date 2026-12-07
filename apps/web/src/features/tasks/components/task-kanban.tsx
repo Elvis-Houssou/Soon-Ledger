@@ -15,9 +15,9 @@ import { useRouter } from "@/i18n/navigation";
 type Column = { status: TaskStatus; tint: string };
 const COLUMNS: Column[] = [
   { status: "todo", tint: "text-ink" },
-  { status: "in_progress", tint: "text-[#1D4ED8]" },
+  { status: "in_progress", tint: "text-(--c-1d4ed8)" },
   { status: "blocked", tint: "text-ink" },
-  { status: "submitted", tint: "text-[#6D28D9]" },
+  { status: "submitted", tint: "text-(--c-6d28d9)" },
   { status: "validated", tint: "text-success-text" },
 ];
 // « À corriger » se travaille dans « En cours » (badge dédié sur la carte).
@@ -172,8 +172,9 @@ export function TaskKanban({ tasks, onCreate }: { tasks: Task[]; onCreate: (stat
   });
 
   return (
-    <div ref={root} className="overflow-x-auto pb-4">
-      <div className="grid min-w-[1180px] grid-cols-5 gap-3">
+    <div ref={root} className="snap-x overflow-x-auto pb-4">
+      {/* Cinq colonnes qui remplissent la largeur ; sous 196 px chacune, défilement horizontal aimanté. */}
+      <div className="grid auto-cols-[minmax(196px,1fr)] grid-flow-col gap-3">
         {COLUMNS.map((col) => {
           const label = t(`columns.${col.status}`);
           const cards = tasks.filter((t) => columnOf(t.status) === col.status);
@@ -183,13 +184,13 @@ export function TaskKanban({ tasks, onCreate }: { tasks: Task[]; onCreate: (stat
               key={col.status}
               data-column={col.status}
               aria-label={label}
-              className={`k-col flex min-h-[420px] flex-col rounded-card border p-2.5 transition-[background-color,border-color] duration-200 ${
-                isOver ? "border-brand bg-[#EFF6FF]" : "border-line bg-surface-2/60"
+              className={`k-col flex min-h-[420px] snap-start flex-col rounded-card border p-2.5 transition-[background-color,border-color] duration-200 ${
+                isOver ? "border-brand bg-(--c-eff6ff)" : "border-line bg-surface-2/60"
               }`}
             >
               <header className="k-head mb-2.5 flex items-center gap-2 px-1.5 pt-1">
                 <h2 className={`text-[16px] font-bold tracking-[-0.01em] ${col.tint}`}>{label}</h2>
-                <span className="grid h-6 min-w-6 place-items-center rounded-full bg-[#E2E8F0] px-1.5 text-[12.5px] font-semibold text-ink">
+                <span className="grid h-6 min-w-6 place-items-center rounded-full bg-(--c-e2e8f0) px-1.5 text-[12.5px] font-semibold text-ink">
                   <CountUp value={cards.length} />
                 </span>
                 <div className="flex-1" />
@@ -199,7 +200,7 @@ export function TaskKanban({ tasks, onCreate }: { tasks: Task[]; onCreate: (stat
                     if (!prefersReducedMotion()) gsap.fromTo(e.currentTarget.querySelector("svg"), { rotate: 0 }, { rotate: 90, duration: 0.18 });
                     onCreate(col.status);
                   }}
-                  className="grid size-7 place-items-center rounded-md text-brand transition-[transform,background-color] duration-150 hover:scale-[1.12] hover:bg-[#DBEAFE]"
+                  className="grid size-7 place-items-center rounded-md text-brand transition-[translate,scale,rotate,background-color] duration-150 hover:scale-[1.12] hover:bg-(--c-dbeafe)"
                   aria-label={t("newIn", { column: label })}
                 >
                   <Plus className="size-[18px]" aria-hidden />
@@ -235,7 +236,7 @@ function DropSlot({ height }: { height: number }) {
     <div
       ref={el}
       style={{ height }}
-      className="k-slot flex flex-col items-center justify-end gap-1.5 rounded-card border-2 border-dashed border-brand bg-[#EFF6FF] pb-5 text-brand"
+      className="k-slot flex flex-col items-center justify-end gap-1.5 rounded-card border-2 border-dashed border-brand bg-(--c-eff6ff) pb-5 text-brand"
     >
       <span className="k-slot-text flex flex-col items-center gap-1.5 text-[14px] font-medium">
         <Download className="size-5" aria-hidden />
@@ -262,9 +263,9 @@ function Card({ task, ghost, onPointerDown, onMove }: { task: Task; ghost: boole
       data-task={task.id}
       onPointerDown={onPointerDown}
       onClick={(e) => !suppressClick && !(e.target as HTMLElement).closest("button,a,[role=menu]") && router.push(`/${slug}/tasks/${task.id}`)}
-      className={`k-card group cursor-grab touch-none rounded-card border border-line bg-surface p-3.5 shadow-card transition-[transform,box-shadow,border-color,opacity] duration-200 select-none hover:-translate-y-0.5 hover:border-[#CBD5E1] hover:shadow-[0_8px_20px_-10px_rgb(15_23_42/0.25)] active:cursor-grabbing ${
+      className={`k-card group cursor-grab touch-none rounded-card border border-line bg-surface p-3.5 shadow-card transition-[translate,scale,rotate,box-shadow,border-color,opacity] duration-200 select-none hover:-translate-y-0.5 hover:border-(--c-cbd5e1) hover:shadow-[0_8px_20px_-10px_rgb(15_23_42/0.25)] active:cursor-grabbing ${
         ghost ? "opacity-35" : ""
-      } ${blocker ? "hover:bg-[#FFFDF7]" : ""}`}
+      } ${blocker ? "hover:bg-(--c-fffdf7)" : ""}`}
     >
       <div className="flex items-start gap-2">
         <h3 className="flex-1 text-[14.5px] leading-snug font-semibold text-ink">{task.title}</h3>
@@ -295,7 +296,7 @@ function Card({ task, ghost, onPointerDown, onMove }: { task: Task; ghost: boole
                         close();
                         onMove(s);
                       }}
-                      className="flex w-full items-center gap-2 rounded-input px-2.5 py-2 text-left text-[13.5px] whitespace-nowrap text-ink hover:bg-[#EFF6FF]"
+                      className="flex w-full items-center gap-2 rounded-input px-2.5 py-2 text-left text-[13.5px] whitespace-nowrap text-ink hover:bg-(--c-eff6ff)"
                     >
                       <StatusBadge status={s} className="h-5 px-2 text-[11.5px]" />
                       {tl(`move.${s}`)}
@@ -308,16 +309,16 @@ function Card({ task, ghost, onPointerDown, onMove }: { task: Task; ghost: boole
         )}
       </div>
       {project && (
-        <p className="mt-1 flex items-center gap-1.5 text-[12.5px] text-ink-2 transition-colors duration-150 group-hover:text-[#3B82F6]">
+        <p className="mt-1 flex items-center gap-1.5 text-[12.5px] text-ink-2 transition-colors duration-150 group-hover:text-(--c-3b82f6)">
           <Folder className="size-3.5" aria-hidden />
           {project.name}
         </p>
       )}
-      <div className="mt-3 [&_.avatar]:transition-transform [&_.avatar]:hover:scale-[1.08]">
+      <div className="mt-3 [&_.avatar]:transition-[translate,scale,rotate] [&_.avatar]:hover:scale-[1.08]">
         <Person name={people.name(task.assignee_id)} size={24} />
       </div>
       {task.status === "validated" && (
-        <p className="k-validated mt-2.5 inline-flex items-center gap-1.5 rounded-md bg-[#DCFCE7] px-2 py-1 text-[12.5px] font-medium text-success-text">
+        <p className="k-validated mt-2.5 inline-flex items-center gap-1.5 rounded-md bg-(--c-dcfce7) px-2 py-1 text-[12.5px] font-medium text-success-text">
           <Check className="size-3.5" aria-hidden />
           {t("validatedBy", { name: `${validator[0]}${validator[1]?.[0] ? ` ${validator[1][0]}.` : ""}` })}
         </p>
@@ -333,7 +334,7 @@ function Card({ task, ghost, onPointerDown, onMove }: { task: Task; ghost: boole
         <PriorityBadge priority={task.priority} />
       </div>
       {blocker && (
-        <div className="k-blocker mt-2.5 flex gap-2 overflow-hidden rounded-input bg-[#FFFBEB] p-2.5 text-[12.5px]">
+        <div className="k-blocker mt-2.5 flex gap-2 overflow-hidden rounded-input bg-(--c-fffbeb) p-2.5 text-[12.5px]">
           <Info className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
           <div className="min-w-0">
             <p className="font-medium text-warning-text">{t("blockedReason", { reason: blocker.reason })}</p>

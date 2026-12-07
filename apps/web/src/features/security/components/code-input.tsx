@@ -92,7 +92,7 @@ export function CodeInput({
           onPaste={paste}
           autoFocus={autoFocus && i === 0}
           disabled={disabled}
-          className={`size-12 rounded-input border bg-surface text-center text-[22px] font-semibold text-ink tabular-nums transition-[border-color,box-shadow] duration-150 outline-none hover:border-[#CBD5E1] focus:border-brand focus:shadow-[0_0_0_3px_rgb(37_99_235/0.12)] disabled:opacity-60 sm:size-14 ${invalid ? "border-danger" : "border-line"}`}
+          className={`size-12 rounded-input border bg-surface text-center text-[22px] font-semibold text-ink tabular-nums transition-[border-color,box-shadow] duration-150 outline-none hover:border-(--c-cbd5e1) focus:border-brand focus:shadow-[0_0_0_3px_rgb(37_99_235/0.12)] disabled:opacity-60 sm:size-14 ${invalid ? "border-danger" : "border-line"}`}
         />
       ))}
     </div>

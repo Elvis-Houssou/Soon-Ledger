@@ -127,7 +127,7 @@ export function AccountabilityPage() {
                 className={`a-tab flex shrink-0 items-center gap-2 px-1 pb-2.5 text-[15.5px] transition-colors duration-200 ${tab === key ? "font-semibold text-brand" : "text-ink-2 hover:text-ink"}`}
               >
                 {ta(`tabs.${key}`)}
-                {!!n && <span className={`grid h-6 min-w-6 place-items-center rounded-full px-1.5 text-[13px] font-semibold ${tab === key ? "bg-[#DBEAFE] text-[#1D4ED8]" : "bg-surface-2 text-ink-2"}`}>{n}</span>}
+                {!!n && <span className={`grid h-6 min-w-6 place-items-center rounded-full px-1.5 text-[13px] font-semibold ${tab === key ? "bg-(--c-dbeafe) text-(--c-1d4ed8)" : "bg-surface-2 text-ink-2"}`}>{n}</span>}
               </button>
             );
           })}
@@ -244,7 +244,7 @@ function BreachTable({ rows, byTask, people, fresh, filtered }: { rows: BreachIt
                 key={b.id}
                 data-row={b.id}
                 onClick={(e) => !(e.target as HTMLElement).closest("a") && router.push(href)}
-                className="a-row group cursor-pointer align-middle transition-colors duration-150 hover:bg-[#F8FBFF]"
+                className="a-row group cursor-pointer align-middle transition-colors duration-150 hover:bg-(--c-f8fbff)"
               >
                 <td className="px-4 py-3">
                   <span className="flex items-center gap-2.5">
@@ -279,7 +279,7 @@ function BreachTable({ rows, byTask, people, fresh, filtered }: { rows: BreachIt
                 </td>
                 <td className="px-4 py-3 whitespace-nowrap text-ink-2">{ta("decisions", { count: b.decisions_count })}</td>
                 <td className="pr-3">
-                  <ChevronRight className="size-4 text-ink-3 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-brand" aria-hidden />
+                  <ChevronRight className="size-4 text-ink-3 transition-[translate,scale,rotate] duration-150 group-hover:translate-x-0.5 group-hover:text-brand" aria-hidden />
                 </td>
               </tr>
             );
@@ -340,13 +340,13 @@ function SuggestionsCard({
             const facts = task ? ta("facts", { task: task.title, due: formatDay(s.due_date), days: s.days_late }) : "";
             return (
               <li key={s.task_id} data-sug={s.task_id} className="s-item flex gap-3 py-3.5">
-                <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-[#EFF6FF] text-brand">
+                <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-(--c-eff6ff) text-brand">
                   <FileText className="size-[18px]" aria-hidden />
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="line-clamp-2 text-[14.5px] font-semibold text-ink">{task?.title ?? "—"}</p>
                   <p className="text-[13.5px] text-ink-2">{people.name(s.person_id)}</p>
-                  <span className="mt-1 inline-flex h-6 items-center rounded-md bg-[#FEF3C7] px-2 text-[12.5px] font-medium text-[#92400E]">{ta("late", { count: s.days_late })}</span>
+                  <span className="mt-1 inline-flex h-6 items-center rounded-md bg-(--c-fef3c7) px-2 text-[12.5px] font-medium text-(--c-92400e)">{ta("late", { count: s.days_late })}</span>
                   <p className="mt-1 text-[12.5px] text-ink-2">{rule ? ta("rule", { rule: rule.name }) : ta("noRule")}</p>
                 </div>
                 <Button variant="secondary" className="h-auto shrink-0 self-start px-3 py-1.5 text-[13px] leading-tight active:scale-[0.97]" onClick={() => onOpen(s, task, facts)}>
@@ -362,7 +362,7 @@ function SuggestionsCard({
           {ta("empty")}
         </p>
       )}
-      <p className="mt-3 flex items-start gap-2 rounded-input bg-[#EFF6FF] p-3 text-[13px] text-[#1E3A8A]">
+      <p className="mt-3 flex items-start gap-2 rounded-input bg-(--c-eff6ff) p-3 text-[13px] text-(--c-1e3a8a)">
         <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
         {ta("note")}
       </p>
@@ -374,8 +374,8 @@ function MonthCard({ breaches }: { breaches: BreachItem[] }) {
   const ta = useTranslations("accountability.month");
   const closed = breaches.filter((b) => inMonth(b.closed_at));
   const stats = [
-    { label: ta("opened"), value: breaches.filter((b) => inMonth(b.created_at)).length, icon: FolderOpen, tint: "bg-[#EFF6FF] text-brand" },
-    { label: ta("warnings"), value: closed.filter((b) => b.outcome === "warning").length, icon: TriangleAlert, tint: "bg-[#FFFBEB] text-warning-text" },
+    { label: ta("opened"), value: breaches.filter((b) => inMonth(b.created_at)).length, icon: FolderOpen, tint: "bg-(--c-eff6ff) text-brand" },
+    { label: ta("warnings"), value: closed.filter((b) => b.outcome === "warning").length, icon: TriangleAlert, tint: "bg-(--c-fffbeb) text-warning-text" },
     { label: ta("noAction"), value: closed.filter((b) => b.status === "dismissed" || b.outcome === "none").length, icon: CircleCheck, tint: "bg-surface-2 text-ink-2" },
   ];
   return (
@@ -410,7 +410,7 @@ function Empty({ filtered }: { filtered: boolean }) {
   );
   return (
     <div ref={box} className="mt-4 rounded-card border border-dashed border-line bg-surface px-6 py-10 text-center">
-      <span className="e-icon mx-auto grid size-12 place-items-center rounded-full bg-[#EFF6FF] text-brand">
+      <span className="e-icon mx-auto grid size-12 place-items-center rounded-full bg-(--c-eff6ff) text-brand">
         <Inbox className="size-6" aria-hidden />
       </span>
       <p className="mt-3 text-[16px] font-semibold text-ink">{ta(filtered ? "filteredTitle" : "title")}</p>

@@ -7,6 +7,7 @@ import { gsap, prefersReducedMotion, useGSAP } from "@/components/motion/gsap";
 import { useLogout } from "@/features/auth/queries";
 import { Link } from "@/i18n/navigation";
 import { LocaleSwitcher } from "./locale-switcher";
+import { ThemeSwitcher } from "./theme-switcher";
 import { useWorkspace } from "./workspace";
 
 export function initials(name: string): string {
@@ -58,7 +59,7 @@ export function UserMenu() {
         aria-haspopup="menu"
         className="flex items-center gap-3 rounded-button py-1.5 pr-2 pl-1.5 hover:bg-surface-2"
       >
-        <span className="flex size-9 items-center justify-center rounded-full bg-[#DBEAFE] text-[14px] font-semibold text-[#1D4ED8]">
+        <span className="flex size-9 items-center justify-center rounded-full bg-(--c-dbeafe) text-[14px] font-semibold text-(--c-1d4ed8)">
           {initials(me.full_name)}
         </span>
         <span className="hidden text-left sm:block">
@@ -77,9 +78,13 @@ export function UserMenu() {
             <UserRound className="size-4 text-ink-2" aria-hidden />
             {t("account")}
           </Link>
-          <div className="flex items-center justify-between gap-3 border-y border-line px-3 py-2.5">
+          <div className="mt-1 flex items-center justify-between gap-3 border-t border-line px-3 py-2.5">
             <span className="text-[13.5px] text-ink-2">{tc("language")}</span>
             <LocaleSwitcher />
+          </div>
+          <div className="flex items-center justify-between gap-3 border-b border-line px-3 pb-2.5">
+            <span className="text-[13.5px] text-ink-2">{tc("theme")}</span>
+            <ThemeSwitcher />
           </div>
           <button role="menuitem" type="button" onClick={() => logout.mutate(false)} className="mt-1 flex w-full items-center gap-2.5 rounded-input px-3 py-2 text-left text-[14px] text-ink hover:bg-surface-2">
             <LogOut className="size-4 text-ink-2" aria-hidden />

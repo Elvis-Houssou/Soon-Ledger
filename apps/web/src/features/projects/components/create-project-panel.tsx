@@ -147,7 +147,7 @@ export function CreateProjectPanel({ onClose }: { onClose: () => void }) {
 
         <div className="p-body flex-1 space-y-5 overflow-y-auto px-6 pb-6">
           {apiError && (
-            <div role="alert" className="p-api-error flex items-start gap-2 rounded-input border border-[#FDE68A] bg-[#FFFBEB] p-3 text-[13.5px] text-warning-text">
+            <div role="alert" className="p-api-error flex items-start gap-2 rounded-input border border-(--c-fde68a) bg-(--c-fffbeb) p-3 text-[13.5px] text-warning-text">
               <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
               {apiError}
             </div>
@@ -311,13 +311,13 @@ function MemberPicker({ value, onChange, options, name }: { value: string[]; onC
 
   return (
     <div ref={root} className="relative" onKeyDown={(e) => e.key === "Escape" && open && (e.stopPropagation(), setOpen(false))}>
-      <div className={`flex min-h-10 items-center gap-2 rounded-input border bg-surface py-1.5 pr-2 pl-2 transition-colors duration-150 ${open ? "border-brand" : "border-line hover:border-[#CBD5E1]"}`}>
+      <div className={`flex min-h-10 items-center gap-2 rounded-input border bg-surface py-1.5 pr-2 pl-2 transition-colors duration-150 ${open ? "border-brand" : "border-line hover:border-(--c-cbd5e1)"}`}>
         <ul className="flex flex-1 flex-wrap gap-1.5" aria-label={t("chosen")}>
           {value.map((id) => (
             <li key={id} data-chip={id} className="mp-chip inline-flex h-7 items-center gap-1.5 rounded-full bg-surface-2 pr-1 pl-1 text-[13px] text-ink">
               <Avatar name={name(id)} size={20} />
               {name(id)}
-              <button type="button" onClick={() => remove(id)} aria-label={t("remove", { name: name(id) })} className="rounded-full p-0.5 text-ink-2 transition-colors hover:bg-[#E2E8F0] hover:text-ink">
+              <button type="button" onClick={() => remove(id)} aria-label={t("remove", { name: name(id) })} className="rounded-full p-0.5 text-ink-2 transition-colors hover:bg-(--c-e2e8f0) hover:text-ink">
                 <X className="size-3.5" aria-hidden />
               </button>
             </li>
@@ -329,7 +329,7 @@ function MemberPicker({ value, onChange, options, name }: { value: string[]; onC
         </button>
       </div>
       {open && (
-        <ul role="listbox" aria-multiselectable="true" aria-label={t("members")} className="mp-list absolute z-40 mt-1.5 max-h-64 w-full overflow-auto rounded-card border border-line bg-surface p-1.5 shadow-[0_12px_32px_-12px_rgb(15_23_42/0.28)]">
+        <ul role="listbox" aria-multiselectable="true" aria-label={t("members")} className="mp-list mt-1.5 max-h-64 w-full overflow-auto rounded-card border border-line bg-surface p-1.5 shadow-[0_12px_32px_-12px_rgb(15_23_42/0.28)]">
           {options.length === 0 && <li className="px-2.5 py-2 text-[14px] text-ink-3">{t("nobody")}</li>}
           {options.map((o) => {
             const selected = value.includes(o.value);
@@ -341,7 +341,7 @@ function MemberPicker({ value, onChange, options, name }: { value: string[]; onC
                 tabIndex={0}
                 onClick={() => toggle(o.value)}
                 onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), toggle(o.value))}
-                className={`flex cursor-pointer items-center gap-2 rounded-input px-2.5 py-2 text-[14px] text-ink outline-none transition-colors duration-150 hover:bg-[#EFF6FF] focus-visible:bg-[#EFF6FF] ${selected ? "bg-[#DBEAFE]" : ""}`}
+                className={`flex cursor-pointer items-center gap-2 rounded-input px-2.5 py-2 text-[14px] text-ink outline-none transition-colors duration-150 hover:bg-(--c-eff6ff) focus-visible:bg-(--c-eff6ff) ${selected ? "bg-(--c-dbeafe)" : ""}`}
               >
                 {o.icon}
                 <span className="flex-1">{o.label}</span>

@@ -21,18 +21,18 @@ export function usePeople(orgId: string) {
   }, [members.data, former]);
 }
 
-const AVATAR_TINTS = ["#DBEAFE", "#E0E7FF", "#CFFAFE", "#DCFCE7", "#FEF3C7", "#F3E8FF", "#E2E8F0"];
-const AVATAR_INKS = ["#1D4ED8", "#4338CA", "#0E7490", "#047857", "#B45309", "#7E22CE", "#334155"];
+// 7 teintes d'avatar définies dans tokens.css (--av-N-bg / --av-N-fg), claires ou sombres selon le thème.
+const AVATAR_TINTS = 7;
 
 export function Avatar({ name, size = 28, className = "" }: { name: string; size?: number; className?: string }) {
   let hash = 0;
   for (const ch of name) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
-  const i = hash % AVATAR_TINTS.length;
+  const i = hash % AVATAR_TINTS;
   return (
     <span
       aria-hidden
-      className={`avatar inline-grid shrink-0 place-items-center rounded-full font-semibold transition-transform duration-150 ${className}`}
-      style={{ width: size, height: size, fontSize: size * 0.38, background: AVATAR_TINTS[i], color: AVATAR_INKS[i] }}
+      className={`avatar inline-grid shrink-0 place-items-center rounded-full font-semibold transition-[translate,scale,rotate] duration-150 ${className}`}
+      style={{ width: size, height: size, fontSize: size * 0.38, background: `var(--av-${i}-bg)`, color: `var(--av-${i}-fg)` }}
     >
       {initials(name)}
     </span>
@@ -49,13 +49,13 @@ export function Person({ name, size = 26 }: { name: string; size?: number }) {
 }
 
 export const STATUS_STYLES: Record<TaskStatus, string> = {
-  todo: "bg-[#F1F5F9] text-[#475569]",
-  in_progress: "bg-[#DBEAFE] text-[#1D4ED8]",
-  blocked: "bg-[#FEF3C7] text-warning-text",
-  submitted: "bg-[#EDE9FE] text-[#6D28D9]",
-  changes_requested: "bg-[#FFEDD5] text-[#C2410C]",
-  validated: "bg-[#DCFCE7] text-success-text",
-  cancelled: "bg-[#F1F5F9] text-ink-3 line-through",
+  todo: "bg-(--c-f1f5f9) text-(--c-475569)",
+  in_progress: "bg-(--c-dbeafe) text-(--c-1d4ed8)",
+  blocked: "bg-(--c-fef3c7) text-warning-text",
+  submitted: "bg-(--c-ede9fe) text-(--c-6d28d9)",
+  changes_requested: "bg-(--c-ffedd5) text-(--c-c2410c)",
+  validated: "bg-(--c-dcfce7) text-success-text",
+  cancelled: "bg-(--c-f1f5f9) text-ink-3 line-through",
 };
 
 export function StatusBadge({ status, className = "" }: { status: TaskStatus; className?: string }) {
@@ -69,9 +69,9 @@ export function StatusBadge({ status, className = "" }: { status: TaskStatus; cl
 
 // Charte : « Haute » en ambre (#B45309 en texte), jamais en rouge.
 export const PRIORITY_STYLES: Record<Priority, string> = {
-  high: "bg-[#FEF3C7] text-warning-text",
-  normal: "bg-[#DBEAFE] text-[#1D4ED8]",
-  low: "bg-[#DCFCE7] text-success-text",
+  high: "bg-(--c-fef3c7) text-warning-text",
+  normal: "bg-(--c-dbeafe) text-(--c-1d4ed8)",
+  low: "bg-(--c-dcfce7) text-success-text",
 };
 
 export function PriorityBadge({ priority }: { priority: Priority }) {
@@ -85,7 +85,7 @@ export function PriorityBadge({ priority }: { priority: Priority }) {
 
 export function DueDate({ task }: { task: Task }) {
   return task.is_overdue ? (
-    <span className="inline-flex h-6 items-center rounded-md bg-[#FEF3C7] px-2 text-[13px] font-medium whitespace-nowrap text-[#92400E]">
+    <span className="inline-flex h-6 items-center rounded-md bg-(--c-fef3c7) px-2 text-[13px] font-medium whitespace-nowrap text-(--c-92400e)">
       {formatDay(task.due_date)}
     </span>
   ) : (
@@ -96,7 +96,7 @@ export function DueDate({ task }: { task: Task }) {
 export function OverdueBadge() {
   const t = useTranslations("tasks");
   return (
-    <span className="badge inline-flex h-6 items-center rounded-md bg-[#FEF3C7] px-2 text-[12.5px] font-medium text-[#92400E]">
+    <span className="badge inline-flex h-6 items-center rounded-md bg-(--c-fef3c7) px-2 text-[12.5px] font-medium text-(--c-92400e)">
       {t("overdue")}
     </span>
   );
@@ -109,7 +109,7 @@ export function ProofCount({ orgId, taskId }: { orgId: string; taskId: string })
   const complete = !!row?.total && row.done === row.total;
   return (
     <span className={`flex items-center gap-1.5 ${complete ? "text-success" : ""}`} title={row?.total ? t("proofsDone", { done: row.done, total: row.total }) : t("noProofs")}>
-      <Paperclip className="size-4 transition-transform duration-150 group-hover:-rotate-8" aria-hidden />
+      <Paperclip className="size-4 transition-[translate,scale,rotate] duration-150 group-hover:-rotate-8" aria-hidden />
       {row?.total ? `${row.done}/${row.total}` : "—"}
     </span>
   );

@@ -71,7 +71,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <WorkspaceContext value={workspace}>
       <div className="min-h-dvh lg:pl-[260px]">
         <Sidebar open={drawerOpen} onClose={() => setDrawerOpen(false)} />
-        <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-line bg-[rgb(248_250_252/0.85)] px-4 backdrop-blur sm:px-8">
+        <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-line bg-bg/85 px-4 backdrop-blur sm:px-8">
           <button
             type="button"
             onClick={() => setDrawerOpen(true)}

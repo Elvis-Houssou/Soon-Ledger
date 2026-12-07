@@ -1224,6 +1224,76 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/meetings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Overview */
+        get: operations["overview_api_v1_orgs__org_id__meetings_get"];
+        put?: never;
+        /** Create Meeting */
+        post: operations["create_meeting_api_v1_orgs__org_id__meetings_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/meetings/{meeting_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Update Meeting */
+        put: operations["update_meeting_api_v1_orgs__org_id__meetings__meeting_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/meetings/recaps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Recap */
+        post: operations["create_recap_api_v1_orgs__org_id__meetings_recaps_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/meetings/recaps/{recap_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Update Recap */
+        put: operations["update_recap_api_v1_orgs__org_id__meetings_recaps__recap_id__put"];
+        post?: never;
+        /** Delete Recap */
+        delete: operations["delete_recap_api_v1_orgs__org_id__meetings_recaps__recap_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1851,7 +1921,7 @@ export interface components {
          * Kind
          * @enum {string}
          */
-        Kind: "task_assigned" | "task_due_soon" | "proof_submitted" | "changes_requested" | "task_validated" | "breach_reported" | "breach_decided";
+        Kind: "task_assigned" | "task_due_soon" | "proof_submitted" | "changes_requested" | "task_validated" | "breach_reported" | "breach_decided" | "meeting_reminder";
         /** LineOut */
         LineOut: {
             /**
@@ -1916,6 +1986,104 @@ export interface components {
             active_organization_id: string | null;
             /** Memberships */
             memberships: components["schemas"]["MembershipOut"][];
+        };
+        /** MeetingIn */
+        MeetingIn: {
+            /** Title */
+            title: string;
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /** Weekdays */
+            weekdays?: number[];
+            /** On Date */
+            on_date?: string | null;
+            /**
+             * Start Time
+             * Format: time
+             */
+            start_time: string;
+            /**
+             * Duration Minutes
+             * @default 60
+             */
+            duration_minutes: number;
+            /**
+             * Location
+             * @default
+             */
+            location: string;
+            /** Reminders */
+            reminders?: number[];
+            /**
+             * Active
+             * @default true
+             */
+            active: boolean;
+        };
+        /** MeetingOut */
+        MeetingOut: {
+            /** Title */
+            title: string;
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /** Weekdays */
+            weekdays?: number[];
+            /** On Date */
+            on_date?: string | null;
+            /**
+             * Start Time
+             * Format: time
+             */
+            start_time: string;
+            /**
+             * Duration Minutes
+             * @default 60
+             */
+            duration_minutes: number;
+            /**
+             * Location
+             * @default
+             */
+            location: string;
+            /** Reminders */
+            reminders?: number[];
+            /**
+             * Active
+             * @default true
+             */
+            active: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Created By
+             * Format: uuid
+             */
+            created_by: string;
+            /** Next At */
+            next_at: string | null;
+            /**
+             * Max Reminder Minutes
+             * @default 10080
+             */
+            max_reminder_minutes: number;
+        };
+        /** MeetingsOut */
+        MeetingsOut: {
+            /** Timezone */
+            timezone: string;
+            /** Meetings */
+            meetings: components["schemas"]["MeetingOut"][];
+            /** Recaps */
+            recaps: components["schemas"]["RecapOut"][];
         };
         /** MemberOut */
         MemberOut: {
@@ -2291,7 +2459,7 @@ export interface components {
          * ProofKind
          * @enum {string}
          */
-        ProofKind: "link" | "file" | "text" | "checklist";
+        ProofKind: "link" | "file" | "text" | "checklist" | "video" | "audio";
         /** ProofSubmissionOut */
         ProofSubmissionOut: {
             /**
@@ -2365,6 +2533,74 @@ export interface components {
             done: number;
             /** Total */
             total: number;
+        };
+        /** RecapIn */
+        RecapIn: {
+            /** Meeting Id */
+            meeting_id?: string | null;
+            /** Title */
+            title: string;
+            /**
+             * Held On
+             * Format: date
+             */
+            held_on: string;
+            /** Summary */
+            summary: string;
+            /**
+             * Source
+             * @default
+             */
+            source: string;
+            /**
+             * Recording Url
+             * @default
+             */
+            recording_url: string;
+        };
+        /** RecapOut */
+        RecapOut: {
+            /** Meeting Id */
+            meeting_id?: string | null;
+            /** Title */
+            title: string;
+            /**
+             * Held On
+             * Format: date
+             */
+            held_on: string;
+            /** Summary */
+            summary: string;
+            /**
+             * Source
+             * @default
+             */
+            source: string;
+            /**
+             * Recording Url
+             * @default
+             */
+            recording_url: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Created By
+             * Format: uuid
+             */
+            created_by: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
         };
         /** RecoveryCodesOut */
         RecoveryCodesOut: {
@@ -5664,6 +5900,209 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["AuditIntegrityOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    overview_api_v1_orgs__org_id__meetings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeetingsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_meeting_api_v1_orgs__org_id__meetings_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MeetingIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeetingsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_meeting_api_v1_orgs__org_id__meetings__meeting_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                meeting_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MeetingIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeetingsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_recap_api_v1_orgs__org_id__meetings_recaps_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecapIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeetingsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_recap_api_v1_orgs__org_id__meetings_recaps__recap_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recap_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecapIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeetingsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_recap_api_v1_orgs__org_id__meetings_recaps__recap_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recap_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

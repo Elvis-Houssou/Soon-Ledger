@@ -153,11 +153,11 @@ export function TaskDetail({ taskId }: { taskId: string }) {
       <div className="mt-5 grid items-start gap-5 min-[1100px]:grid-cols-[minmax(0,1fr)_400px]">
         <div className="d-main flex min-w-0 flex-col gap-4">
           {t.open_blocker && (
-            <div role="status" className="flex items-start gap-3 rounded-card border border-[#FDE68A] bg-[#FFFBEB] p-4">
+            <div role="status" className="flex items-start gap-3 rounded-card border border-(--c-fde68a) bg-(--c-fffbeb) p-4">
               <AlertTriangle className="mt-0.5 size-5 shrink-0 text-warning-text" aria-hidden />
               <div className="text-[14px]">
-                <p className="font-semibold text-[#92400E]">{tt("blockedReason", { reason: t.open_blocker.reason })}</p>
-                <p className="mt-0.5 text-[13px] text-[#92400E]/80">
+                <p className="font-semibold text-(--c-92400e)">{tt("blockedReason", { reason: t.open_blocker.reason })}</p>
+                <p className="mt-0.5 text-[13px] text-(--c-92400e)/80">
                   {td("blockerBy", { name: people.name(t.open_blocker.raised_by), when: relativeTime(t.open_blocker.raised_at) })}
                 </p>
               </div>
@@ -185,7 +185,7 @@ export function TaskDetail({ taskId }: { taskId: string }) {
             {t.criteria.length ? (
               <ol className="flex flex-col gap-1">
                 {t.criteria.map((c, i) => (
-                  <li key={i} className="flex items-start gap-3 rounded-input px-1.5 py-1 transition-colors duration-150 hover:bg-[#F5F9FF]">
+                  <li key={i} className="flex items-start gap-3 rounded-input px-1.5 py-1 transition-colors duration-150 hover:bg-(--c-f5f9ff)">
                     <span className="d-crit-n mt-0.5 grid size-6 shrink-0 place-items-center rounded-md bg-surface-2 text-[12.5px] font-semibold text-ink">
                       {i + 1}
                     </span>
@@ -338,7 +338,7 @@ function Header({ task, isAssignee, canReview, missing }: { task: Task; isAssign
   }
   if (isAssignee && task.status === "submitted") {
     actions.push(
-      <span key="sent" role="status" className="inline-flex h-10 items-center gap-2 rounded-button bg-[#EDE9FE] px-4 text-[14.5px] font-medium text-[#6D28D9]">
+      <span key="sent" role="status" className="inline-flex h-10 items-center gap-2 rounded-button bg-(--c-ede9fe) px-4 text-[14.5px] font-medium text-(--c-6d28d9)">
         <Check className="d-done-check size-4" aria-hidden />
         {td("submitted")}
       </span>,
@@ -363,11 +363,11 @@ function Header({ task, isAssignee, canReview, missing }: { task: Task; isAssign
         <Link
           href={`/${slug}/tasks`}
           aria-label={td("backToTasks")}
-          className="mt-2 grid size-9 shrink-0 place-items-center rounded-input border border-line bg-surface text-ink-2 transition-colors duration-150 hover:border-[#CBD5E1] hover:text-ink"
+          className="mt-2 grid size-9 shrink-0 place-items-center rounded-input border border-line bg-surface text-ink-2 transition-colors duration-150 hover:border-(--c-cbd5e1) hover:text-ink"
         >
           <ArrowLeft className="size-4" aria-hidden />
         </Link>
-        <span className="d-icon grid size-12 shrink-0 place-items-center rounded-card bg-[#EFF6FF] text-brand">
+        <span className="d-icon grid size-12 shrink-0 place-items-center rounded-card bg-(--c-eff6ff) text-brand">
           <FileText className="size-6" aria-hidden />
         </span>
         <div className="min-w-0">
@@ -376,10 +376,10 @@ function Header({ task, isAssignee, canReview, missing }: { task: Task; isAssign
             <StatusBadge key={task.status} status={task.status} className="d-status" />
             <PriorityBadge priority={task.priority} />
             <span className="mx-1 h-5 w-px bg-line" aria-hidden />
-            <span className={`inline-flex items-center gap-2 text-[14.5px] ${task.is_overdue ? "font-medium text-[#92400E]" : "text-ink"}`}>
+            <span className={`inline-flex items-center gap-2 text-[14.5px] ${task.is_overdue ? "font-medium text-(--c-92400e)" : "text-ink"}`}>
               <CalendarDays className="size-4 text-ink-2" aria-hidden />
               <Swap value={`${formatDay(task.due_date)} — ${relativeDay(task.due_date)}`} />
-              {task.is_overdue && <span className="rounded-md bg-[#FEF3C7] px-2 py-0.5 text-[12.5px]">{td("overdue")}</span>}
+              {task.is_overdue && <span className="rounded-md bg-(--c-fef3c7) px-2 py-0.5 text-[12.5px]">{td("overdue")}</span>}
             </span>
           </div>
         </div>
@@ -435,7 +435,7 @@ function Swap({ value }: { value: string }) {
 
 function Card({ icon: Icon, title, children }: { icon: LucideIcon; title: string; children: ReactNode }) {
   return (
-    <section className="rounded-card border border-line bg-surface p-5 transition-colors duration-200 hover:border-[#C7D7FE]">
+    <section className="rounded-card border border-line bg-surface p-5 transition-colors duration-200 hover:border-(--c-c7d7fe)">
       <h2 className="mb-3 flex items-center gap-2.5 text-[16.5px] font-semibold text-ink">
         <Icon className="size-5 text-ink-2" aria-hidden />
         {title}
@@ -562,7 +562,7 @@ function Timeline({ events, people, className = "" }: { events: TaskEvent[]; peo
   if (!events.length) return <p className={`text-[14px] text-ink-3 ${className}`}>{td("noEvents")}</p>;
   return (
     <ol ref={root} className={`relative ${className}`}>
-      <span className="tl-line absolute top-3 bottom-3 left-[7px] w-0.5 bg-[#BFDBFE]" aria-hidden />
+      <span className="tl-line absolute top-3 bottom-3 left-[7px] w-0.5 bg-(--c-bfdbfe)" aria-hidden />
       {events.map((e, i) => {
         const { icon: Icon, title, detail } = describe(e, people.name, td, tl);
         return (
@@ -784,7 +784,7 @@ function PendingItem({ pending, name, onRetry, onDrop }: { pending: Pending; nam
     { scope: el, dependencies: [failed] },
   );
   return (
-    <li ref={el} className={`flex gap-3 rounded-input px-2 py-2 transition-colors duration-200 ${failed ? "border border-[#FDE68A] bg-[#FFFBEB]" : "opacity-75"}`}>
+    <li ref={el} className={`flex gap-3 rounded-input px-2 py-2 transition-colors duration-200 ${failed ? "border border-(--c-fde68a) bg-(--c-fffbeb)" : "opacity-75"}`}>
       <Avatar name={name} size={32} />
       <div className="min-w-0 flex-1">
         <p className="flex items-center gap-2 text-[13.5px]">

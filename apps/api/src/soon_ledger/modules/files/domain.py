@@ -5,28 +5,42 @@ import hmac
 from datetime import datetime
 from urllib.parse import quote, urlsplit
 
-MAX_BYTES = 10 * 1024 * 1024  # 10 Mo au MVP
-ALLOWED_TYPES = frozenset(
-    {
-        "application/pdf",
-        "image/png",
-        "image/jpeg",
-        "image/webp",
-        "image/gif",
-        "text/plain",
-        "text/csv",
-        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-    }
+MAX_BYTES = 10 * 1024 * 1024  # 10 Mo pour les documents et images
+MEDIA_MAX_BYTES = {"video/": 100 * 1024 * 1024, "audio/": 25 * 1024 * 1024}
+VIDEO_TYPES = frozenset({"video/mp4", "video/webm", "video/quicktime"})
+AUDIO_TYPES = frozenset(
+    {"audio/mpeg", "audio/mp4", "audio/x-m4a", "audio/aac", "audio/webm", "audio/ogg", "audio/wav"}
 )
+ALLOWED_TYPES = (
+    VIDEO_TYPES
+    | AUDIO_TYPES
+    | frozenset(
+        {
+            "application/pdf",
+            "image/png",
+            "image/jpeg",
+            "image/webp",
+            "image/gif",
+            "text/plain",
+            "text/csv",
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+        }
+    )
+)
+
+
+def max_bytes(content_type: str) -> int:
+    return next((n for p, n in MEDIA_MAX_BYTES.items() if content_type.startswith(p)), MAX_BYTES)
 
 
 def file_problem(content_type: str, size: int) -> str | None:
     if content_type not in ALLOWED_TYPES:
-        return "Type de fichier non accepté (PDF, image, texte, Word, Excel, PowerPoint)."
-    if not 0 < size <= MAX_BYTES:
-        return "Le fichier dépasse 10 Mo."
+        return "Type de fichier non accepté (PDF, image, texte, Office, vidéo, audio)."
+    limit = max_bytes(content_type)
+    if not 0 < size <= limit:
+        return f"Le fichier dépasse {limit // (1024 * 1024)} Mo."
     return None
 
 

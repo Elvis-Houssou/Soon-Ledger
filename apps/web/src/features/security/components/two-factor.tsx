@@ -37,10 +37,10 @@ export function TwoFactorCard({ onCodes }: { onCodes: (codes: string[]) => void 
           <h2 id="tf-title" className="flex flex-wrap items-center gap-2 text-[18px] font-semibold text-ink">
             {t("title")}
             {status.data && !status.data.enabled && !status.data.required && (
-              <span className="inline-flex items-center rounded-full bg-[#FFFBEB] px-2.5 py-0.5 text-[12.5px] font-medium text-warning-text">{t("recommended")}</span>
+              <span className="inline-flex items-center rounded-full bg-(--c-fffbeb) px-2.5 py-0.5 text-[12.5px] font-medium text-warning-text">{t("recommended")}</span>
             )}
             {status.data?.enabled && (
-              <span className="tf-on inline-flex items-center gap-1 rounded-full bg-[#ECFDF5] px-2.5 py-0.5 text-[12.5px] font-medium text-success-text">
+              <span className="tf-on inline-flex items-center gap-1 rounded-full bg-(--c-ecfdf5) px-2.5 py-0.5 text-[12.5px] font-medium text-success-text">
                 <Check className="size-3.5" aria-hidden />
                 {t("enabled")}
               </span>
@@ -50,7 +50,7 @@ export function TwoFactorCard({ onCodes }: { onCodes: (codes: string[]) => void 
         </div>
       </div>
       {status.data && !status.data.enabled && (
-        <p className="tf-note mt-4 flex items-start gap-2 rounded-input bg-[#EFF6FF] px-3 py-2.5 text-[13.5px] text-ink">
+        <p className="tf-note mt-4 flex items-start gap-2 rounded-input bg-(--c-eff6ff) px-3 py-2.5 text-[13.5px] text-ink">
           <Info className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />
           <span>
             {/* Facultative par défaut : on la recommande ; imposée aux Admins si l'organisation l'exige. */}
@@ -269,7 +269,7 @@ export function RecoveryCodes({ codes, onDone }: { codes: string[]; onDone?: () 
           <p className="mt-0.5 text-[14px] text-ink-2">{t("subtitle")}</p>
         </div>
       </div>
-      <p className="mt-4 flex items-start gap-2 rounded-input bg-[#FFFBEB] px-3 py-2.5 text-[13.5px] text-ink">
+      <p className="mt-4 flex items-start gap-2 rounded-input bg-(--c-fffbeb) px-3 py-2.5 text-[13.5px] text-ink">
         <TriangleAlert className="mt-0.5 size-4 shrink-0 text-warning-text" aria-hidden />
         <span>
           <strong className="font-semibold text-warning-text">{t("warnLead")}</strong> {t("warnText")}

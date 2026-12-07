@@ -164,7 +164,7 @@ export function ProjectsPage() {
           />
           {canCreate && (
             <Button className="j-new group" onClick={() => setCreating(true)}>
-              <Plus className="size-4 transition-transform duration-200 group-hover:rotate-90" aria-hidden />
+              <Plus className="size-4 transition-[translate,scale,rotate] duration-200 group-hover:rotate-90" aria-hidden />
               {t("new")}
             </Button>
           )}
@@ -172,7 +172,7 @@ export function ProjectsPage() {
       </div>
 
       {projects.isError ? (
-        <p role="alert" className="mt-8 rounded-card border border-[#FDE68A] bg-[#FFFBEB] p-4 text-[14px] text-warning-text">
+        <p role="alert" className="mt-8 rounded-card border border-(--c-fde68a) bg-(--c-fffbeb) p-4 text-[14px] text-warning-text">
           {errorMessage(projects.error)}
         </p>
       ) : !ready ? (
@@ -228,12 +228,12 @@ function UnderlineTabs({ value, counts, onChange }: { value: Tab; counts: Record
             }
           }}
           tabIndex={value === tab ? 0 : -1}
-          className={`flex h-11 items-center gap-2 rounded-t-input px-3.5 text-[15px] font-medium transition-colors duration-200 hover:bg-[#EFF6FF] hover:text-brand ${
+          className={`flex h-11 items-center gap-2 rounded-t-input px-3.5 text-[15px] font-medium transition-colors duration-200 hover:bg-(--c-eff6ff) hover:text-brand ${
             value === tab ? "text-brand" : "text-ink"
           }`}
         >
           {t(`tabs.${tab}`)}
-          <span className={`grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-[12px] font-semibold ${value === tab ? "bg-[#DBEAFE] text-brand" : "bg-surface-2 text-ink-2"}`}>
+          <span className={`grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-[12px] font-semibold ${value === tab ? "bg-(--c-dbeafe) text-brand" : "bg-surface-2 text-ink-2"}`}>
             {counts[tab]}
           </span>
         </button>
@@ -269,9 +269,9 @@ function SearchBox({ value, onChange }: { value: string; onChange: (v: string) =
 // --- Carte projet ------------------------------------------------------------------------------
 
 const STATUS_STYLES: Record<ProjectStatus, string> = {
-  active: "bg-[#DBEAFE] text-[#2563EB]",
-  on_hold: "bg-[#FEF3C7] text-[#B45309]",
-  done: "bg-[#DCFCE7] text-[#15803D]",
+  active: "bg-(--c-dbeafe) text-(--c-2563eb)",
+  on_hold: "bg-(--c-fef3c7) text-(--c-b45309)",
+  done: "bg-(--c-dcfce7) text-(--c-15803d)",
 };
 
 function ProjectCard({ project, stats }: { project: Project; stats: Stats }) {
@@ -339,7 +339,7 @@ function ProjectCard({ project, stats }: { project: Project; stats: Stats }) {
     <article
       ref={card}
       data-project={project.id}
-      className="j-card group relative flex flex-col rounded-card border border-line bg-surface p-5 shadow-[0_1px_2px_rgb(15_23_42/0.04)] transition-[transform,border-color,box-shadow] duration-250 ease-out hover:-translate-y-1 hover:border-brand hover:shadow-[0_14px_30px_-14px_rgb(37_99_235/0.35)] focus-within:border-brand motion-reduce:hover:translate-y-0"
+      className="j-card group relative flex flex-col rounded-card border border-line bg-surface p-5 shadow-[0_1px_2px_rgb(15_23_42/0.04)] transition-[translate,scale,rotate,border-color,box-shadow] duration-250 ease-out hover:-translate-y-1 hover:border-brand hover:shadow-[0_14px_30px_-14px_rgb(37_99_235/0.35)] focus-within:border-brand motion-reduce:hover:translate-y-0"
     >
       <div className="flex items-start justify-between gap-2">
         <span key={project.status} className={`badge inline-flex h-6 items-center gap-1.5 rounded-full px-2.5 text-[12.5px] font-medium ${STATUS_STYLES[project.status]}`}>
@@ -406,7 +406,7 @@ function ProjectCard({ project, stats }: { project: Project; stats: Stats }) {
         {members.length > 0 && (
           <div className="c-stack relative z-10 flex items-center -space-x-1.5" aria-label={t("members", { count: members.length })}>
             {members.slice(0, 3).map((id) => (
-              <span key={id} title={people.name(id)} className="rounded-full ring-2 ring-surface transition-transform duration-150 hover:z-10 hover:-translate-y-[3px]">
+              <span key={id} title={people.name(id)} className="rounded-full ring-2 ring-surface transition-[translate,scale,rotate] duration-150 hover:z-10 hover:-translate-y-[3px]">
                 <Avatar name={people.name(id)} size={26} />
               </span>
             ))}
@@ -429,14 +429,14 @@ function ProjectCard({ project, stats }: { project: Project; stats: Stats }) {
           <p className="text-[14px] text-ink">
             {stats.total ? t("validated", { done: stats.validated, total: stats.total }) : t("noTasks")}
           </p>
-          <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#E2E8F0]" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={t("progress")}>
+          <div className="mt-2 h-2 overflow-hidden rounded-full bg-(--c-e2e8f0)" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={t("progress")}>
             <div className="bar-value h-full w-0 rounded-full bg-brand" />
           </div>
         </div>
       </div>
 
       <div className="mt-4 flex flex-wrap gap-2">
-        <span className={`c-stat inline-flex h-7 items-center gap-1.5 rounded-input px-2.5 text-[13px] font-medium ${stats.overdue ? "bg-[#FEF3C7] text-[#B45309]" : "bg-surface-2 text-ink-2"}`}>
+        <span className={`c-stat inline-flex h-7 items-center gap-1.5 rounded-input px-2.5 text-[13px] font-medium ${stats.overdue ? "bg-(--c-fef3c7) text-(--c-b45309)" : "bg-surface-2 text-ink-2"}`}>
           <Clock3 className="size-3.5" aria-hidden />
           <CountUp value={stats.overdue} /> {t("overdue")}
         </span>
@@ -453,16 +453,16 @@ function ProjectCard({ project, stats }: { project: Project; stats: Stats }) {
           : t("noDue")}
       </p>
 
-      <span className="pointer-events-none mt-3 flex translate-y-[5px] items-center justify-center gap-2 rounded-input bg-[#EFF6FF] py-2 text-[14.5px] font-semibold text-brand opacity-0 transition-[opacity,transform] duration-200 group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100" aria-hidden>
+      <span className="pointer-events-none mt-3 flex translate-y-[5px] items-center justify-center gap-2 rounded-input bg-(--c-eff6ff) py-2 text-[14.5px] font-semibold text-brand opacity-0 transition-[opacity,translate,scale,rotate] duration-200 group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100" aria-hidden>
         {t("open")}
-        <ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-1" />
+        <ArrowRight className="size-4 transition-[translate,scale,rotate] duration-200 group-hover:translate-x-1" />
       </span>
     </article>
   );
 }
 
 function MenuItem({ icon: Icon, label, onSelect, href }: { icon: typeof Pause; label: string; onSelect: () => void; href?: string }) {
-  const cls = "flex w-full items-center gap-2.5 rounded-input px-2.5 py-2 text-left text-[14px] text-ink outline-none transition-colors duration-150 hover:bg-[#EFF6FF] focus-visible:bg-[#EFF6FF]";
+  const cls = "flex w-full items-center gap-2.5 rounded-input px-2.5 py-2 text-left text-[14px] text-ink outline-none transition-colors duration-150 hover:bg-(--c-eff6ff) focus-visible:bg-(--c-eff6ff)";
   return (
     <li role="none">
       {href ? (
@@ -498,7 +498,7 @@ function Empty({ filtered, canCreate, onCreate }: { filtered: boolean; canCreate
   );
   return (
     <div ref={root} className="mt-6 flex flex-col items-center rounded-card border border-dashed border-line bg-surface px-6 py-14 text-center">
-      <span className="e-icon grid size-14 place-items-center rounded-2xl bg-[#EFF6FF] text-brand">
+      <span className="e-icon grid size-14 place-items-center rounded-2xl bg-(--c-eff6ff) text-brand">
         <FolderOpen className="size-7" aria-hidden />
       </span>
       <div className="e-text mt-4 flex flex-col items-center">

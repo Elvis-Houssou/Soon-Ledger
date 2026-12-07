@@ -158,7 +158,7 @@ export function ReportPanel({ prefill, onClose, onCreated }: { prefill: Prefill;
 
         <div className="p-body flex-1 space-y-5 overflow-y-auto px-6 pb-6">
           {apiError && (
-            <div role="alert" className="p-api-error flex items-start gap-2 rounded-input border border-[#FDE68A] bg-[#FFFBEB] p-3 text-[13.5px] text-warning-text">
+            <div role="alert" className="p-api-error flex items-start gap-2 rounded-input border border-(--c-fde68a) bg-(--c-fffbeb) p-3 text-[13.5px] text-warning-text">
               <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
               {apiError}
             </div>
@@ -248,7 +248,7 @@ export function ReportPanel({ prefill, onClose, onCreated }: { prefill: Prefill;
           </div>
 
           {s && (
-            <p ref={info} className="p-field flex items-start gap-2.5 rounded-input bg-[#EFF6FF] p-3.5 text-[14px] text-[#1E3A8A]">
+            <p ref={info} className="p-field flex items-start gap-2.5 rounded-input bg-(--c-eff6ff) p-3.5 text-[14px] text-(--c-1e3a8a)">
               <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
               <span>
                 {t.rich(s.justification_working_hours ? "deadlineWorking" : until ? "deadlineUntil" : "deadline", {
@@ -308,7 +308,7 @@ function RulePicker({ rules, value, invalid, onChange }: { rules: Rule[]; value:
         return (
           <div key={category} data-group={category}>
             <button type="button" onClick={() => setOpen(expanded ? null : category)} aria-expanded={expanded} className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-[14px] hover:bg-surface-2">
-              <ChevronDown className={`size-4 text-ink-2 transition-transform duration-200 ${expanded ? "rotate-180" : ""}`} aria-hidden />
+              <ChevronDown className={`size-4 text-ink-2 transition-[translate,scale,rotate] duration-200 ${expanded ? "rotate-180" : ""}`} aria-hidden />
               <span className="font-semibold text-ink">{category}</span>
               <span className="text-ink-2">{t("ruleCount", { count: list.length })}</span>
             </button>
@@ -317,7 +317,7 @@ function RulePicker({ rules, value, invalid, onChange }: { rules: Rule[]; value:
                 {list.map((r) => {
                   const checked = r.id === value;
                   return (
-                    <label key={r.id} className={`rp-rule flex cursor-pointer items-start gap-2.5 rounded-input px-2.5 py-2 text-[14px] transition-colors duration-150 ${checked ? "bg-[#EFF6FF]" : "hover:bg-surface-2"}`}>
+                    <label key={r.id} className={`rp-rule flex cursor-pointer items-start gap-2.5 rounded-input px-2.5 py-2 text-[14px] transition-colors duration-150 ${checked ? "bg-(--c-eff6ff)" : "hover:bg-surface-2"}`}>
                       <input type="radio" name="rule" checked={checked} onChange={() => onChange(r.id)} className="mt-1 size-4 accent-brand" />
                       <span className="min-w-0 flex-1">
                         <span className="block text-ink">{r.name}</span>

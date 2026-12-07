@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
+import { THEME_SCRIPT } from "@/components/layout/theme-switcher";
 import { Providers } from "../providers";
 import "../globals.css";
 
@@ -33,7 +34,11 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[lo
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
   return (
-    <html lang={locale} className={`${inter.variable} h-full antialiased`}>
+    // data-theme est posé par le script avant l'hydratation : React ne doit pas s'en étonner.
+    <html lang={locale} className={`${inter.variable} h-full antialiased`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="min-h-full">
         <NextIntlClientProvider>
           <Providers>{children}</Providers>

@@ -12,6 +12,7 @@ class Kind(StrEnum):
     TASK_VALIDATED = "task_validated"
     BREACH_REPORTED = "breach_reported"
     BREACH_DECIDED = "breach_decided"
+    MEETING_REMINDER = "meeting_reminder"
 
 
 Lang = Literal["fr", "en"]
@@ -29,6 +30,10 @@ _SUBJECTS: dict[Kind, dict[Lang, str]] = {
     Kind.BREACH_DECIDED: {
         "fr": "Décision rendue : {title}",
         "en": "Decision made: {title}",
+    },
+    Kind.MEETING_REMINDER: {
+        "fr": "Rappel de réunion : {title}, le {due} à {time}",
+        "en": "Meeting reminder: {title}, {due} at {time}",
     },
 }
 
@@ -61,6 +66,10 @@ _BODIES: dict[Kind, dict[Lang, str]] = {
     Kind.BREACH_DECIDED: {
         "fr": "Le dossier « {title} » est clos.",
         "en": "The case “{title}” is closed.",
+    },
+    Kind.MEETING_REMINDER: {
+        "fr": "La réunion « {title} » a lieu le {due} à {time}. {location}",
+        "en": "The meeting “{title}” takes place on {due} at {time}. {location}",
     },
 }
 

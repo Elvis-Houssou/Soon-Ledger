@@ -21,7 +21,7 @@ from soon_ledger.modules.notifications.schemas import NotificationOut, Notificat
 from soon_ledger.modules.organizations import public as organizations
 
 MAX_ATTEMPTS = 5
-PATHS = {"task": "tasks", "breach": "accountability"}
+PATHS = {"task": "tasks", "breach": "accountability", "meeting": "meetings"}
 
 
 def _json(v: Any) -> Any:
@@ -53,7 +53,9 @@ async def notify(
     payload = {k: _json(v) for k, v in data.items()} | {"actor": actor.full_name if actor else ""}
     # shortcut: e-mails en français (pas encore de langue préférée par personne) ; l'in-app suit
     # la langue de l'interface. À changer quand le profil aura une langue.
-    link = web_link("fr", f"/{org.slug}/{PATHS[subject_type]}/{subject_id}")
+    # Une réunion n'a pas de page dédiée : le lien ouvre la page des réunions.
+    target = "" if subject_type == "meeting" else f"/{subject_id}"
+    link = web_link("fr", f"/{org.slug}/{PATHS[subject_type]}{target}")
     created = 0
     for uid in sorted(targets):
         contact = contacts.get(uid)

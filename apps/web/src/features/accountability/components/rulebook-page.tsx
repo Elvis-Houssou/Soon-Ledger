@@ -79,7 +79,7 @@ export function RulebookPage() {
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="rb-title text-[30px] font-bold tracking-[-0.02em] text-ink">{current ? t("titleVersion", { n: current.number }) : t("title")}</h1>
           {current?.effective_from && (
-            <span className="rb-pill inline-flex h-8 items-center gap-1.5 rounded-full bg-[#DCFCE7] px-3 text-[13.5px] font-medium text-success-text">
+            <span className="rb-pill inline-flex h-8 items-center gap-1.5 rounded-full bg-(--c-dcfce7) px-3 text-[13.5px] font-medium text-success-text">
               <CircleCheck className="size-4" aria-hidden />
               {t("inForceSince", { date: formatDay(current.effective_from) })}
             </span>
@@ -101,7 +101,7 @@ export function RulebookPage() {
         </div>
       </div>
 
-      <p className="rb-banner mt-4 flex items-center gap-2.5 rounded-card border border-[#BFDBFE] bg-[#EFF6FF] px-4 py-3 text-[14.5px] text-[#1E3A8A]">
+      <p className="rb-banner mt-4 flex items-center gap-2.5 rounded-card border border-(--c-bfdbfe) bg-(--c-eff6ff) px-4 py-3 text-[14.5px] text-(--c-1e3a8a)">
         <Info className="size-5 shrink-0" aria-hidden />
         {t("frozen")}
       </p>
@@ -152,11 +152,11 @@ function CategorySection({ category, rules, defaultOpen }: { category: string; r
 
   return (
     <section ref={box} className="rb-section overflow-hidden rounded-card border border-line bg-surface">
-      <button type="button" onClick={toggle} aria-expanded={open} className="flex w-full items-center gap-3 px-5 py-4 text-left transition-colors hover:bg-[#FBFDFF]">
+      <button type="button" onClick={toggle} aria-expanded={open} className="flex w-full items-center gap-3 px-5 py-4 text-left transition-colors hover:bg-(--c-fbfdff)">
         <Layers className="size-5 text-brand" aria-hidden />
         <span className="text-[18px] font-semibold text-ink">{category}</span>
         <span className="text-[14px] text-ink-2">{t("ruleCount", { count: rules.length })}</span>
-        <ChevronDown className={`ml-auto size-5 text-ink-2 transition-transform duration-250 ${open ? "rotate-180" : ""}`} aria-hidden />
+        <ChevronDown className={`ml-auto size-5 text-ink-2 transition-[translate,scale,rotate] duration-250 ${open ? "rotate-180" : ""}`} aria-hidden />
       </button>
       {open && (
         <div className="rb-body overflow-x-auto border-t border-line">
@@ -172,7 +172,7 @@ function CategorySection({ category, rules, defaultOpen }: { category: string; r
             </thead>
             <tbody className="divide-y divide-line">
               {rules.map((r) => (
-                <tr key={r.id} className="transition-colors duration-150 hover:bg-[#FBFDFF]">
+                <tr key={r.id} className="transition-colors duration-150 hover:bg-(--c-fbfdff)">
                   <td className="min-w-[180px] px-5 py-3 font-semibold text-ink">{r.name}</td>
                   <td className="px-3 py-3">
                     <SeverityBadge severity={r.severity} />
@@ -201,7 +201,7 @@ function NoVersion({ canEdit, hasDraft, pending, onStart }: { canEdit: boolean; 
   const t = useTranslations("rulebook");
   return (
     <div className="rb-section rounded-card border border-dashed border-line bg-surface px-6 py-10 text-center">
-      <span className="mx-auto grid size-12 place-items-center rounded-full bg-[#EFF6FF] text-brand">
+      <span className="mx-auto grid size-12 place-items-center rounded-full bg-(--c-eff6ff) text-brand">
         <BookOpen className="size-6" aria-hidden />
       </span>
       <p className="mt-3 text-[16px] font-semibold text-ink">{t("emptyTitle")}</p>
@@ -247,7 +247,7 @@ function DraftCard({ draft, canPublish, onEdit }: { draft: RulebookVersion; canP
 
   return (
     <section ref={box} className="rb-side overflow-hidden rounded-card border border-line bg-surface">
-      <div className="flex items-center gap-3 bg-[#F8FAFC] px-5 py-4">
+      <div className="flex items-center gap-3 bg-(--c-f8fafc) px-5 py-4">
         <FilePen className="size-5 text-brand" aria-hidden />
         <h2 className="text-[19px] font-semibold text-ink">{t("draftTitle", { n: draft.number })}</h2>
         <span className="ml-auto rounded-md bg-surface-2 px-2 py-0.5 text-[12.5px] text-ink-2">{t("draft")}</span>
@@ -327,13 +327,13 @@ function VersionsCard({ versions, currentId }: { versions: RulebookVersion[]; cu
         {versions.map((v) => {
           const state = v.id === currentId ? "current" : v.effective_from && v.effective_from > new Date().toISOString().slice(0, 10) ? "upcoming" : "archived";
           return (
-            <li key={v.id} className="flex items-center gap-3 rounded-input bg-[#F8FAFC] px-3 py-2.5">
-              <span className="grid size-9 place-items-center rounded-lg bg-[#DBEAFE] text-[14px] font-bold text-[#1D4ED8]">v{v.number}</span>
+            <li key={v.id} className="flex items-center gap-3 rounded-input bg-(--c-f8fafc) px-3 py-2.5">
+              <span className="grid size-9 place-items-center rounded-lg bg-(--c-dbeafe) text-[14px] font-bold text-(--c-1d4ed8)">v{v.number}</span>
               <span className="min-w-0 flex-1 text-[13.5px]">
                 <span className="block text-ink">{v.published_at ? t("publishedOn", { date: formatDateTime(v.published_at) }) : "—"}</span>
                 <span className="text-ink-2">{t("by", { name: people.name(v.published_by) })}</span>
               </span>
-              <span className={`rounded-md px-2 py-0.5 text-[12.5px] font-medium ${state === "current" ? "bg-[#DCFCE7] text-success-text" : state === "upcoming" ? "bg-[#DBEAFE] text-[#1D4ED8]" : "bg-surface-2 text-ink-2"}`}>
+              <span className={`rounded-md px-2 py-0.5 text-[12.5px] font-medium ${state === "current" ? "bg-(--c-dcfce7) text-success-text" : state === "upcoming" ? "bg-(--c-dbeafe) text-(--c-1d4ed8)" : "bg-surface-2 text-ink-2"}`}>
                 {t(`state.${state}`)}
               </span>
             </li>
@@ -461,7 +461,7 @@ function DraftEditor({ draft, onDone }: { draft: RulebookVersion; onDone: () => 
       </div>
 
       {error && (
-        <p role="alert" className="mt-4 rounded-input border border-[#FDE68A] bg-[#FFFBEB] px-3 py-2.5 text-[14px] text-warning-text">
+        <p role="alert" className="mt-4 rounded-input border border-(--c-fde68a) bg-(--c-fffbeb) px-3 py-2.5 text-[14px] text-warning-text">
           {error}
         </p>
       )}

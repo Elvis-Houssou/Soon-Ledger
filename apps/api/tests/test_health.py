@@ -49,4 +49,4 @@ async def test_outbox_loop_survives_failures(monkeypatch: pytest.MonkeyPatch) ->
     monkeypatch.setattr(main.jobs, "run", fake_run)
     with pytest.raises(asyncio.CancelledError):
         await main._outbox_loop(0)
-    assert calls == ["send_outbox"] * 3
+    assert calls == ["meeting_reminders", "send_outbox", "meeting_reminders"]

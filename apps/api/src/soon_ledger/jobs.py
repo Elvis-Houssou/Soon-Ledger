@@ -2,6 +2,7 @@
 
     python -m soon_ledger.jobs deadlines     # rappels J-1 (une fois par jour, le matin)
     python -m soon_ledger.jobs send_outbox   # envoi des e-mails en attente (toutes les minutes)
+    python -m soon_ledger.jobs meeting_reminders  # rappels de réunion (toutes les minutes)
 
 Chaque job est idempotent : relancé, il ne crée aucun doublon. Il parcourt les organisations
 une par une, avec le contexte RLS de chacune (le rôle applicatif reste soumis au RLS).
@@ -19,6 +20,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from soon_ledger.core import calendar, clock
 from soon_ledger.core.db import SessionLocal, set_request_context
+from soon_ledger.modules.meetings import public as meetings
 from soon_ledger.modules.notifications import public as notifications
 from soon_ledger.modules.organizations import public as organizations
 from soon_ledger.modules.work import public as work
@@ -54,7 +56,15 @@ async def send_outbox(session: AsyncSession, org_id: UUID) -> int:
     return sent
 
 
-JOBS: dict[str, Job] = {"deadlines": deadlines, "send_outbox": send_outbox}
+async def meeting_reminders(session: AsyncSession, org_id: UUID) -> int:
+    return await meetings.send_reminders(session, org_id)
+
+
+JOBS: dict[str, Job] = {
+    "deadlines": deadlines,
+    "send_outbox": send_outbox,
+    "meeting_reminders": meeting_reminders,
+}
 
 
 async def run(name: str) -> int:

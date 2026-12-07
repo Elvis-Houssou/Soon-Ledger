@@ -27,7 +27,13 @@
     "money": "{amount} FCFA",
     "currency": "FCFA",
     "yes": "Yes",
-    "no": "No"
+    "no": "No",
+    "theme": "Theme",
+    "themes": {
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System"
+    }
   },
   "labels": {
     "status": {
@@ -90,6 +96,8 @@
     "kind": {
       "link": "Link",
       "file": "File",
+      "video": "Video",
+      "audio": "Audio",
       "text": "Text",
       "checklist": "Checklist"
     },
@@ -807,13 +815,21 @@
     "textPlaceholder": "Write the proof…",
     "textFor": "Text for {label}",
     "validateChecklist": "Confirm the checklist",
-    "tooBig": "The file exceeds 10 MB.",
+    "tooBig": "The file exceeds {mb} MB.",
     "notSaved": "The proof was not saved. Please try again.",
     "dropFor": "Upload the file for {label}",
     "retryFile": "{name} — retry",
     "dropOrBrowse": "Drop the file or <browse>browse</browse>",
     "ofRequirements": "of {count, plural, one {# requirement met} other {# requirements met}}",
-    "requirementsMet": "Requirements met"
+    "requirementsMet": "Requirements met",
+    "dropOrBrowse_video": "Drop the video or <browse>browse</browse>",
+    "dropOrBrowse_audio": "Drop the audio or <browse>browse</browse>",
+    "record": "Record with microphone",
+    "stopRecording": "Stop and send",
+    "recording": "Recording {time}",
+    "micDenied": "Microphone unavailable: allow it in your browser.",
+    "recordingName": "recording",
+    "play": "Play"
   },
   "alt": {
     "errLabel": "Give the proposed proof a title.",
@@ -1568,7 +1584,8 @@
       "changes_requested": "{actor} requested changes on “{title}”",
       "task_validated": "{actor} approved “{title}”",
       "breach_reported": "A breach concerns you: “{title}”",
-      "breach_decided": "Decision made on “{title}”"
+      "breach_decided": "Decision made on “{title}”",
+      "meeting_reminder": "Reminder: “{title}” starts soon"
     }
   },
   "dashboard": {
@@ -1744,7 +1761,8 @@
       "finance": "Finance",
       "membership": "Members",
       "invitation": "Invitations",
-      "organization": "Organization"
+      "organization": "Organization",
+      "meeting": "Meetings"
     },
     "objectType": {
       "task": "Task",
@@ -1758,7 +1776,9 @@
       "finance_settings": "Finance settings",
       "membership": "Member",
       "invitation": "Invitation",
-      "organization": "Organization"
+      "organization": "Organization",
+      "meeting": "Meeting",
+      "meeting_recap": "Meeting recap"
     },
     "actions": {
       "task_created": "Task created",
@@ -1798,7 +1818,12 @@
       "invitation_accepted": "Invitation accepted",
       "invitation_revoked": "Invitation revoked",
       "organization_created": "Organization created",
-      "organization_updated": "Settings changed"
+      "organization_updated": "Settings changed",
+      "meeting_created": "Meeting scheduled",
+      "meeting_updated": "Meeting updated",
+      "meeting_recap_created": "Recap published",
+      "meeting_recap_updated": "Recap updated",
+      "meeting_recap_deleted": "Recap deleted"
     },
     "fields": {
       "title": "Title",

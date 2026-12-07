@@ -148,8 +148,8 @@ function RoleChips({ value, onToggle, disabled }: { value: Role[]; onToggle: (ro
             aria-pressed={on}
             title={t(`roleHelp.${role}`)}
             onClick={() => onToggle(role)}
-            className={`h-8 rounded-full border px-3 text-[13px] font-medium transition-[background-color,border-color,color,transform] duration-200 ease-sl active:scale-95 disabled:cursor-default ${
-              on ? "border-brand bg-[#EFF6FF] text-[#1D4ED8]" : "border-line text-ink-2 enabled:hover:border-ink-3 enabled:hover:text-ink"
+            className={`h-8 rounded-full border px-3 text-[13px] font-medium transition-[background-color,border-color,color,translate,scale,rotate] duration-200 ease-sl active:scale-95 disabled:cursor-default ${
+              on ? "border-brand bg-(--c-eff6ff) text-(--c-1d4ed8)" : "border-line text-ink-2 enabled:hover:border-ink-3 enabled:hover:text-ink"
             }`}
           >
             {tl(`role.${role}`)}
@@ -291,7 +291,7 @@ function MemberRow({ orgId, member, editable, isMe, onError }: { orgId: string; 
   return (
     <li className={`flex flex-col gap-3 px-5 py-4 md:flex-row md:items-center ${deactivated ? "bg-surface-2/50" : ""}`}>
       <div className="flex min-w-0 flex-1 items-center gap-3">
-        <span className={`flex size-10 shrink-0 items-center justify-center rounded-full text-[14px] font-semibold ${deactivated ? "bg-surface-2 text-ink-3" : "bg-[#DBEAFE] text-[#1D4ED8]"}`}>
+        <span className={`flex size-10 shrink-0 items-center justify-center rounded-full text-[14px] font-semibold ${deactivated ? "bg-surface-2 text-ink-3" : "bg-(--c-dbeafe) text-(--c-1d4ed8)"}`}>
           {initials(member.full_name)}
         </span>
         <div className="min-w-0">

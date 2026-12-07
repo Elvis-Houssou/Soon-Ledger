@@ -15,6 +15,7 @@ from soon_ledger.modules.audit.router import router as audit_router
 from soon_ledger.modules.files.router import router as files_router
 from soon_ledger.modules.finance.router import router as finance_router
 from soon_ledger.modules.identity.router import router as auth_router
+from soon_ledger.modules.meetings.router import router as meetings_router
 from soon_ledger.modules.notifications.router import router as notifications_router
 from soon_ledger.modules.organizations.router import router as organizations_router
 from soon_ledger.modules.policy.router import router as policy_router
@@ -27,12 +28,14 @@ log = logging.getLogger("soon_ledger.outbox")
 
 
 async def _outbox_loop(seconds: int) -> None:
-    """Envoi des e-mails en attente tant que l'instance tourne (hébergement sans cron)."""
+    """Rappels de réunion et e-mails en attente, tant que l'instance tourne (pas de cron)."""
     while True:
-        try:
-            await jobs.run("send_outbox")
-        except Exception:
-            log.exception("boucle d'envoi des e-mails : échec, nouvel essai au prochain passage")
+        # Rappels d'abord : leurs e-mails partent dans ce passage ; un échec n'arrête pas l'autre.
+        for name in ("meeting_reminders", "send_outbox"):
+            try:
+                await jobs.run(name)
+            except Exception:
+                log.exception("boucle %s : échec, nouvel essai au prochain passage", name)
         await asyncio.sleep(seconds)
 
 
@@ -113,6 +116,7 @@ def create_app() -> FastAPI:
     app.include_router(finance_router)
     app.include_router(notifications_router)
     app.include_router(audit_router)
+    app.include_router(meetings_router)
     return app
 
 

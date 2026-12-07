@@ -85,8 +85,8 @@ function MonthState({ data, month, canClose }: { data: MonthSummary; month: stri
   const state = data.closed ? "closed" : data.can_close ? "closable" : month >= data.current_month.slice(0, 7) ? "open" : "pending";
   const styles = {
     closed: "bg-surface-2 text-ink-2",
-    closable: "bg-[#ECFDF5] text-[#047857]",
-    open: "bg-[#EFF6FF] text-[#1D4ED8]",
+    closable: "bg-(--c-ecfdf5) text-(--c-047857)",
+    open: "bg-(--c-eff6ff) text-(--c-1d4ed8)",
     pending: "bg-surface-2 text-ink-2",
   }[state];
   const Icon = state === "closed" ? Lock : state === "closable" ? CircleCheck : Clock;
@@ -155,7 +155,7 @@ function MonthBody({ data, direction }: { data: MonthSummary; direction: number 
       value: total("carry_out"),
       icon: Clock,
       hint: total("carry_out") ? tf("kpi.carried", { month: monthLabel(monthKey(data.month.slice(0, 7), 1)).split(" ")[0] }) : null,
-      tint: total("carry_out") ? "border-[#FDE68A] bg-[#FFFBEB]" : "",
+      tint: total("carry_out") ? "border-(--c-fde68a) bg-(--c-fffbeb)" : "",
     },
     { key: "recovered", value: total("recovered"), icon: TrendingUp, hint: null, tint: "" },
     { key: "debt", value: total("debt_end"), icon: Landmark, hint: null, tint: "" },
@@ -218,7 +218,7 @@ function MonthBody({ data, direction }: { data: MonthSummary; direction: number 
                 </tbody>
                 {lines.length > 1 && (
                   <tfoot>
-                    <tr className="bg-[#EFF6FF] font-semibold text-ink">
+                    <tr className="bg-(--c-eff6ff) font-semibold text-ink">
                       <td className="rounded-l-input px-3 py-3">{tf("cols.total")}</td>
                       <Amount n={total("carry_in")} />
                       <Amount n={total("new_fines") - total("cancelled")} />
@@ -242,7 +242,7 @@ function MonthBody({ data, direction }: { data: MonthSummary; direction: number 
               <ArrowLeftRight className="size-4.5 text-brand" aria-hidden />
               {tf("calc.title")}
             </h2>
-            <p className="mt-3 rounded-input bg-[#FFFBEB] px-3 py-2 text-[13.5px] font-medium text-ink">{tf("calc.base")}</p>
+            <p className="mt-3 rounded-input bg-(--c-fffbeb) px-3 py-2 text-[13.5px] font-medium text-ink">{tf("calc.base")}</p>
             <ul className="mt-3 space-y-2 text-[13.5px] text-ink-2">
               <li>{cap ? tf("calc.cap", { amount: money(cap) }) : tf("calc.noCap")}</li>
               <li>{tf(`calc.overflow.${data.settings.overflow}`)}</li>
@@ -251,7 +251,7 @@ function MonthBody({ data, direction }: { data: MonthSummary; direction: number 
           </section>
         </div>
       </div>
-      <p className="f-note mt-5 flex items-center gap-2 rounded-card border border-[#BFDBFE] bg-[#EFF6FF] px-4 py-3 text-[14px] font-medium text-ink">
+      <p className="f-note mt-5 flex items-center gap-2 rounded-card border border-(--c-bfdbfe) bg-(--c-eff6ff) px-4 py-3 text-[14px] font-medium text-ink">
         <Info className="size-4.5 shrink-0 text-brand" aria-hidden />
         {tf("note")}
       </p>
@@ -262,7 +262,7 @@ function MonthBody({ data, direction }: { data: MonthSummary; direction: number 
 function Amount({ n, pending, strong, last }: { n: number; pending?: boolean; strong?: boolean; last?: boolean }) {
   return (
     <td className={`px-3 py-3 text-right whitespace-nowrap tabular-nums ${strong ? "font-semibold text-ink" : "text-ink"} ${last ? "rounded-r-input" : ""}`}>
-      {pending && n ? <span className="rounded-md bg-[#FEF3C7] px-2 py-1 text-warning-text">{formatAmount(n)}</span> : formatAmount(n)}
+      {pending && n ? <span className="rounded-md bg-(--c-fef3c7) px-2 py-1 text-warning-text">{formatAmount(n)}</span> : formatAmount(n)}
     </td>
   );
 }
@@ -300,7 +300,7 @@ function Distribution({ data }: { data: MonthSummary }) {
         </li>
       </ul>
       {(d.pending_in > 0 || d.pending_out > 0) && <p className="mt-2 text-[12.5px] text-ink-2">{tf("pending", { inAmount: money(d.pending_in), outAmount: money(d.pending_out) })}</p>}
-      <p className="mt-3 flex gap-2 rounded-input bg-[#EFF6FF] px-3 py-2 text-[13px] text-ink">
+      <p className="mt-3 flex gap-2 rounded-input bg-(--c-eff6ff) px-3 py-2 text-[13px] text-ink">
         <Info className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />
         {tf("rule")}
       </p>

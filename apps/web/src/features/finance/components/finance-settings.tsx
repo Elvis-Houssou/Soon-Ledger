@@ -130,7 +130,7 @@ function SettingsForm({ settings }: { settings: FinanceSettings }) {
                 </label>
               ))}
             </div>
-            <div ref={example} className="rounded-input bg-[#EFF6FF] p-3 text-[12.5px] text-ink" aria-live="polite">
+            <div ref={example} className="rounded-input bg-(--c-eff6ff) p-3 text-[12.5px] text-ink" aria-live="polite">
               <p className="font-semibold text-brand">{tf("overflow.example")}</p>
               {cap === null ? (
                 <p className="mt-1">{tf("overflow.exampleNoCap", { amount: money(sample) })}</p>
@@ -181,7 +181,7 @@ function SettingsForm({ settings }: { settings: FinanceSettings }) {
 
       {settings.enabled && isAdmin && <OpeningCard />}
 
-      <footer className={`fs-foot fixed right-0 bottom-0 left-0 z-20 border-t bg-surface/95 px-6 py-3.5 backdrop-blur lg:left-[260px] ${dirty ? "border-[#BFDBFE] shadow-[0_-10px_30px_-18px_rgb(37_99_235/0.5)]" : "border-line"}`}>
+      <footer className={`fs-foot fixed right-0 bottom-0 left-0 z-20 border-t bg-surface/95 px-6 py-3.5 backdrop-blur lg:left-[260px] ${dirty ? "border-(--c-bfdbfe) shadow-[0_-10px_30px_-18px_rgb(37_99_235/0.5)]" : "border-line"}`}>
         <div className="mx-auto flex max-w-[1400px] flex-wrap items-center gap-x-5 gap-y-2">
           <p className="flex flex-1 items-center gap-2 text-[13px] text-ink-2">
             <Info className="size-4 shrink-0" aria-hidden />
@@ -217,7 +217,7 @@ function ModuleCard({ settings }: { settings: FinanceSettings }) {
   const on = settings.enabled;
   return (
     <section className="fs-card flex flex-wrap items-start gap-5 rounded-card border border-line bg-surface p-5" aria-labelledby="fs-module">
-      <span className="grid size-12 shrink-0 place-items-center rounded-card bg-[#EFF6FF] text-brand">
+      <span className="grid size-12 shrink-0 place-items-center rounded-card bg-(--c-eff6ff) text-brand">
         <Database className="size-6" aria-hidden />
       </span>
       <div className="min-w-64 flex-1">
@@ -239,10 +239,10 @@ function ModuleCard({ settings }: { settings: FinanceSettings }) {
               onChange={() => (setAccepted(false), setAsking(on ? "disable" : "enable"))}
               className="peer sr-only"
             />
-            <span className="block h-6 w-11 rounded-full bg-[#CBD5E1] transition-colors duration-200 peer-checked:bg-brand peer-focus-visible:ring-2 peer-focus-visible:ring-brand peer-focus-visible:ring-offset-2 peer-disabled:opacity-60" />
-            <span className={`absolute top-0.5 left-0.5 size-5 rounded-full bg-white shadow transition-transform duration-200 ease-out ${on ? "translate-x-5" : ""}`} />
+            <span className="block h-6 w-11 rounded-full bg-(--c-cbd5e1) transition-colors duration-200 peer-checked:bg-brand peer-focus-visible:ring-2 peer-focus-visible:ring-brand peer-focus-visible:ring-offset-2 peer-disabled:opacity-60" />
+            <span className={`absolute top-0.5 left-0.5 size-5 rounded-full bg-white shadow transition-[translate,scale,rotate] duration-200 ease-out ${on ? "translate-x-5" : ""}`} />
           </span>
-          <span className={`rounded-full px-2 py-0.5 text-[12.5px] font-semibold ${on ? "bg-[#ECFDF5] text-[#047857]" : "bg-surface-2 text-ink-2"}`}>{tf(on ? "on" : "off")}</span>
+          <span className={`rounded-full px-2 py-0.5 text-[12.5px] font-semibold ${on ? "bg-(--c-ecfdf5) text-(--c-047857)" : "bg-surface-2 text-ink-2"}`}>{tf(on ? "on" : "off")}</span>
         </label>
         {on && settings.terms_accepted_at && (
           <p className="flex items-center gap-2 text-ink-2">
@@ -358,7 +358,7 @@ function OpeningCard() {
                           value={values[m.user_id]?.[field] ?? ""}
                           placeholder="0"
                           onChange={(e) => set(m.user_id, field, e.target.value)}
-                          className={`h-9 w-full rounded-input border px-2.5 text-[14px] text-ink tabular-nums outline-none focus:border-brand focus:shadow-[0_0_0_3px_rgb(37_99_235/0.12)] ${field === "pending" && Number(values[m.user_id]?.pending) ? "border-[#FDE68A] bg-[#FFFBEB]" : "border-line bg-surface"}`}
+                          className={`h-9 w-full rounded-input border px-2.5 text-[14px] text-ink tabular-nums outline-none focus:border-brand focus:shadow-[0_0_0_3px_rgb(37_99_235/0.12)] ${field === "pending" && Number(values[m.user_id]?.pending) ? "border-(--c-fde68a) bg-(--c-fffbeb)" : "border-line bg-surface"}`}
                         />
                       )}
                     </td>

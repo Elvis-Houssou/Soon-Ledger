@@ -89,7 +89,7 @@ export function Segmented<T extends string>({
             tabIndex={active ? 0 : -1}
             onClick={() => onChange(it.value)}
             className={`seg-item relative z-10 flex h-10 items-center gap-2 rounded-button border px-4 text-[14.5px] font-medium transition-colors duration-200 ${
-              active ? "border-transparent text-white" : `${inactiveClassName} text-ink hover:bg-[#EFF6FF]`
+              active ? "border-transparent text-white" : `${inactiveClassName} text-ink hover:bg-(--c-eff6ff)`
             } ${itemClassName}`}
           >
             {it.icon}

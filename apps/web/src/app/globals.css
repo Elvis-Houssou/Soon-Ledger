@@ -32,6 +32,11 @@ html {
   font-size: var(--sl-body);
 }
 
+/* Champs natifs (date, heure), barres de défilement : suivent le thème. */
+[data-theme="dark"] {
+  color-scheme: dark;
+}
+
 body {
   background: var(--sl-bg);
   color: var(--sl-text);
@@ -54,9 +59,9 @@ body {
   }
 }
 
-/* Squelette de chargement : reflet très discret (#F1F5F9 → #E2E8F0), 1,2 s en boucle. */
+/* Squelette de chargement : reflet très discret (surface → bordure), 1,2 s en boucle. */
 .sl-shimmer {
-  background: linear-gradient(90deg, #f1f5f9 0%, #e2e8f0 50%, #f1f5f9 100%);
+  background: linear-gradient(90deg, var(--sl-surface-2) 0%, var(--sl-border) 50%, var(--sl-surface-2) 100%);
   background-size: 200% 100%;
   animation: sl-shimmer 1.2s linear infinite;
 }

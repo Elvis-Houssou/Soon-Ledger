@@ -74,7 +74,7 @@ export function BreachDetail({ breachId }: { breachId: string }) {
       </nav>
 
       <header className="b-head mb-5 flex flex-wrap items-start gap-4">
-        <span className="b-icon grid size-14 shrink-0 place-items-center rounded-card bg-[#EFF6FF] text-brand">
+        <span className="b-icon grid size-14 shrink-0 place-items-center rounded-card bg-(--c-eff6ff) text-brand">
           <Folder className="size-7" aria-hidden />
         </span>
         <div className="min-w-0 flex-1">
@@ -118,7 +118,7 @@ export function BreachDetail({ breachId }: { breachId: string }) {
           <Card icon={Layers} title={ta("rule")}>
             <div className="grid gap-4 sm:grid-cols-[auto_minmax(0,1fr)]">
               <div className="flex gap-2">
-                <span className="rounded-input bg-[#EFF6FF] px-3 py-2 text-center">
+                <span className="rounded-input bg-(--c-eff6ff) px-3 py-2 text-center">
                   <span className="block text-[12.5px] text-ink-2">{ta("category")}</span>
                   <span className="block text-[14.5px] font-semibold text-ink">{b.rule.category}</span>
                 </span>
@@ -138,7 +138,7 @@ export function BreachDetail({ breachId }: { breachId: string }) {
               {b.rule.amount ? (
                 <span className="flex items-center gap-2">
                   {ta("plannedConsequence")}
-                  <span className="rounded-md bg-[#EFF6FF] px-2 py-0.5 font-semibold text-[#1D4ED8]">
+                  <span className="rounded-md bg-(--c-eff6ff) px-2 py-0.5 font-semibold text-(--c-1d4ed8)">
                     <Money amount={b.rule.amount} />
                   </span>
                 </span>
@@ -148,7 +148,7 @@ export function BreachDetail({ breachId }: { breachId: string }) {
                 {ta("rulebookVersion", { n: b.rule.version_number })}
               </span>
             </div>
-            <p className="mt-3 flex items-start gap-2 rounded-input bg-[#FFFBEB] px-3 py-2 text-[13.5px] text-warning-text">
+            <p className="mt-3 flex items-start gap-2 rounded-input bg-(--c-fffbeb) px-3 py-2 text-[13.5px] text-warning-text">
               <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
               {ta("noRetroactivity")}
             </p>
@@ -205,7 +205,7 @@ function Justifications({ breach: b }: { breach: Breach }) {
               key={f.id}
               type="button"
               onClick={() => void openFile(orgId, f.id)}
-              className="mt-2 flex w-full items-center gap-3 rounded-input border border-line px-3 py-2 text-left transition-colors hover:border-[#BFDBFE] hover:bg-[#F8FBFF]"
+              className="mt-2 flex w-full items-center gap-3 rounded-input border border-line px-3 py-2 text-left transition-colors hover:border-(--c-bfdbfe) hover:bg-(--c-f8fbff)"
             >
               <Paperclip className="size-4 text-ink-2" aria-hidden />
               <span className="min-w-0 flex-1">
@@ -359,18 +359,18 @@ function Timeline({ breach: b }: { breach: Breach }) {
   return (
     <Card icon={Layers} title={ta("timeline")}>
       <div ref={root} className="relative">
-        <span className="t-line absolute top-2 bottom-2 left-[9px] w-0.5 origin-top bg-[#BFDBFE]" aria-hidden />
+        <span className="t-line absolute top-2 bottom-2 left-[9px] w-0.5 origin-top bg-(--c-bfdbfe)" aria-hidden />
         <ol className="space-y-4">
           {steps.map((s) => (
             <li key={s.key} className="relative grid gap-x-4 gap-y-0.5 pl-8 sm:grid-cols-[140px_150px_minmax(0,1fr)]">
-              <span className={`t-dot absolute top-0.5 left-0 grid size-5 place-items-center rounded-full ${s.done ? "bg-brand text-white" : "border-2 border-[#CBD5E1] bg-surface"}`} aria-hidden>
+              <span className={`t-dot absolute top-0.5 left-0 grid size-5 place-items-center rounded-full ${s.done ? "bg-brand text-white" : "border-2 border-(--c-cbd5e1) bg-surface"}`} aria-hidden>
                 {s.done && <Check className="size-3" strokeWidth={3} />}
               </span>
               <span className="t-text text-[14px] font-semibold text-ink">{s.label}</span>
               <span className="t-text text-[13px] text-ink-2">{s.at ? formatDateTime(s.at) : <span className="rounded-md bg-surface-2 px-2 py-0.5 text-[12px]">{ta("waiting")}</span>}</span>
               <span className="t-text text-[13.5px] text-ink">
                 {s.outcome && (
-                  <span className={`mr-2 inline-block rounded-md px-2 py-0.5 text-[12.5px] font-medium ${s.outcome === "none" ? "bg-surface-2 text-ink-2" : "bg-[#FFFBEB] text-warning-text"}`}>
+                  <span className={`mr-2 inline-block rounded-md px-2 py-0.5 text-[12.5px] font-medium ${s.outcome === "none" ? "bg-surface-2 text-ink-2" : "bg-(--c-fffbeb) text-warning-text"}`}>
                     <OutcomeLabel outcome={s.outcome} />
                   </span>
                 )}
@@ -423,13 +423,13 @@ function DecisionCard({ breach: b }: { breach: Breach }) {
         {ta("yourDecision")}
       </h2>
       {b.required_deciders && (
-        <p className="mt-3 flex items-center gap-2 rounded-input bg-[#EFF6FF] px-3 py-2.5 text-[14px] text-[#1E3A8A]">
+        <p className="mt-3 flex items-center gap-2 rounded-input bg-(--c-eff6ff) px-3 py-2.5 text-[14px] text-(--c-1e3a8a)">
           <Info className="size-4 shrink-0" aria-hidden />
           {ta("deciders", { done: b.decisions_count, total: b.required_deciders })}
         </p>
       )}
       {b.warning_first && (
-        <p className={`mt-3 flex items-start gap-2 rounded-input px-3 py-2.5 text-[14px] ${b.active_warning ? "bg-[#FFFBEB] text-warning-text" : "bg-[#F0FDF4] text-success-text"}`}>
+        <p className={`mt-3 flex items-start gap-2 rounded-input px-3 py-2.5 text-[14px] ${b.active_warning ? "bg-(--c-fffbeb) text-warning-text" : "bg-(--c-f0fdf4) text-success-text"}`}>
           <Check className="mt-0.5 size-4 shrink-0" aria-hidden />
           {ta(b.active_warning ? "activeWarning" : "noActiveWarning")}
         </p>
@@ -442,16 +442,16 @@ function DecisionCard({ breach: b }: { breach: Breach }) {
         <div className="space-y-2">
           {b.allowed_outcomes.map((o) => {
             const active = outcome === o;
-            const tone = o === "none" ? "border-[#CBD5E1] bg-bg" : "border-[#F59E0B] bg-[#FFFBEB]";
+            const tone = o === "none" ? "border-(--c-cbd5e1) bg-bg" : "border-(--c-f59e0b) bg-(--c-fffbeb)";
             return (
               <label
                 key={o}
                 data-outcome={o}
-                className={`flex cursor-pointer items-start gap-3 rounded-input border-2 px-3.5 py-3 transition-[border-color,background-color] duration-200 ${active ? tone : "border-line hover:border-[#CBD5E1]"}`}
+                className={`flex cursor-pointer items-start gap-3 rounded-input border-2 px-3.5 py-3 transition-[border-color,background-color] duration-200 ${active ? tone : "border-line hover:border-(--c-cbd5e1)"}`}
               >
                 <input type="radio" name="outcome" className="sr-only" checked={active} onChange={() => pick(o)} />
-                <span className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border-2 ${active ? (o === "none" ? "border-ink-2" : "border-[#D97706]") : "border-[#CBD5E1]"}`} aria-hidden>
-                  {active && <span className={`o-dot size-2.5 rounded-full ${o === "none" ? "bg-ink-2" : "bg-[#D97706]"}`} />}
+                <span className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border-2 ${active ? (o === "none" ? "border-ink-2" : "border-(--c-d97706)") : "border-(--c-cbd5e1)"}`} aria-hidden>
+                  {active && <span className={`o-dot size-2.5 rounded-full ${o === "none" ? "bg-ink-2" : "bg-(--c-d97706)"}`} />}
                 </span>
                 <span>
                   <span className={`block text-[15px] font-semibold ${active && o !== "none" ? "text-warning-text" : "text-ink"}`}>
@@ -520,7 +520,7 @@ function OutcomeCard({ breach: b }: { breach: Breach }) {
       </h2>
       {final ? (
         <div className="mt-3">
-          <span className={`inline-flex h-8 items-center rounded-full px-3 text-[14px] font-semibold ${b.outcome && b.outcome !== "none" ? "bg-[#FFFBEB] text-warning-text" : "bg-surface-2 text-ink-2"}`}>
+          <span className={`inline-flex h-8 items-center rounded-full px-3 text-[14px] font-semibold ${b.outcome && b.outcome !== "none" ? "bg-(--c-fffbeb) text-warning-text" : "bg-surface-2 text-ink-2"}`}>
             <OutcomeLabel outcome={b.outcome ?? "none"} />
             {b.amount ? (
               <span className="ml-1.5 font-normal">

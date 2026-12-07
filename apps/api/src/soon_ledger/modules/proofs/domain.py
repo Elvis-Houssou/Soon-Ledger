@@ -11,6 +11,12 @@ class ProofKind(StrEnum):
     FILE = "file"
     TEXT = "text"
     CHECKLIST = "checklist"
+    VIDEO = "video"
+    AUDIO = "audio"
+
+
+# Types déposés comme fichier, avec le préfixe MIME exigé (None : tout type accepté).
+FILE_KINDS = {ProofKind.FILE: None, ProofKind.VIDEO: "video/", ProofKind.AUDIO: "audio/"}
 
 
 class GroupLogic(StrEnum):
@@ -114,8 +120,18 @@ def content_problem(
         return "Indiquez un lien commençant par https://."
     if kind is ProofKind.TEXT and not (text and text.strip()):
         return "Le texte de la preuve est vide."
-    if kind is ProofKind.FILE and file_id is None:
+    if kind in FILE_KINDS and file_id is None:
         return "Ajoutez un fichier."
     if kind is ProofKind.CHECKLIST and set(checked) != set(items):
         return "Cochez tous les éléments de la liste."
+    return None
+
+
+def media_problem(kind: ProofKind, content_type: str) -> str | None:
+    """Une preuve vidéo exige une vidéo, une preuve audio un enregistrement audio."""
+    prefix = FILE_KINDS.get(kind)
+    if prefix and not content_type.startswith(prefix):
+        return (
+            "Ajoutez une vidéo." if kind is ProofKind.VIDEO else "Ajoutez un enregistrement audio."
+        )
     return None

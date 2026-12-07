@@ -27,7 +27,13 @@
     "money": "{amount} FCFA",
     "currency": "FCFA",
     "yes": "Oui",
-    "no": "Non"
+    "no": "Non",
+    "theme": "Thème",
+    "themes": {
+      "light": "Clair",
+      "dark": "Sombre",
+      "system": "Système"
+    }
   },
   "labels": {
     "status": {
@@ -90,6 +96,8 @@
     "kind": {
       "link": "Lien",
       "file": "Fichier",
+      "video": "Vidéo",
+      "audio": "Audio",
       "text": "Texte",
       "checklist": "Checklist"
     },
@@ -807,13 +815,21 @@
     "textPlaceholder": "Rédigez la preuve…",
     "textFor": "Texte pour {label}",
     "validateChecklist": "Valider la checklist",
-    "tooBig": "Le fichier dépasse 10 Mo.",
+    "tooBig": "Le fichier dépasse {mb} Mo.",
     "notSaved": "La preuve n'a pas été enregistrée. Réessayez.",
     "dropFor": "Déposer le fichier pour {label}",
     "retryFile": "{name} — réessayer",
     "dropOrBrowse": "Déposer le fichier ou <browse>parcourir</browse>",
     "ofRequirements": "sur {count, plural, one {# exigence remplie} other {# exigences remplies}}",
-    "requirementsMet": "Exigences remplies"
+    "requirementsMet": "Exigences remplies",
+    "dropOrBrowse_video": "Déposer la vidéo ou <browse>parcourir</browse>",
+    "dropOrBrowse_audio": "Déposer l'audio ou <browse>parcourir</browse>",
+    "record": "Enregistrer au micro",
+    "stopRecording": "Arrêter et envoyer",
+    "recording": "Enregistrement {time}",
+    "micDenied": "Micro inaccessible : autorisez-le dans le navigateur.",
+    "recordingName": "enregistrement",
+    "play": "Lire"
   },
   "alt": {
     "errLabel": "Donnez un intitulé à la preuve proposée.",
@@ -1568,7 +1584,8 @@
       "changes_requested": "{actor} demande des corrections sur « {title} »",
       "task_validated": "{actor} a validé « {title} »",
       "breach_reported": "Un manquement vous concerne : « {title} »",
-      "breach_decided": "Décision rendue sur « {title} »"
+      "breach_decided": "Décision rendue sur « {title} »",
+      "meeting_reminder": "Rappel : « {title} » commence bientôt"
     }
   },
   "dashboard": {
@@ -1744,7 +1761,8 @@
       "finance": "Finance",
       "membership": "Membres",
       "invitation": "Invitations",
-      "organization": "Organisation"
+      "organization": "Organisation",
+      "meeting": "Réunions"
     },
     "objectType": {
       "task": "Tâche",
@@ -1758,7 +1776,9 @@
       "finance_settings": "Réglages financiers",
       "membership": "Membre",
       "invitation": "Invitation",
-      "organization": "Organisation"
+      "organization": "Organisation",
+      "meeting": "Réunion",
+      "meeting_recap": "Récapitulatif de réunion"
     },
     "actions": {
       "task_created": "Tâche créée",
@@ -1798,7 +1818,12 @@
       "invitation_accepted": "Invitation acceptée",
       "invitation_revoked": "Invitation révoquée",
       "organization_created": "Organisation créée",
-      "organization_updated": "Paramètres modifiés"
+      "organization_updated": "Paramètres modifiés",
+      "meeting_created": "Réunion planifiée",
+      "meeting_updated": "Réunion modifiée",
+      "meeting_recap_created": "Récapitulatif publié",
+      "meeting_recap_updated": "Récapitulatif modifié",
+      "meeting_recap_deleted": "Récapitulatif supprimé"
     },
     "fields": {
       "title": "Titre",

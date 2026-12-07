@@ -34,7 +34,8 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
   const items = navItems(slug, t, finance);
   // Les autres onglets des paramètres (sauf Membres, entrée dédiée) allument « Paramètres ».
   const activeHref =
-    items.findLast((i) => pathname === i.href || pathname.startsWith(`${i.href}/`))?.href ??
+    // La vue d'ensemble (/slug) préfixe toutes les pages : elle ne s'allume que sur son adresse exacte.
+    items.findLast((i) => pathname === i.href || (i.href !== `/${slug}` && pathname.startsWith(`${i.href}/`)))?.href ??
     (pathname.startsWith(`/${slug}/settings/`) ? `/${slug}/settings/general` : undefined);
 
   // Le repère bleu glisse vers l'entrée active : on voit d'où l'on vient et où l'on va.
@@ -53,7 +54,8 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
         ease: "power3.inOut",
       });
     },
-    { scope: root, dependencies: [activeHref] },
+    // finance : l'entrée Finance arrive après chargement et décale celles du dessous.
+    { scope: root, dependencies: [activeHref, finance] },
   );
 
   // Ouverture unique : les entrées de navigation arrivent en cascade.

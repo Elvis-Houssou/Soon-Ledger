@@ -1,6 +1,6 @@
 # Mise en ligne (pilote Émetis)
 
-Architecture : **Vercel** (site Next.js) → relais `/api/*` → **Render** (API FastAPI + traitements planifiés) → **Neon** (PostgreSQL). Fichiers de preuve sur **Cloudflare R2**, e-mails par **Brevo** (provisoire, en attendant un domaine).
+Architecture : **Vercel** (site Next.js) → relais `/api/*` → **Render**, offre gratuite (API FastAPI) → **Neon** (PostgreSQL). Traitements planifiés : l'API envoie elle-même les e-mails en attente, **GitHub Actions** lance les rappels d'échéance. Fichiers de preuve sur **Cloudflare R2**, e-mails par **Brevo** (provisoire, en attendant un domaine).
 
 Les étapes marquées **Vous** demandent un compte ou une clé : elles ne peuvent pas être faites à votre place. Aucune valeur secrète ne va dans le dépôt : elles se saisissent dans les tableaux de bord.
 
@@ -28,23 +28,22 @@ Les migrations s'exécutent au démarrage de l'API et donnent leurs droits à `s
 2. Notez : `S3_ENDPOINT` (`https://<id-compte>.r2.cloudflarestorage.com`), `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`.
 3. CORS du seau (le navigateur envoie les preuves directement à R2) : origine = l'adresse Vercel, méthodes `PUT`, `GET`, `HEAD`, en-têtes `*`. Le script `apps/api/scripts/create_bucket.py`, lancé avec les variables de production, pose la même règle.
 
-## 3. API et traitements planifiés — Render (Vous, puis automatique)
+## 3. API — Render, offre gratuite (Vous, puis automatique)
 
-1. Sur Render : **New → Blueprint**, choisissez le dépôt GitHub et la branche ; Render lit `render.yaml` et crée :
-   - `soon-ledger-api` (service web, offre *starter* : il ne s'endort pas) ;
-   - `soon-ledger-deadlines` (chaque jour à 6 h UTC) ;
-   - `soon-ledger-send-outbox` (chaque minute).
-2. Remplissez le groupe de variables **soon-ledger-api** :
+1. Sur Render : **New → Blueprint**, choisissez le dépôt GitHub, branche `main` ; Render lit `render.yaml` et crée le service web `soon-ledger-api` (offre *free*).
+2. Saisissez les variables demandées :
 
 | Variable | Valeur |
 |---|---|
 | `DATABASE_URL`, `MIGRATION_DATABASE_URL` | Étape 1 |
 | `JWT_SIGNING_KEY` | Chaîne aléatoire (commande ci-dessous) |
 | `TOTP_ENCRYPTION_KEY` | Chaîne aléatoire, **différente** ; ne plus jamais la changer |
-| `WEB_ORIGIN` | `https://<projet>.vercel.app` (étape 4 ; mettez une valeur provisoire puis corrigez) |
-| `SMTP_USERNAME`, `SMTP_PASSWORD`, `MAIL_FROM` | Brevo, voir `apps/api/.env.example` |
+| `WEB_ORIGIN` | `https://<projet>.vercel.app` |
+| `SMTP_USERNAME`, `SMTP_PASSWORD`, `MAIL_FROM` | Brevo, voir `.env.example` |
 | `S3_*` | Étape 2 |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Étape 5 (facultatif au premier déploiement) |
+
+`JOBS_TOKEN` est généré par Render et `OUTBOX_LOOP_SECONDS` vaut 60 : rien à saisir.
 
 Chaîne aléatoire, dans PowerShell 5.1 :
 ```powershell
@@ -52,6 +51,15 @@ $b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create
 ```
 
 3. Vérifiez : `https://soon-ledger-api.onrender.com/api/v1/health` répond `{"status": "ok"}`. En production, l'API refuse de démarrer si une clé de développement est restée.
+
+### Rappels d'échéance — GitHub Actions (Vous)
+
+L'offre gratuite de Render n'a pas de tâches planifiées. Le workflow `.github/workflows/jobs.yml` appelle l'API chaque jour à 6 h UTC.
+1. Sur Render, ouvrez le service → **Environment** et copiez la valeur de `JOBS_TOKEN`.
+2. Sur GitHub, dépôt → **Settings → Secrets and variables → Actions → New repository secret** :
+   - `API_URL` = `https://soon-ledger-api.onrender.com` ;
+   - `JOBS_TOKEN` = la valeur copiée.
+3. Onglet **Actions → Traitements planifiés → Run workflow** pour tester : l'étape doit finir en vert avec `"job":"deadlines"`.
 
 ## 4. Site — Vercel (Vous)
 
@@ -74,11 +82,12 @@ Dans Google Cloud Console, client OAuth « Application Web » :
 1. Ouvrez le site, créez l'organisation Émetis : le premier compte est Admin.
 2. L'Admin active la double vérification (écran imposé), note ses codes de secours.
 3. Paramètres → Général : fuseau, jours ouvrés, jours fériés de l'année.
-4. Invitez les membres ; vérifiez qu'un e-mail d'invitation arrive (outbox envoyée chaque minute).
+4. Invitez les membres ; vérifiez qu'un e-mail d'invitation arrive (envoyé dans la minute par l'API).
 
 ## Points d'attention
 
-- **Coûts** : l'offre *starter* de Render et les tâches planifiées sont payantes ; l'offre gratuite de Vercel est réservée à un usage non commercial. À trancher avant le pilote.
+- **Render gratuit** : l'API s'endort après 15 min sans requête ; le premier accès suivant prend environ une minute. Les e-mails partent tant qu'elle est éveillée (ils sont créés par une action, qui la réveille). Passer à l'offre payante supprime l'attente.
+- **Vercel** : l'offre gratuite est réservée à un usage non commercial.
 - **Clé 2FA** : changer `TOTP_ENCRYPTION_KEY` rend toutes les doubles vérifications inutilisables.
 - **Limites de connexion** : calculées sur l'IP réelle transmise par Vercel (`--proxy-headers`).
 - **Sauvegardes** : Neon garde un historique de restauration ; vérifiez sa durée dans l'offre choisie.

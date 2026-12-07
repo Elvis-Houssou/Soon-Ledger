@@ -38,6 +38,12 @@ class Settings(BaseSettings):
     totp_encryption_key: SecretStr = SecretStr("dev-only-totp-key-change-me")
     require_admin_2fa: bool = True
 
+    # Hébergement sans cron (Render gratuit) : l'API envoie elle-même les e-mails en attente toutes
+    # les N secondes tant qu'elle est éveillée (0 = désactivé, le cron de l'hébergeur s'en charge),
+    # et un planificateur externe lance les autres traitements par POST /api/v1/jobs/{nom}.
+    outbox_loop_seconds: int = 0
+    jobs_token: SecretStr | None = None
+
     google_client_id: str | None = None
     google_client_secret: SecretStr | None = None
 

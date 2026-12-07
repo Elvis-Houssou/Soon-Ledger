@@ -1,8 +1,13 @@
-from collections.abc import Awaitable, Callable
+import asyncio
+import logging
+import secrets
+from collections.abc import AsyncIterator, Awaitable, Callable
+from contextlib import asynccontextmanager, suppress
 
-from fastapi import FastAPI, Request, Response
+from fastapi import FastAPI, Header, Request, Response
 from fastapi.responses import JSONResponse
 
+from soon_ledger import jobs
 from soon_ledger.core.config import get_settings
 from soon_ledger.core.errors import install_error_handlers
 from soon_ledger.modules.accountability.router import router as accountability_router
@@ -18,6 +23,36 @@ from soon_ledger.modules.rulebook.router import router as rulebook_router
 from soon_ledger.modules.work.router import router as work_router
 
 SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
+log = logging.getLogger("soon_ledger.outbox")
+
+
+async def _outbox_loop(seconds: int) -> None:
+    """Envoi des e-mails en attente tant que l'instance tourne (hébergement sans cron)."""
+    while True:
+        try:
+            await jobs.run("send_outbox")
+        except Exception:
+            log.exception("boucle d'envoi des e-mails : échec, nouvel essai au prochain passage")
+        await asyncio.sleep(seconds)
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    seconds = get_settings().outbox_loop_seconds
+    task = asyncio.create_task(_outbox_loop(seconds)) if seconds > 0 else None
+    yield
+    if task:
+        task.cancel()
+        with suppress(asyncio.CancelledError):
+            await task
+
+
+def _problem(status: int, code: str) -> JSONResponse:
+    return JSONResponse(
+        status_code=status,
+        media_type="application/problem+json",
+        content={"title": code, "status": status, "code": code},
+    )
 
 
 def create_app() -> FastAPI:
@@ -27,6 +62,7 @@ def create_app() -> FastAPI:
         openapi_url="/api/v1/openapi.json",
         docs_url="/api/v1/docs",
         redoc_url=None,
+        lifespan=lifespan,
     )
     install_error_handlers(app)
 
@@ -54,6 +90,17 @@ def create_app() -> FastAPI:
     @app.get("/api/v1/health", tags=["system"])
     async def health() -> dict[str, str]:
         return {"status": "ok"}
+
+    @app.post("/api/v1/jobs/{name}", tags=["system"], include_in_schema=False)
+    async def run_job(name: str, authorization: str = Header(default="")) -> Response:
+        """Lance un traitement planifié depuis un planificateur externe (GitHub Actions)."""
+        token = get_settings().jobs_token
+        # Sans jeton configuré, la route n'existe pas.
+        if token is None or name not in jobs.JOBS:
+            return _problem(404, "NOT_FOUND")
+        if not secrets.compare_digest(authorization, f"Bearer {token.get_secret_value()}"):
+            return _problem(401, "JOB_TOKEN_INVALID")
+        return JSONResponse({"job": name, "processed": await jobs.run(name)})
 
     app.include_router(auth_router)
     app.include_router(organizations_router)

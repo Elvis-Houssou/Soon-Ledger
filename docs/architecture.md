@@ -213,7 +213,7 @@ apps/web/
 
 ## 7. Traitements planifiés et e-mails
 
-- Pas de file d'attente ni de Redis au MVP : le **cron de l'hébergeur** lance des commandes Python (`python -m soon_ledger.jobs detect_overdue`, etc.).
+- Pas de file d'attente ni de Redis au MVP : le **cron de l'hébergeur** lance des commandes Python (`python -m soon_ledger.jobs detect_overdue`, etc.). Sur une offre sans cron (Render gratuit), l'API envoie elle-même l'outbox (`OUTBOX_LOOP_SECONDS`) et GitHub Actions appelle `POST /api/v1/jobs/{nom}` avec `JOBS_TOKEN`.
 - Chaque job est **idempotent** (relançable sans doublon) et journalisé.
 - **Outbox** : un e-mail est d'abord écrit en base dans la même transaction que l'action, puis envoyé par `send_outbox`. Aucun e-mail perdu si Resend est indisponible ; aucun e-mail envoyé si l'action échoue.
 - Jobs : `detect_overdue` (suggère des manquements de retard, ne décide jamais), `deadlines` (J-1, délai de justification dépassé → « À examiner »), `send_outbox`, `close_month` (instantané financier).

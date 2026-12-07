@@ -1,12 +1,29 @@
-# Blueprint Render : API FastAPI + traitements planifiés (docs/deploiement.md).
+# Blueprint Render, offre gratuite : l'API seule (docs/deploiement.md).
+# L'offre gratuite n'a pas de tâches planifiées : l'API envoie elle-même les e-mails en attente
+# (OUTBOX_LOOP_SECONDS) et GitHub Actions lance les rappels d'échéance (.github/workflows/jobs.yml).
 # Les valeurs « sync: false » sont saisies dans le tableau de bord Render, jamais ici.
-envVarGroups:
-  - name: soon-ledger-api
+services:
+  - type: web
+    name: soon-ledger-api
+    runtime: python
+    rootDir: apps/api
+    plan: free # s'endort après 15 min sans requête ; premier accès ensuite : environ 1 min
+    region: frankfurt
+    buildCommand: pip install uv && uv sync --frozen --no-dev
+    # Migrations au démarrage : une seule instance au MVP.
+    # --proxy-headers : l'IP du client (limites de connexion) vient de X-Forwarded-For, que Vercel réécrit.
+    # shortcut: une requête envoyée directement à l'URL Render peut falsifier cet en-tête ; restreindre --forwarded-allow-ips si un abus apparaît.
+    startCommand: uv run --no-dev alembic upgrade head && uv run --no-dev uvicorn soon_ledger.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips "*"
+    healthCheckPath: /api/v1/health
     envVars:
       - key: ENVIRONMENT
         value: production
       - key: PYTHON_VERSION
         value: "3.13.1"
+      - key: OUTBOX_LOOP_SECONDS # envoi des e-mails en attente chaque minute, tant que l'API est éveillée
+        value: "60"
+      - key: JOBS_TOKEN # même valeur dans les secrets GitHub du dépôt
+        generateValue: true
       - key: DATABASE_URL # rôle soon_app (soumis au RLS), pilote postgresql+asyncpg
         sync: false
       - key: MIGRATION_DATABASE_URL # rôle propriétaire, pilote postgresql+psycopg
@@ -41,43 +58,3 @@ envVarGroups:
         sync: false
       - key: GOOGLE_CLIENT_SECRET
         sync: false
-
-services:
-  - type: web
-    name: soon-ledger-api
-    runtime: python
-    rootDir: apps/api
-    plan: starter # une instance qui ne s'endort pas ; « free » s'endort après 15 min sans requête
-    region: frankfurt
-    buildCommand: pip install uv && uv sync --frozen --no-dev
-    # Migrations au démarrage : une seule instance au MVP.
-    # --proxy-headers : l'IP du client (limites de connexion) vient de X-Forwarded-For, que Vercel réécrit.
-    # shortcut: une requête envoyée directement à l'URL Render peut falsifier cet en-tête ; restreindre --forwarded-allow-ips si un abus apparaît.
-    startCommand: uv run --no-dev alembic upgrade head && uv run --no-dev uvicorn soon_ledger.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips "*"
-    healthCheckPath: /api/v1/health
-    envVars:
-      - fromGroup: soon-ledger-api
-
-  # Échéances (J-1, délais de justification dépassés) : chaque jour à 6 h UTC (7 h à Cotonou).
-  - type: cron
-    name: soon-ledger-deadlines
-    runtime: python
-    rootDir: apps/api
-    region: frankfurt
-    schedule: "0 6 * * *"
-    buildCommand: pip install uv && uv sync --frozen --no-dev
-    startCommand: uv run --no-dev python -m soon_ledger.jobs deadlines
-    envVars:
-      - fromGroup: soon-ledger-api
-
-  # Envoi des e-mails en attente (outbox) : chaque minute.
-  - type: cron
-    name: soon-ledger-send-outbox
-    runtime: python
-    rootDir: apps/api
-    region: frankfurt
-    schedule: "* * * * *"
-    buildCommand: pip install uv && uv sync --frozen --no-dev
-    startCommand: uv run --no-dev python -m soon_ledger.jobs send_outbox
-    envVars:
-      - fromGroup: soon-ledger-api

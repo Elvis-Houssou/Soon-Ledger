@@ -6,17 +6,19 @@ Les étapes marquées **Vous** demandent un compte ou une clé : elles ne peuven
 
 ## 1. Base de données — Neon (Vous)
 
-1. Créez un projet Neon, région **AWS Europe (Frankfurt)** (proche de Render Frankfurt), base `soon_ledger`.
+1. Créez un projet Neon, région **AWS Europe Central 1 (Frankfurt)** (proche de Render Frankfurt). Gardez la base créée par défaut, `neondb`.
 2. Dans **SQL Editor**, créez le rôle de l'API (sans contournement du RLS) en choisissant un mot de passe long :
    ```sql
    CREATE ROLE soon_app LOGIN PASSWORD '<mot de passe long>' NOSUPERUSER NOBYPASSRLS;
-   GRANT CONNECT ON DATABASE soon_ledger TO soon_app;
+   GRANT CONNECT ON DATABASE neondb TO soon_app;
    SELECT rolname, rolbypassrls FROM pg_roles WHERE rolname = 'soon_app';  -- doit afficher false
    ```
 3. Notez deux chaînes de connexion, **sans** le suffixe `-pooler` dans l'hôte (le pooler casse les requêtes préparées d'asyncpg) :
-   - `MIGRATION_DATABASE_URL` = rôle propriétaire : `postgresql+psycopg://<propriétaire>:<mdp>@<hôte>/soon_ledger?sslmode=require`
-   - `DATABASE_URL` = rôle `soon_app` : `postgresql+asyncpg://soon_app:<mdp>@<hôte>/soon_ledger?ssl=require`
+   - `MIGRATION_DATABASE_URL` = rôle propriétaire : `postgresql+psycopg://<propriétaire>:<mdp>@<hôte>/neondb?sslmode=require`
+   - `DATABASE_URL` = rôle `soon_app` : `postgresql+asyncpg://soon_app:<mdp>@<hôte>/neondb?ssl=require`
      (asyncpg veut `ssl=require`, pas `sslmode`).
+
+Ne créez pas `soon_app` depuis l'onglet Roles de la console : un rôle créé là y reçoit des droits étendus (`neon_superuser`) ; le RLS doit s'appliquer à lui.
 
 Les migrations s'exécutent au démarrage de l'API et donnent leurs droits à `soon_app`.
 

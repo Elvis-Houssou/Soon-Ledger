@@ -8,33 +8,49 @@ import { useFinanceSettings } from "@/features/finance/queries";
 import { useWorkspace } from "./workspace";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 
-/** Seuls les modules livrés apparaissent ; les suivants s'ajoutent sprint après sprint. */
-function navItems(slug: string, t: (key: string) => string, finance: boolean) {
+type Item = { href: string; label: string; icon: typeof LayoutDashboard };
+
+/** Entrées regroupées en sections : travail courant, règles et suivi, organisation. */
+function navGroups(slug: string, t: (key: string) => string, finance: boolean): { title: string; items: Item[] }[] {
   return [
-    { href: `/${slug}`, label: t("overview"), icon: LayoutDashboard },
-    { href: `/${slug}/tasks`, label: t("tasks"), icon: SquareCheckBig },
-    { href: `/${slug}/projects`, label: t("projects"), icon: Folder },
-    { href: `/${slug}/reviews`, label: t("reviews"), icon: ClipboardCheck },
-    { href: `/${slug}/meetings`, label: t("meetings"), icon: CalendarDays },
-    { href: `/${slug}/accountability`, label: t("accountability"), icon: ShieldCheck },
-    { href: `/${slug}/rulebook`, label: t("rulebook"), icon: BookOpen },
-    { href: `/${slug}/audit`, label: t("audit"), icon: ScrollText },
-    // Le module financier n'apparaît que s'il est activé (désactivé par défaut).
-    ...(finance ? [{ href: `/${slug}/finance`, label: t("finance"), icon: Database }] : []),
-    { href: `/${slug}/settings/members`, label: t("members"), icon: Users },
-    { href: `/${slug}/settings/general`, label: t("settings"), icon: Settings },
+    {
+      title: t("groups.work"),
+      items: [
+        { href: `/${slug}`, label: t("overview"), icon: LayoutDashboard },
+        { href: `/${slug}/tasks`, label: t("tasks"), icon: SquareCheckBig },
+        { href: `/${slug}/projects`, label: t("projects"), icon: Folder },
+        { href: `/${slug}/reviews`, label: t("reviews"), icon: ClipboardCheck },
+        { href: `/${slug}/meetings`, label: t("meetings"), icon: CalendarDays },
+      ],
+    },
+    {
+      title: t("groups.rules"),
+      items: [
+        { href: `/${slug}/accountability`, label: t("accountability"), icon: ShieldCheck },
+        { href: `/${slug}/rulebook`, label: t("rulebook"), icon: BookOpen },
+        // Le module financier n'apparaît qu'une fois activé dans Paramètres › Finance.
+        ...(finance ? [{ href: `/${slug}/finance`, label: t("finance"), icon: Database }] : []),
+        { href: `/${slug}/audit`, label: t("audit"), icon: ScrollText },
+      ],
+    },
+    {
+      title: t("groups.org"),
+      items: [
+        { href: `/${slug}/settings/members`, label: t("members"), icon: Users },
+        { href: `/${slug}/settings/general`, label: t("settings"), icon: Settings },
+      ],
+    },
   ];
 }
 
 export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { slug, orgId, membership } = useWorkspace();
+  const { slug, orgId } = useWorkspace();
   const t = useTranslations("nav");
-  // Activé : visible de tous. Désactivé : seuls Admin et Décideurs le voient (l'Admin peut l'activer depuis la page).
-  const privileged = membership.roles.some((r) => r === "admin" || r === "decider");
-  const finance = (useFinanceSettings(orgId).data?.enabled ?? false) || privileged;
+  const finance = useFinanceSettings(orgId).data?.enabled ?? false;
   const pathname = usePathname();
   const root = useRef<HTMLDivElement>(null);
-  const items = navItems(slug, t, finance);
+  const groups = navGroups(slug, t, finance);
+  const items = groups.flatMap((g) => g.items);
   // Les autres onglets des paramètres (sauf Membres, entrée dédiée) allument « Paramètres ».
   const activeHref =
     // La vue d'ensemble (/slug) préfixe toutes les pages : elle ne s'allume que sur son adresse exacte.
@@ -105,7 +121,7 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
         aria-label={t("main")}
         className="panel fixed inset-y-0 left-0 z-40 flex w-[260px] flex-col bg-navy px-3 py-6 text-[#CBD5E1]"
       >
-        <div className="mb-8 flex items-center justify-between px-3">
+        <div className="mb-6 flex items-center justify-between px-3">
           <Link href={`/${slug}`} aria-label={t("homeLabel")}>
             {/* eslint-disable-next-line @next/next/no-img-element -- PNG du kit, déjà dimensionné */}
             <img src="/logo-inverse.png" alt="" width={1427} height={364} className="h-8 w-auto" />
@@ -115,25 +131,31 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
           </button>
         </div>
 
-        <ul className="relative flex-1 space-y-1">
+        {/* La liste défile si l'écran est bas : l'organisation reste toujours visible en dessous. */}
+        <ul className="relative -mr-1 min-h-0 flex-1 space-y-0.5 overflow-y-auto pr-1 [scrollbar-color:#273449_transparent] [scrollbar-width:thin]">
           <span aria-hidden className="indicator invisible absolute inset-x-0 top-0 rounded-button bg-brand shadow-[0_6px_20px_-6px_rgb(37_99_235/0.7)]" />
-          {items.map(({ href, label, icon: Icon }) => {
-            const active = href === activeHref;
-            return (
-              <li key={href} data-href={href} className="nav-item relative">
-                <Link
-                  href={href}
-                  aria-current={active ? "page" : undefined}
-                  className={`flex h-11 items-center gap-3 rounded-button px-3 text-[14.5px] font-medium transition-colors duration-200 ${
-                    active ? "text-white" : "hover:bg-[#1A2333] hover:text-white"
-                  }`}
-                >
-                  <Icon className="size-[18px]" aria-hidden />
-                  {label}
-                </Link>
-              </li>
-            );
-          })}
+          {groups.map((group, g) => [
+            <li key={group.title} role="presentation" className={`nav-item px-3 pb-1 text-[11.5px] font-semibold tracking-[0.08em] text-[#64748B] uppercase ${g ? "pt-4" : ""}`}>
+              {group.title}
+            </li>,
+            ...group.items.map(({ href, label, icon: Icon }) => {
+              const active = href === activeHref;
+              return (
+                <li key={href} data-href={href} className="nav-item relative">
+                  <Link
+                    href={href}
+                    aria-current={active ? "page" : undefined}
+                    className={`flex h-10 items-center gap-3 rounded-button px-3 text-[14.5px] font-medium transition-colors duration-200 ${
+                      active ? "text-white" : "hover:bg-[#1A2333] hover:text-white"
+                    }`}
+                  >
+                    <Icon className="size-[18px]" aria-hidden />
+                    {label}
+                  </Link>
+                </li>
+              );
+            }),
+          ])}
         </ul>
 
         <OrganizationSwitcher />

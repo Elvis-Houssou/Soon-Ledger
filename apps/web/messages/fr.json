@@ -265,7 +265,12 @@
     "settings": "Paramètres",
     "finance": "Finance",
     "audit": "Journal d'audit",
-    "meetings": "Réunions"
+    "meetings": "Réunions",
+    "groups": {
+      "work": "Travail",
+      "rules": "Règles et suivi",
+      "org": "Organisation"
+    }
   },
   "user": {
     "logout": "Se déconnecter",

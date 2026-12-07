@@ -265,7 +265,12 @@
     "settings": "Settings",
     "finance": "Finance",
     "audit": "Audit log",
-    "meetings": "Meetings"
+    "meetings": "Meetings",
+    "groups": {
+      "work": "Work",
+      "rules": "Rules and tracking",
+      "org": "Organization"
+    }
   },
   "user": {
     "logout": "Sign out",

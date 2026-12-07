@@ -3,7 +3,7 @@
 **SOON LEDGER** : SaaS B2B de suivi des engagements, des preuves de travail et de la responsabilisation au sein des organisations (tâches, preuves ET/OU, revues, règlement versionné, manquements, décisions humaines, module financier optionnel).
 
 ## État
-Architecture validée le 2 décembre 2026. Sprint 0 (fondations) à venir.
+Sprints 0 à 6 livrés (7 décembre 2026). Sprint 7 : mise en ligne préparée pour le pilote Émetis, voir [docs/deploiement.md](docs/deploiement.md).
 
 ## Stack
 - `apps/web` : Next.js + TypeScript, Tailwind, shadcn/ui, Motion (PWA)

@@ -341,6 +341,7 @@ class OrganizationRules:
     working_days: tuple[int, ...]
     finance_enabled: bool
     finance_terms_accepted_at: datetime | None = None
+    holidays: frozenset[date] = frozenset()
 
 
 async def organization_rules(session: AsyncSession, org_id: UUID) -> OrganizationRules:
@@ -348,7 +349,11 @@ async def organization_rules(session: AsyncSession, org_id: UUID) -> Organizatio
     if org is None:
         raise NotFound("ORGANIZATION_NOT_FOUND", "Organisation introuvable.")
     return OrganizationRules(
-        org.timezone, tuple(org.working_days), org.finance_enabled, org.finance_terms_accepted_at
+        org.timezone,
+        tuple(org.working_days),
+        org.finance_enabled,
+        org.finance_terms_accepted_at,
+        frozenset(org.holidays),
     )
 
 
@@ -412,3 +417,46 @@ async def set_finance_enabled(session: AsyncSession, ctx: RequestContext, enable
         before={"finance_enabled": before},
         after={"finance_enabled": enabled},
     )
+
+
+def _plain(value: object) -> object:
+    return (
+        [v.isoformat() if isinstance(v, date) else v for v in value]
+        if isinstance(value, list)
+        else value
+    )
+
+
+async def update_settings(
+    session: AsyncSession, ctx: RequestContext, changes: dict[str, object]
+) -> Organization:
+    """Paramètres généraux (Admin) : nom, fuseau, devise, jours ouvrés, jours fériés."""
+    ctx.require_any(Role.ADMIN.value)
+    org = await repo.get_organization(session, ctx.organization_id)
+    if org is None:
+        raise NotFound("ORGANIZATION_NOT_FOUND", "Organisation introuvable.")
+    before, after = {}, {}
+    for field, value in changes.items():
+        old = getattr(org, field)
+        if old != value:
+            # Dates en texte ISO : le JSONB de l'audit et son empreinte restent identiques.
+            before[field], after[field] = _plain(old), _plain(value)
+            setattr(org, field, value)
+    if after:
+        await session.flush()
+        await audit.record(
+            session,
+            organization_id=org.id,
+            actor_user_id=ctx.user_id,
+            action="organization.updated",
+            object_type="organization",
+            object_id=org.id,
+            before=before,
+            after=after,
+        )
+    return org
+
+
+async def member_names(session: AsyncSession, org_id: UUID) -> dict[UUID, str]:
+    """Nom de chaque membre, actif ou non (auteurs du journal d'audit)."""
+    return {r["user_id"]: r["full_name"] for r in await repo.list_members(session, org_id)}

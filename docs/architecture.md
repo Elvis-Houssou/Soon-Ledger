@@ -285,6 +285,7 @@ Tous les fichiers `.env` restent sur votre machine et dans les tableaux de bord 
 |---|---|---|
 | `DATABASE_URL` (local) | Sprint 0 | Moi (PostgreSQL Docker, valeur de développement) |
 | `JWT_SIGNING_KEY` | Sprint 0 | Moi en local ; générée par vous en production |
+| `TOTP_ENCRYPTION_KEY` | Sprint 6 (2FA) | Moi en local ; générée par vous en production (jamais modifiée ensuite) |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Sprint 0 (connexion Google) | **Vous** (Google Cloud Console, écran de consentement OAuth) |
 | `DATABASE_URL` Neon (prod / préprod) | Mise en ligne | **Vous** (compte Neon) |
 | `S3_ENDPOINT` (`https://<compte>.r2.cloudflarestorage.com`), `S3_REGION=auto`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_BUCKET` | Sprint 2 (preuves), en production | **Vous** (compte Cloudflare R2, avec une règle CORS autorisant `PUT` depuis l'origine du front) |

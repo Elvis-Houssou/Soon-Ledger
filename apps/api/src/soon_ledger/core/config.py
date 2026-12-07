@@ -33,6 +33,11 @@ class Settings(BaseSettings):
     s3_access_key_id: str = "soonledger"
     s3_secret_access_key: SecretStr = SecretStr("soonledger-dev-only")
 
+    # 2FA : clé de chiffrement des secrets TOTP (indépendante de la clé JWT, à ne jamais changer
+    # sans migrer les secrets) ; la 2FA est exigée des Admins sauf si désactivée (tests).
+    totp_encryption_key: SecretStr = SecretStr("dev-only-totp-key-change-me")
+    require_admin_2fa: bool = True
+
     google_client_id: str | None = None
     google_client_secret: SecretStr | None = None
 
@@ -54,4 +59,9 @@ def get_settings() -> Settings:
         and "dev-only" in settings.s3_secret_access_key.get_secret_value()
     ):
         raise RuntimeError("S3_SECRET_ACCESS_KEY doit être défini en production")
+    if (
+        settings.environment == "production"
+        and "dev-only" in settings.totp_encryption_key.get_secret_value()
+    ):
+        raise RuntimeError("TOTP_ENCRYPTION_KEY doit être défini en production")
     return settings

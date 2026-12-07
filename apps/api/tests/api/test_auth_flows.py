@@ -23,6 +23,7 @@ def reset_rate_limits() -> None:
         auth_router.login_limiter,
         auth_router.signup_limiter,
         auth_router.sensitive_limiter,
+        auth_router.mfa_limiter,
     ):
         limiter.reset()
 

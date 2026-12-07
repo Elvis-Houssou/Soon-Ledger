@@ -15,6 +15,7 @@ from soon_ledger.modules.organizations.schemas import (
     MemberOut,
     MemberUpdate,
     OrganizationOut,
+    OrganizationUpdate,
 )
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}", tags=["organizations"])
@@ -36,6 +37,17 @@ async def get_organization(ctx: OrgContext, session: DbSession) -> OrganizationO
     org = await repo.get_organization(session, ctx.organization_id)
     if org is None:
         raise NotFound("ORGANIZATION_NOT_FOUND", "Organisation introuvable.")
+    return OrganizationOut.model_validate(org, from_attributes=True)
+
+
+@router.patch("")
+async def update_organization(
+    body: OrganizationUpdate, ctx: OrgContext, session: DbSession
+) -> OrganizationOut:
+    changes = body.model_dump(exclude_unset=True, exclude_none=True)
+    if "name" in changes:
+        changes["name"] = changes["name"].strip()
+    org = await service.update_settings(session, ctx, changes)
     return OrganizationOut.model_validate(org, from_attributes=True)
 
 

@@ -294,6 +294,7 @@ async def report(session: AsyncSession, ctx: RequestContext, body: BreachIn) -> 
             tz=org.timezone,
             working_days=org.working_days,
             working=current.justification_working_hours,
+            holidays=org.holidays,
         ),
     )
     session.add(breach)
@@ -465,7 +466,7 @@ async def suggestions(session: AsyncSession, ctx: RequestContext) -> list[Sugges
     for t in await work.list_tasks(session, ctx):
         if not t.is_overdue or (t.id, t.assignee_id) in covered:
             continue
-        days = calendar.working_days_late(t.due_date, today, org.working_days)
+        days = calendar.working_days_late(t.due_date, today, org.working_days, org.holidays)
         if days <= current.grace_days:
             continue
         rule = rulebook.lateness_rule(lateness, days)

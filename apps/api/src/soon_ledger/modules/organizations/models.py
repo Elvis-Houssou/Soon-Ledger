@@ -49,6 +49,7 @@ class Organization(IdMixin, TimestampMixin, Base):
     working_days: Mapped[list[int]] = mapped_column(
         ARRAY(SmallInteger), server_default="{1,2,3,4,5}"
     )
+    holidays: Mapped[list[date]] = mapped_column(ARRAY(Date), server_default="{}", default=list)
     finance_enabled: Mapped[bool] = mapped_column(Boolean, server_default="false")
     finance_terms_accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     finance_terms_accepted_by: Mapped[UUID | None] = mapped_column(ForeignKey("user_account.id"))

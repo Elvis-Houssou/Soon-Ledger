@@ -21,8 +21,8 @@ class Settings(BaseSettings):
     smtp_host: str = "localhost"
     smtp_port: int = 1025
     mail_from: str = "SOON LEDGER <no-reply@soonledger.local>"
-    # Production (Resend) : SMTP_HOST=smtp.resend.com, SMTP_PORT=587, SMTP_USERNAME=resend,
-    # SMTP_PASSWORD=<clé API Resend>. Vide en local (Mailpit sans authentification).
+    # Production : SMTP de Brevo (provisoire) ou de Resend, voir .env.example.
+    # Vide en local (Mailpit sans authentification).
     smtp_username: str = "resend"
     smtp_password: SecretStr | None = None
 

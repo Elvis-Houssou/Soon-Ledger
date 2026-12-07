@@ -25,6 +25,8 @@ class Settings(BaseSettings):
     # Vide en local (Mailpit sans authentification).
     smtp_username: str = "resend"
     smtp_password: SecretStr | None = None
+    # Clé API Brevo (xkeysib-…) : envoi par HTTPS au lieu du SMTP, que Render gratuit bloque.
+    brevo_api_key: SecretStr | None = None
 
     # Stockage objet S3 : MinIO en local (valeurs de dev publiques), Cloudflare R2 en production.
     s3_endpoint: str = "http://localhost:9000"

@@ -34,15 +34,9 @@ services:
         sync: false
       - key: WEB_ORIGIN # https://<projet>.vercel.app
         sync: false
-      - key: SMTP_HOST
-        value: smtp-relay.brevo.com
-      - key: SMTP_PORT
-        value: "587"
-      - key: SMTP_USERNAME
+      - key: BREVO_API_KEY # xkeysib-… : Render gratuit bloque le SMTP, l'envoi passe par l'API HTTPS de Brevo
         sync: false
-      - key: SMTP_PASSWORD
-        sync: false
-      - key: MAIL_FROM
+      - key: MAIL_FROM # SOON LEDGER <adresse vérifiée dans Brevo>
         sync: false
       - key: S3_ENDPOINT # https://<compte>.r2.cloudflarestorage.com
         sync: false

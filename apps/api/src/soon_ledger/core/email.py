@@ -1,18 +1,44 @@
-"""Envoi d'e-mails. Local : Mailpit (http://localhost:8025). Production : Resend en SMTP."""
+"""Envoi d'e-mails. Local : Mailpit (http://localhost:8025) en SMTP. Production : API HTTP de Brevo.
+
+Render gratuit bloque les ports SMTP sortants (25, 465, 587) : avec BREVO_API_KEY, l'envoi passe
+par HTTPS (443).
+"""
 
 import smtplib
 from email.message import EmailMessage
+from email.utils import parseaddr
 from typing import Literal
 
+import httpx
 from starlette.concurrency import run_in_threadpool
 from starlette.requests import Request
 
 from soon_ledger.core.config import get_settings
 
+BREVO_URL = "https://api.brevo.com/v3/smtp/email"
+
 
 def deliver(to: str, subject: str, body: str) -> None:
-    """Envoi SMTP. Avec identifiants (Resend : smtp.resend.com:587), la connexion passe en TLS."""
+    """Envoi par l'API Brevo si la clé est fournie, sinon SMTP (TLS dès qu'il y a des identifiants).
+
+    Lève une exception en cas d'échec : l'outbox la note et réessaie plus tard.
+    """
     settings = get_settings()
+    if settings.brevo_api_key is not None:
+        name, address = parseaddr(settings.mail_from)
+        response = httpx.post(
+            BREVO_URL,
+            headers={"api-key": settings.brevo_api_key.get_secret_value()},
+            json={
+                "sender": {"name": name or "SOON LEDGER", "email": address},
+                "to": [{"email": to}],
+                "subject": subject,
+                "textContent": body,
+            },
+            timeout=10,
+        )
+        response.raise_for_status()
+        return
     message = EmailMessage()
     message["From"] = settings.mail_from
     message["To"] = to

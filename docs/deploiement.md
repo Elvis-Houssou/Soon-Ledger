@@ -39,7 +39,8 @@ Les migrations s'exécutent au démarrage de l'API et donnent leurs droits à `s
 | `JWT_SIGNING_KEY` | Chaîne aléatoire (commande ci-dessous) |
 | `TOTP_ENCRYPTION_KEY` | Chaîne aléatoire, **différente** ; ne plus jamais la changer |
 | `WEB_ORIGIN` | `https://<projet>.vercel.app` |
-| `SMTP_USERNAME`, `SMTP_PASSWORD`, `MAIL_FROM` | Brevo, voir `.env.example` |
+| `BREVO_API_KEY` | Clé API Brevo (`xkeysib-…`) : Brevo → Paramètres → SMTP & API → onglet **Clés API**. Render gratuit bloque le SMTP, l'envoi passe par l'API HTTPS |
+| `MAIL_FROM` | `SOON LEDGER <adresse vérifiée dans Brevo>` (Brevo → Expéditeurs) |
 | `S3_*` | Étape 2 |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Étape 5 (facultatif au premier déploiement) |
 

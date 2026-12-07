@@ -1676,7 +1676,10 @@
       "text": "En tant qu'Admin, vous devez protéger votre compte avant d'accéder à l'organisation. Cela prend une minute.",
       "codesTitle": "Dernière étape : vos codes de secours",
       "codesText": "Gardez-les en lieu sûr : ils remplacent votre téléphone si vous le perdez."
-    }
+    },
+    "recommended": "Recommandée",
+    "recommendedLead": "Fortement recommandée.",
+    "recommendedText": "Sans elle, votre mot de passe suffit pour entrer dans votre compte. Avec elle, il faut aussi un code de votre téléphone : un mot de passe volé ne suffit plus. Elle se demande à chaque connexion."
   },
   "account": {
     "title": "Mon compte",

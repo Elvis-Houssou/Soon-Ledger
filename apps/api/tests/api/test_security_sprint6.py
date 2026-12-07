@@ -142,6 +142,27 @@ async def test_essais_de_code_limites(client: AsyncClient, frozen: Clock) -> Non
     auth_router.mfa_limiter.reset()
 
 
+async def test_2fa_facultative_par_defaut_pour_un_admin(client: AsyncClient, frozen: Clock) -> None:
+    ctx = await signup(client)
+    base = f"/api/v1/orgs/{ctx['org_id']}"
+    # Sans 2FA : accès direct, rien n'est exigé.
+    assert (await client.get(f"{base}/members")).status_code == 200
+    me = (await client.get("/api/v1/auth/me")).json()
+    assert me["two_factor_required"] is False
+    assert (await client.get("/api/v1/auth/2fa")).json()["required"] is False
+
+    # Activée par choix, puis retirée : autorisé pour un Admin.
+    secret = (await client.post("/api/v1/auth/2fa/setup")).json()["secret"]
+    r = await client.post("/api/v1/auth/2fa/enable", json={"code": current_code(secret, frozen.at)})
+    assert r.status_code == 200, r.text
+    frozen.tick()
+    r = await client.post(
+        "/api/v1/auth/2fa/disable", json={"code": current_code(secret, frozen.at)}
+    )
+    assert r.status_code == 204, r.text
+    assert (await client.get("/api/v1/auth/me")).json()["two_factor_enabled"] is False
+
+
 async def test_un_membre_peut_activer_puis_retirer_sa_2fa(
     client: AsyncClient, outbox: list[dict[str, str]], frozen: Clock, admin_2fa_required: None
 ) -> None:

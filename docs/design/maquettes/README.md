@@ -185,7 +185,7 @@ Prompts : [../branding/prompts_maquettes.md](../branding/prompts_maquettes.md). 
 | 27 | Vue d'équipe pour les managers | Un manager ou un membre ne voit que ses propres actions ; vue complète pour Admin et Décideur |
 | 27, 28 | Activation et retrait de la 2FA dans le journal | Non journalisés : la 2FA est propre à la personne, le journal est propre à l'organisation |
 | 28 | Onglets Préférences, Notifications, Intégrations ; bouton « Modifier » du profil ; lieu des sessions | Non implémentés au MVP |
-| 28 | Admin sans 2FA | Il ne voit que l'écran d'activation (barrière plein écran) jusqu'à l'activation |
+| 28 | « Obligatoire pour les Admins » | 2FA facultative, présentée comme fortement recommandée ; l'écran d'activation imposé n'apparaît que si `REQUIRE_ADMIN_2FA=true` |
 | 29 | Mise en page dédiée | Reprend le cadre des écrans de connexion existants |
 | 30 | Onglets en pilule | Onglets soulignés existants conservés, « Général » ajouté en premier |
 | 30 | Fuseau en liste stylisée | Liste native (environ 400 fuseaux, recherche au clavier) |

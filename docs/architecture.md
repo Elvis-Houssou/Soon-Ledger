@@ -192,7 +192,7 @@ apps/web/
 - **Actions sensibles** (décider, enregistrer un paiement, changer les rôles, activer la finance) : le rôle est en plus revérifié en base.
 - **Déconnexion** : le refresh token est révoqué en base et les cookies sont effacés ; « se déconnecter de tous les appareils » révoque tous les refresh tokens de l'utilisateur.
 - Changement d'organisation active : nouveau JWT émis pour cette organisation.
-- Mots de passe hachés en **Argon2id** ; réinitialisation du mot de passe par e-mail (jeton à usage unique, 15 min) ; pas de lien magique ; **2FA TOTP** obligatoire pour les Admins (Sprint 6).
+- Mots de passe hachés en **Argon2id** ; réinitialisation du mot de passe par e-mail (jeton à usage unique, 15 min) ; pas de lien magique ; **2FA TOTP** facultative, recommandée dans « Mon compte » ; `REQUIRE_ADMIN_2FA=true` l'impose aux Admins (Sprint 6).
 - CSRF : `SameSite=Lax` + vérification de l'en-tête `Origin` sur toute requête qui modifie.
 - Limitation de débit sur la connexion, l'inscription et la réinitialisation du mot de passe.
 - **Autorisation en 3 niveaux**, tous dans l'API :

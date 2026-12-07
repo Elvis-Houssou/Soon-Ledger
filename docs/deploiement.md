@@ -81,7 +81,7 @@ Dans Google Cloud Console, client OAuth « Application Web » :
 ## 6. Premiers pas
 
 1. Ouvrez le site, créez l'organisation Émetis : le premier compte est Admin.
-2. L'Admin active la double vérification (écran imposé), note ses codes de secours.
+2. Recommandé : l'Admin active la double vérification dans **Mon compte** et note ses codes de secours (facultatif ; `REQUIRE_ADMIN_2FA=true` sur Render l'imposerait aux Admins).
 3. Paramètres → Général : fuseau, jours ouvrés, jours fériés de l'année.
 4. Invitez les membres ; vérifiez qu'un e-mail d'invitation arrive (envoyé dans la minute par l'API).
 

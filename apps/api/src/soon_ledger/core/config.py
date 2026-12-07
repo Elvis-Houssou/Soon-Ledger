@@ -36,9 +36,10 @@ class Settings(BaseSettings):
     s3_secret_access_key: SecretStr = SecretStr("soonledger-dev-only")
 
     # 2FA : clé de chiffrement des secrets TOTP (indépendante de la clé JWT, à ne jamais changer
-    # sans migrer les secrets) ; la 2FA est exigée des Admins sauf si désactivée (tests).
+    # sans migrer les secrets). La 2FA est facultative et recommandée dans « Mon compte » ;
+    # REQUIRE_ADMIN_2FA=true l'impose aux Admins (écran d'activation, retrait interdit).
     totp_encryption_key: SecretStr = SecretStr("dev-only-totp-key-change-me")
-    require_admin_2fa: bool = True
+    require_admin_2fa: bool = False
 
     # Hébergement sans cron (Render gratuit) : l'API envoie elle-même les e-mails en attente toutes
     # les N secondes tant qu'elle est éveillée (0 = désactivé, le cron de l'hébergeur s'en charge),

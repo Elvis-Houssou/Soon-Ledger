@@ -1676,7 +1676,10 @@
       "text": "As an Admin, you must protect your account before accessing the organization. It takes a minute.",
       "codesTitle": "Last step: your recovery codes",
       "codesText": "Keep them somewhere safe: they replace your phone if you lose it."
-    }
+    },
+    "recommended": "Recommended",
+    "recommendedLead": "Strongly recommended.",
+    "recommendedText": "Without it, your password is enough to get into your account. With it, a code from your phone is also needed, so a stolen password is no longer enough. It's asked at every sign-in."
   },
   "account": {
     "title": "My account",

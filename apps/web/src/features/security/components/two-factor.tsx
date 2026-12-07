@@ -36,6 +36,9 @@ export function TwoFactorCard({ onCodes }: { onCodes: (codes: string[]) => void 
         <div className="tf-head min-w-0 flex-1">
           <h2 id="tf-title" className="flex flex-wrap items-center gap-2 text-[18px] font-semibold text-ink">
             {t("title")}
+            {status.data && !status.data.enabled && !status.data.required && (
+              <span className="inline-flex items-center rounded-full bg-[#FFFBEB] px-2.5 py-0.5 text-[12.5px] font-medium text-warning-text">{t("recommended")}</span>
+            )}
             {status.data?.enabled && (
               <span className="tf-on inline-flex items-center gap-1 rounded-full bg-[#ECFDF5] px-2.5 py-0.5 text-[12.5px] font-medium text-success-text">
                 <Check className="size-3.5" aria-hidden />
@@ -46,11 +49,13 @@ export function TwoFactorCard({ onCodes }: { onCodes: (codes: string[]) => void 
           <p className="mt-0.5 text-[14px] text-ink-2">{t("subtitle")}</p>
         </div>
       </div>
-      {status.data?.required && (
+      {status.data && !status.data.enabled && (
         <p className="tf-note mt-4 flex items-start gap-2 rounded-input bg-[#EFF6FF] px-3 py-2.5 text-[13.5px] text-ink">
           <Info className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />
           <span>
-            <strong className="font-semibold text-brand">{t("requiredLead")}</strong> {t("requiredText")}
+            {/* Facultative par défaut : on la recommande ; imposée aux Admins si l'organisation l'exige. */}
+            <strong className="font-semibold text-brand">{t(status.data.required ? "requiredLead" : "recommendedLead")}</strong>{" "}
+            {t(status.data.required ? "requiredText" : "recommendedText")}
           </span>
         </p>
       )}

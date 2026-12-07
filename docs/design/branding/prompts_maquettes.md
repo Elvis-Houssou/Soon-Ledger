@@ -88,7 +88,7 @@ Même préambule que le Sprint 5, avec « Journal d'audit » ajouté au menu.
 
 Après chaque image, même demande de **spécification motion**, avec en plus : dépliage d'une ligne et surlignage avant / après (27), apparition du QR code, cases qui se remplissent et cascade des codes de secours (28), secousse sur code faux et bascule vers le code de secours (29), ajout trié d'un jour férié avec Flip et compteur de modifications (30).
 
-## Réunions (à générer, 8 décembre 2026)
+## Réunions (générées le 7 décembre 2026)
 
 Même préambule que le Sprint 6. Le menu ajoute « Réunions » entre « Revues » et « Responsabilisation ». Organisation : Atelier Lagune, fuseau Afrique/Porto-Novo. Personnes : Kofi Mensah (Admin), Moussa Traoré (manager), Awa Koné et Charles Adjovi (membres). Les réunions sont récurrentes (jours de la semaine) ou ponctuelles (une date). Les rappels sont envoyés à toute l'équipe, dans l'application et par e-mail. Les récapitulatifs sont collés depuis un autre outil (Google Meet, Zoom, Fireflies, Otter…) : SOON LEDGER n'enregistre pas les réunions lui-même.
 

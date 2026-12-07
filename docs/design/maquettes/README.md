@@ -189,3 +189,22 @@ Prompts : [../branding/prompts_maquettes.md](../branding/prompts_maquettes.md). 
 | 29 | Mise en page dédiée | Reprend le cadre des écrans de connexion existants |
 | 30 | Onglets en pilule | Onglets soulignés existants conservés, « Général » ajouté en premier |
 | 30 | Fuseau en liste stylisée | Liste native (environ 400 fuseaux, recherche au clavier) |
+
+## Réunions (générées le 7 décembre 2026, avec leur spécification motion)
+
+Prompts : [../branding/prompts_maquettes.md](../branding/prompts_maquettes.md). Écran codé dans `apps/web/src/features/meetings/`.
+
+| # | Maquette | Spécification motion | Écran |
+|---|---|---|---|
+| 31 | `31_reunions.png` | `motion/31_reunions_motion.md` | Réunions : prochaine réunion avec compte à rebours, planning (rappels, prochaine date, activation), récapitulatifs par mois, semaine en cours, calendrier |
+| 32 | `32_planifier_reunion.png` | `motion/32_planifier_reunion_motion.md` | Planifier une réunion : fréquence hebdomadaire ou date unique, jours, heure, durée, lieu, jusqu'à 3 rappels, prochaines dates |
+| 33 | `33_recapitulatif_reunion.png` | `motion/33_recapitulatif_reunion_motion.md` | Publier un récapitulatif : réunion liée, date, titre, source, lien, compte rendu collé ; aperçu de lecture |
+
+### Écarts relevés sur 31 à 33
+| Écran | Écart | Choix au développement |
+|---|---|---|
+| 31 | Tri du planning ; menu déroulant sur « Modifier » | Filtre par état seulement ; « Modifier » ouvre directement le panneau |
+| 32 | Tableau avec colonne « Participants », fréquence « Chaque mois » | Liste de cartes de la maquette 31 ; tous les membres actifs sont conviés, fréquence hebdomadaire ou date unique seulement |
+| 33 | Onglets Agenda / Récapitulatifs / Paramètres, fil d'Ariane | Une seule page ; l'aperçu de lecture est le dépliage d'un récapitulatif dans la liste |
+| 33 | Réunion liée obligatoire ; tableau des actions | Réunion liée facultative ; le compte rendu reste du texte collé (listes et intitulés reconnus, pas de tableau) |
+| 33 | Coquille « d'ernegistrement » dans l'image | Libellé corrigé |

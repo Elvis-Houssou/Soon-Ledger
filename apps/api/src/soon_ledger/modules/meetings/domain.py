@@ -42,7 +42,9 @@ def occurrences(s: Schedule, tz: str, start: datetime, end: datetime) -> Iterato
 
 
 def next_occurrence(s: Schedule, tz: str, now: datetime) -> datetime | None:
-    return next(occurrences(s, tz, now, now + timedelta(days=8)), None)
+    # Une semaine suffit aux réunions hebdomadaires ; une date unique peut être lointaine.
+    days = 8 if s.on_date is None else max(8, (s.on_date - now.date()).days + 2)
+    return next(occurrences(s, tz, now, now + timedelta(days=days)), None)
 
 
 def due_reminders(s: Schedule, tz: str, now: datetime) -> list[tuple[datetime, int]]:

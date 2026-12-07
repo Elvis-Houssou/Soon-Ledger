@@ -36,6 +36,10 @@ def test_reunion_ponctuelle_et_validation() -> None:
     once = Schedule(weekdays=(), on_date=date(2026, 12, 15), start=time(15, 0), reminders=(60,))
     assert schedule_problem(once) is None
     assert next_occurrence(once, TZ, datetime(2026, 12, 16, tzinfo=UTC)) is None
+    # Une date unique dans plus d'une semaine a bien une prochaine occurrence.
+    assert next_occurrence(once, TZ, datetime(2026, 12, 1, tzinfo=UTC)) == datetime(
+        2026, 12, 15, 14, tzinfo=UTC
+    )
     assert schedule_problem(Schedule((), None, time(9), ()))
     assert schedule_problem(Schedule((1,), date(2026, 12, 15), time(9), ()))
     assert schedule_problem(Schedule((8,), None, time(9), ()))
